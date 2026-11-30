@@ -2733,7 +2733,7 @@
       "format": "esm"
     },
     "node_modules/cedar-model-typescript-library/esm/org/metadatacenter/policy/IdentifierPolicy.js": {
-      "bytes": 7173,
+      "bytes": 7368,
       "imports": [],
       "format": "esm"
     },
@@ -2775,7 +2775,7 @@
       "format": "esm"
     },
     "node_modules/cedar-model-typescript-library/esm/org/metadatacenter/policy/RegexPolicy.js": {
-      "bytes": 6083,
+      "bytes": 6946,
       "imports": [],
       "format": "esm"
     },
