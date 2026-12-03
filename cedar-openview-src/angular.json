@@ -134,6 +134,10 @@
             "buildTarget": ":build:testing",
             "browsers": [
               "chromiumHeadless"
+            ],
+            "reporters": [
+              "default",
+              "./scripts/test-monitor-vitest.mjs"
             ]
           }
         }
