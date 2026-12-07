@@ -44,6 +44,7 @@
     "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261204.g659158553654.t0941",
     "@types/node": "^24.3.0",
     "@vitest/browser-playwright": "^5.1.2",
+    "chokidar": "^6.0.0",
     "istanbul-lib-instrument": "^6.0.3",
     "playwright": "^1.63.0",
     "sass": "^1.108.2",
