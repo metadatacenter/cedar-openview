@@ -4,7 +4,6 @@
 @use '@angular/material' as mat;
 @use 'theme-palettes' as palettes;
 
-@include mat.elevation-classes();
 @include mat.app-background();
 // The components OpenView's templates use, and no others. A component added to a template needs
 // its theme here.

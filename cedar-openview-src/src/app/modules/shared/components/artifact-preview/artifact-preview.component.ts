@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {firstValueFrom} from 'rxjs';
-import type {CeeEventHandler, CeeJsonObject} from 'cedar-embeddable-editor';
+import type {CedarEmbeddableFieldConfig, CeeEventHandler, CeeJsonObject} from 'cedar-embeddable-editor';
 import {FolderResource} from '../../../../shared/model/folder-content.model';
 import {RestApiUrlService} from '../../../../services/rest-api-url.service';
 import {CeeConfigService} from '../../../../services/cee-config.service';
@@ -172,7 +172,9 @@ export class ArtifactPreviewComponent implements AfterViewInit, OnDestroy {
     // Each mode starts from a copy of its own, so trial entries never alter the artifact that was read.
     const {artifact, template} = JsonSourcePolicy.clone(source);
     const {terminologyBaseUrl, bridgeBaseUrl, defaultLanguage, fallbackLanguage} = this.ceeConfig.value;
-    const shared = {
+    // The type makes the compiler reject a key the field element does not read, which an untyped
+    // variable would carry to it unchecked.
+    const shared: CedarEmbeddableFieldConfig = {
       terminologyBaseUrl, bridgeBaseUrl, defaultLanguage, fallbackLanguage,
       readOnlyMode: !this.trying(),
       previewMode: true,
