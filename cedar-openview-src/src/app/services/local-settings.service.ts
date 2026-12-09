@@ -5,7 +5,6 @@ import {Injectable} from '@angular/core';
 })
 export class LocalSettingsService {
 
-  // keys
   private static LANGUAGE: string = 'language';
 
   constructor() {

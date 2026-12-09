@@ -38,8 +38,8 @@ test('header motion follows the shared curve and reduced-motion preference', asy
   await expect.poll(() => header.evaluate((element) => parseFloat(getComputedStyle(element).transitionDuration))).toBeLessThanOrEqual(0.001);
 });
 
-// The metadatacenter.org control is a link, so it says where it goes. It opens in a new tab, as the
-// button it replaced did, and draws as that button did, with no underline.
+// The metadatacenter.org control is a link, so it says where it goes. It opens in a new tab and
+// draws as a button with no underline.
 test('the header links to metadatacenter.org', async ({ page }) => {
   await scenarios['folder-page'](page);
   const link = page.locator('.button-container').getByRole('link', { name: 'metadatacenter.org', exact: true });

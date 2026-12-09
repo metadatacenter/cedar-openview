@@ -30,7 +30,6 @@ export abstract class CedarBase implements OnInit {
   abstract ngOnInit(): void;
 
   protected navigateByUrlThen(url: string | UrlTree, extras?: NavigationExtras): Promise<boolean> {
-    //console.log('NavigateByUrlThen:' + url);
     return this.router.navigateByUrl(url, extras);
   }
 

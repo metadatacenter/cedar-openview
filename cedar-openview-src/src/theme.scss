@@ -1,6 +1,6 @@
 // The one place Material's styles are emitted, listed in angular.json's
-// global styles. Component stylesheets take colours from _theme-palettes
-// instead of importing this file.
+// global styles. Component stylesheets take colours from the shared CEDAR
+// custom properties instead of importing this file.
 @use '@angular/material' as mat;
 @use 'theme-palettes' as palettes;
 

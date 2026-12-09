@@ -65,7 +65,6 @@ export class TemplateInstanceComponent extends CedarPageComponent implements OnI
     this.instance = this.dataStore.getTemplateInstance(this.templateInstanceId ?? '');
     this.templateId = TemplateService.isBasedOn(this.instance);
 
-    // load the template it is based on
     this.dataHandler
       .requireId(DataHandlerDataId.TEMPLATE, this.templateId ?? '')
       .load(() => this.templateLoadedCallback(this.templateId ?? ''), (error: any, dataStatus: DataHandlerDataStatus) => this.templateErrorCallback(error, dataStatus));

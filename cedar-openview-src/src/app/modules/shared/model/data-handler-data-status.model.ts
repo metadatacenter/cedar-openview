@@ -5,9 +5,7 @@ export class DataHandlerDataStatus {
 
   dataType: DataHandlerDataType = DataHandlerDataType.NONE;
   dataId: DataHandlerDataId = DataHandlerDataId.NONE;
-  //
   id: string = '';
-  //
   loaded: boolean = false;
 
   private constructor() {
