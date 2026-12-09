@@ -2754,7 +2754,7 @@
       "format": "esm"
     },
     "node_modules/cedar-model-typescript-library/esm/org/metadatacenter/policy/NumericPolicy.js": {
-      "bytes": 4821,
+      "bytes": 4837,
       "imports": [],
       "format": "esm"
     },
@@ -2780,12 +2780,12 @@
       "format": "esm"
     },
     "node_modules/cedar-model-typescript-library/esm/org/metadatacenter/policy/TextPolicy.js": {
-      "bytes": 3222,
+      "bytes": 3432,
       "imports": [],
       "format": "esm"
     },
     "node_modules/cedar-model-typescript-library/esm/org/metadatacenter/policy/TimestampPolicy.js": {
-      "bytes": 3438,
+      "bytes": 3560,
       "imports": [],
       "format": "esm"
     },
@@ -9346,7 +9346,7 @@
       "imports": []
     },
     "src/app/modules/shared/components/artifact-preview/artifact-preview.component.ts": {
-      "bytes": 19578,
+      "bytes": 19729,
       "imports": [
         {
           "path": "src/app/services/cee-loader.service.ts",
@@ -10439,7 +10439,7 @@
       ]
     },
     "src/theme.scss": {
-      "bytes": 25448,
+      "bytes": 19660,
       "imports": []
     }
   },
@@ -10514,7 +10514,7 @@
       "bytes": 1325,
       "ng-component": true
     },
-    "main-3AT5ACLR.js": {
+    "main-SWHAN7XT.js": {
       "imports": [],
       "exports": [],
       "entryPoint": "src/main.ts",
@@ -10718,7 +10718,7 @@
           "bytesInOutput": 3403
         },
         "node_modules/cedar-model-typescript-library/esm/org/metadatacenter/policy/NumericPolicy.js": {
-          "bytesInOutput": 2337
+          "bytesInOutput": 2348
         },
         "node_modules/cedar-model-typescript-library/esm/policy.js": {
           "bytesInOutput": 0
@@ -11183,7 +11183,7 @@
           "bytesInOutput": 104
         }
       },
-      "bytes": 545939
+      "bytes": 545950
     },
     "media/1df1ae79b14180fb1e9284310583ca4c17a861328a726b82068e0ab3ba586458-Z72STTMG.woff2": {
       "imports": [],
@@ -11359,7 +11359,7 @@
       "bytes": 381,
       "ng-component": true
     },
-    "styles-DWMQEZ6O.css": {
+    "styles-GAGPHQLO.css": {
       "imports": [
         {
           "path": "media/83572c3ab2cc39e33fb02c9050652e82eb00351564f8fa1581b586372934a754-PRJ7OQMU.woff2",
@@ -11439,10 +11439,10 @@
           "bytesInOutput": 677
         },
         "src/theme.scss": {
-          "bytesInOutput": 21320
+          "bytesInOutput": 15782
         }
       },
-      "bytes": 28954
+      "bytes": 23416
     },
     "template-element.component-YUHILEFU.css": {
       "imports": [],
