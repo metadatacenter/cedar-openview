@@ -30,7 +30,7 @@
     "@angular/platform-browser": "~22.3.0",
     "@angular/router": "~22.3.0",
     "@ngx-translate/core": "^18.1.0",
-    "cedar-embeddable-editor": "npm:@org.metadatacenter/cedar-embeddable-editor@2.0.46-dev.20261210.2bb0861",
+    "cedar-embeddable-editor": "npm:@org.metadatacenter/cedar-embeddable-editor@2.0.46-dev.20261210.a90c36b",
     "cedar-model-typescript-library": "npm:@org.metadatacenter/cedar-model-typescript-library@1.0.37-dev.20261210.c47bc62",
     "rxjs": "~7.8.1",
     "tslib": "^2.6.2",
