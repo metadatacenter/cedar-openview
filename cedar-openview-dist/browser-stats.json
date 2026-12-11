@@ -9554,11 +9554,11 @@
       "format": "esm"
     },
     "src/app/modules/shared/components/navbar/navbar.component.scss": {
-      "bytes": 1320,
+      "bytes": 1338,
       "imports": []
     },
     "src/app/modules/shared/components/navbar/navbar.component.ts": {
-      "bytes": 4353,
+      "bytes": 4367,
       "imports": [
         {
           "path": "node_modules/@angular/core/fesm2022/core.mjs",
@@ -10514,7 +10514,7 @@
       "bytes": 1325,
       "ng-component": true
     },
-    "main-ZF7FSIDA.js": {
+    "main-SFV4NQ7I.js": {
       "imports": [],
       "exports": [],
       "entryPoint": "src/main.ts",
@@ -11081,7 +11081,7 @@
           "bytesInOutput": 3843
         },
         "src/app/modules/shared/components/navbar/navbar.component.ts": {
-          "bytesInOutput": 2657
+          "bytesInOutput": 2671
         },
         "src/app/modules/shared/components/spinner/spinner.component.ts": {
           "bytesInOutput": 922
@@ -11183,7 +11183,7 @@
           "bytesInOutput": 104
         }
       },
-      "bytes": 546533
+      "bytes": 546547
     },
     "media/1df1ae79b14180fb1e9284310583ca4c17a861328a726b82068e0ab3ba586458-Z72STTMG.woff2": {
       "imports": [],
@@ -11325,14 +11325,14 @@
       },
       "bytes": 4796
     },
-    "navbar.component-S3XV5BDE.css": {
+    "navbar.component-PM4QSEEG.css": {
       "imports": [],
       "inputs": {
         "src/app/modules/shared/components/navbar/navbar.component.scss": {
-          "bytesInOutput": 1107
+          "bytesInOutput": 1121
         }
       },
-      "bytes": 1108,
+      "bytes": 1122,
       "ng-component": true
     },
     "polyfills-LVNOU2XZ.js": {
