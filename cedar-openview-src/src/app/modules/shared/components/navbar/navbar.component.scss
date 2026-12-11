@@ -41,10 +41,13 @@
   .cedar__logo {
 
     // The column is as wide as the header lets it be, and a stretched anchor would take clicks
-    // well clear of the wordmark. This holds the link to the image it wraps.
+    // well clear of the wordmark. This holds the link to the image it wraps. The link takes the
+    // header's colour rather than the browser's link blue: Firefox gives the image an alt-text
+    // `::before` in the link's colour even when the image loads, and the surface walk reads it.
     a {
       display: flex;
       width: fit-content;
+      color: inherit;
     }
 
     img {
