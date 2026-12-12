@@ -172,23 +172,21 @@ export class ArtifactPreviewComponent implements AfterViewInit, OnDestroy {
     // Each mode starts from a copy of its own, so trial entries never alter the artifact that was read.
     const {artifact, template} = JsonSourcePolicy.clone(source);
     const {terminologyBaseUrl, bridgeBaseUrl, defaultLanguage, fallbackLanguage} = this.ceeConfig.value;
-    // The type makes the compiler reject a key the field element does not read, which an untyped
-    // variable would carry to it unchecked.
-    const shared: CedarEmbeddableFieldConfig = {
+    // Keep field-only options out of the editor's configuration when spreading these keys.
+    const shared = {
       terminologyBaseUrl, bridgeBaseUrl, defaultLanguage, fallbackLanguage,
       readOnlyMode: !this.trying(),
       previewMode: true,
-      // The dialog's title gives a field's name, so the field states its type beneath it.
-      showFieldType: true,
       suppressEmptyFieldErrors: true,
       trustTemplateRichText: false,
-    };
+    } satisfies CedarEmbeddableFieldConfig;
     // A fresh element takes its handler and configuration before its inputs. No persistence is attached.
     if (this.resource.resourceType === 'field') {
       if (!customElements.get('cedar-embeddable-field')) throw new Error('The field element is not defined');
       const viewer = document.createElement('cedar-embeddable-field');
       viewer.eventHandler = eventHandler;
-      viewer.config = shared;
+      // The dialog's title gives a field's name, so the field states its type beneath it.
+      viewer.config = {...shared, showFieldType: true};
       this.mount.nativeElement.replaceChildren(viewer);
       viewer.fieldObject = artifact;
     } else {
