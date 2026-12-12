@@ -3,8 +3,32 @@
 // Material controls OpenView draws are teal like everything else. Warn is Material's own red, which
 // OpenView never draws. The one control that asks for it, the error card's icon, takes the shared
 // error role from the icon contract instead.
+@use 'sass:map';
 @use '@angular/material' as mat;
 @use '@org.metadatacenter/cedar-design-tokens/tokens' as tokens;
+
+$-m2-levels: mat.m2-define-typography-config($font-family: tokens.$font-family-string);
+
+@function -on-scale($level, $size, $weight: tokens.$font-weight-regular) {
+  @return mat.m2-define-typography-level($size, map.get($-m2-levels, $level, line-height), $weight);
+}
+
+$typography: mat.m2-define-typography-config(
+  $font-family: tokens.$font-family-string,
+  $headline-1: -on-scale(headline-1, tokens.$font-size-artifact-title, tokens.$font-weight-medium),
+  $headline-2: -on-scale(headline-2, tokens.$font-size-artifact-title, tokens.$font-weight-medium),
+  $headline-3: -on-scale(headline-3, tokens.$font-size-artifact-title, tokens.$font-weight-medium),
+  $headline-4: -on-scale(headline-4, tokens.$font-size-artifact-title, tokens.$font-weight-medium),
+  $headline-5: -on-scale(headline-5, tokens.$font-size-artifact-title, tokens.$font-weight-medium),
+  $headline-6: -on-scale(headline-6, tokens.$font-size-large, tokens.$font-weight-medium),
+  $subtitle-1: -on-scale(subtitle-1, tokens.$font-size),
+  $subtitle-2: -on-scale(subtitle-2, tokens.$font-size, tokens.$font-weight-medium),
+  $body-1: -on-scale(body-1, tokens.$font-size),
+  $body-2: -on-scale(body-2, tokens.$font-size),
+  $caption: -on-scale(caption, tokens.$font-size-small),
+  $button: -on-scale(button, tokens.$font-size, tokens.$font-weight-medium),
+  $overline: -on-scale(overline, tokens.$font-size-small),
+);
 
 $primary: mat.m2-define-palette(tokens.$brand-primary, 500, 900, A100);
 $warn: mat.m2-define-palette(mat.$m2-red-palette);
@@ -16,5 +40,6 @@ $alternate-theme: mat.m2-define-light-theme(
       accent: $primary,
       warn: $warn,
     ),
+    typography: $typography,
   )
 );
