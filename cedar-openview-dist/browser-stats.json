@@ -2671,7 +2671,7 @@
       ]
     },
     "node_modules/@org.metadatacenter/cedar-design-tokens/dist/icon-contract.css": {
-      "bytes": 1142,
+      "bytes": 1429,
       "imports": []
     },
     "node_modules/@org.metadatacenter/cedar-design-tokens/dist/icons.js": {
@@ -9346,7 +9346,7 @@
       "imports": []
     },
     "src/app/modules/shared/components/artifact-preview/artifact-preview.component.ts": {
-      "bytes": 19729,
+      "bytes": 19669,
       "imports": [
         {
           "path": "src/app/services/cee-loader.service.ts",
@@ -10419,7 +10419,7 @@
       "format": "esm"
     },
     "src/styles.scss": {
-      "bytes": 1225,
+      "bytes": 921,
       "imports": [
         {
           "path": "node_modules/@org.metadatacenter/cedar-design-tokens/dist/custom-properties.css",
@@ -10439,7 +10439,7 @@
       ]
     },
     "src/theme.scss": {
-      "bytes": 19660,
+      "bytes": 22289,
       "imports": []
     }
   },
@@ -10514,7 +10514,7 @@
       "bytes": 1325,
       "ng-component": true
     },
-    "main-SFV4NQ7I.js": {
+    "main-FVOSTN7S.js": {
       "imports": [],
       "exports": [],
       "entryPoint": "src/main.ts",
@@ -11066,7 +11066,7 @@
           "bytesInOutput": 1768
         },
         "src/app/modules/shared/components/artifact-preview/artifact-preview.component.ts": {
-          "bytesInOutput": 9977
+          "bytesInOutput": 9988
         },
         "src/app/modules/shared/components/base/cedar-base.component.ts": {
           "bytesInOutput": 408
@@ -11183,7 +11183,7 @@
           "bytesInOutput": 104
         }
       },
-      "bytes": 546547
+      "bytes": 546558
     },
     "media/1df1ae79b14180fb1e9284310583ca4c17a861328a726b82068e0ab3ba586458-Z72STTMG.woff2": {
       "imports": [],
@@ -11359,7 +11359,7 @@
       "bytes": 381,
       "ng-component": true
     },
-    "styles-GAGPHQLO.css": {
+    "styles-Q57P4JLL.css": {
       "imports": [
         {
           "path": "media/83572c3ab2cc39e33fb02c9050652e82eb00351564f8fa1581b586372934a754-PRJ7OQMU.woff2",
@@ -11433,16 +11433,16 @@
           "bytesInOutput": 3936
         },
         "node_modules/@org.metadatacenter/cedar-design-tokens/dist/icon-contract.css": {
-          "bytesInOutput": 1049
+          "bytesInOutput": 1292
         },
         "src/styles.scss": {
-          "bytesInOutput": 677
+          "bytesInOutput": 563
         },
         "src/theme.scss": {
-          "bytesInOutput": 15782
+          "bytesInOutput": 18239
         }
       },
-      "bytes": 23416
+      "bytes": 26002
     },
     "template-element.component-YUHILEFU.css": {
       "imports": [],
