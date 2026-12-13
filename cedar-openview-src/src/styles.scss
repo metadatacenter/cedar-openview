@@ -1,3 +1,4 @@
+@use '@org.metadatacenter/cedar-design-tokens/base';
 @use '@org.metadatacenter/cedar-design-tokens/motion';
 // angular.json loads the hosted CEDAR Roboto faces in the document for this page and its editors.
 @import '@org.metadatacenter/cedar-design-tokens/custom-properties.css';
@@ -15,6 +16,8 @@ body {
   width: 100vw;
 }
 
+@include base.document;
+
 @keyframes fadein {
   from {
     opacity: 0;
@@ -24,22 +27,4 @@ body {
   }
 }
 
-/* Shared SVG geometry and size; the surrounding control supplies its accessible name. */
-mat-icon.cedar-icon {
-  width: var(--cedar-icon-size-default);
-  height: var(--cedar-icon-size-default);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  vertical-align: middle;
-  flex-shrink: 0;
-}
-mat-icon.cedar-icon > svg { display: block; }
-
 @include motion.reduced-motion;
-
-/* Manual field resizing is forbidden; automatic content sizing remains available. */
-textarea,
-textarea.mat-mdc-input-element {
-  resize: none;
-}

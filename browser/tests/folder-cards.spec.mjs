@@ -103,6 +103,10 @@ for (const [width, margins] of [[1440, true], [760, false]])
 
 for (const kind of Object.keys(ARTIFACTS))
   test(`the ${kind} preview draws the ${kind}, lets a visitor try it, and closes back to its card`, async ({ page }) => {
+    const configurationErrors = [];
+    page.on('console', message => {
+      if (message.text().includes('CEE ERROR: Configuration key')) configurationErrors.push(message.text());
+    });
     await openApi(page, answers());
     await page.goto(`/folders/${FOLDER}`);
     const trigger = page.getByRole('button', { name: `Preview ${name(kind)}`, exact: true });
@@ -124,6 +128,7 @@ for (const kind of Object.keys(ARTIFACTS))
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(trigger).toBeFocused();
+    expect(configurationErrors).toEqual([]);
   });
 
 test('the preview of an instance whose template is not open says so', async ({ page }) => {
