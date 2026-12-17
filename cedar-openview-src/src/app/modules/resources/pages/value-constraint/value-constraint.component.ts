@@ -8,11 +8,20 @@ import {RestApiUrlService} from '../../../../services/rest-api-url.service';
 import {
   ControlledTermSource,
   ValueConstraintArtifact,
+  ValueConstraintCodedEntry,
   ValueConstraintRulesDocument,
 } from '../../../../shared/model/value-constraint.model';
 import {CedarPageComponent} from '../../../shared/components/base/cedar-page-component.component';
 import {DataHandlerDataId} from '../../../shared/model/data-handler-data-id.model';
 import {DataHandlerDataStatus} from '../../../shared/model/data-handler-data-status.model';
+
+const BIOPORTAL_ONTOLOGY_PREFIX = 'https://data.bioontology.org/ontologies/';
+const KNOWN_GRANULARITIES = new Set(['year', 'month', 'day', 'hour', 'minute', 'second', 'decimalSecond']);
+const TEMPORAL_TYPE_KEYS: Record<string, string> = {
+  'xsd:date': 'ValueConstraint.TemporalTypes.date',
+  'xsd:time': 'ValueConstraint.TemporalTypes.time',
+  'xsd:dateTime': 'ValueConstraint.TemporalTypes.dateTime',
+};
 
 export interface ControlledTermRow {
   kind: 'ontology' | 'branch' | 'class' | 'valueSet';
@@ -24,7 +33,8 @@ export interface ControlledTermRow {
 
 export interface RuleEntry {
   labelKey: string;
-  value: string;
+  value?: string;
+  valueKey?: string;
   code?: boolean;
 }
 
@@ -135,6 +145,13 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
   get controlledTermRows(): ControlledTermRow[] {
     if (!this.isControlledTerm) return [];
     const rows: ControlledTermRow[] = [];
+    if (Array.isArray(this.rules.values) && this.rules.values.length > 0) {
+      for (const entry of this.rules.values) {
+        const row = this.codedEntryToRow(entry);
+        if (row) rows.push(row);
+      }
+      return rows;
+    }
     const pushRows = (
       kind: ControlledTermRow['kind'],
       items?: ControlledTermSource[],
@@ -167,6 +184,61 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
     return rows;
   }
 
+  private codedEntryToRow(entry: ValueConstraintCodedEntry): ControlledTermRow | null {
+    const kind = entry.type;
+    if (kind !== 'ontology' && kind !== 'branch' && kind !== 'class') return null;
+    const exclusions = Array.isArray(entry.exclusions)
+      ? entry.exclusions.filter((ex): ex is string => typeof ex === 'string' && ex.length > 0)
+      : [];
+    const versionLabel =
+      entry.version && typeof entry.version === 'object'
+        ? entry.version.declaredVersion || entry.version.id || ''
+        : '';
+    const scopeParts: string[] = [];
+    let iri = '';
+    let label = '';
+
+    if (kind === 'ontology') {
+      iri =
+        entry.sourceIri ||
+        entry.sourceUri ||
+        (entry.sourceAcronym ? BIOPORTAL_ONTOLOGY_PREFIX + entry.sourceAcronym : '');
+      label = entry.sourceName || entry.sourceAcronym || iri;
+      if (entry.sourceAcronym && entry.sourceAcronym !== label) scopeParts.push(entry.sourceAcronym);
+    } else if (kind === 'branch') {
+      iri = entry.termBaseIri || '';
+      label = entry.termBaseLabel || iri || entry.sourceName || entry.sourceAcronym || '';
+      const source = entry.sourceAcronym || entry.sourceName;
+      if (source && source !== label) scopeParts.push(source);
+      if (entry.termMaxDepth != null && entry.termMaxDepth > 0) {
+        scopeParts.push(`maxDepth: ${entry.termMaxDepth}`);
+      }
+    } else {
+      iri = entry.termIri || '';
+      label = entry.termDisplayLabel || entry.termLabel || iri;
+      const source = entry.sourceAcronym || entry.sourceName;
+      if (source && source !== label) scopeParts.push(source);
+    }
+
+    if (entry.sourceSystem) scopeParts.push(entry.sourceSystem);
+    if (versionLabel) scopeParts.push(versionLabel);
+
+    return {
+      kind,
+      label,
+      iri,
+      scope: scopeParts.join(' · '),
+      exclusions,
+    };
+  }
+
+  private granularityEntry(labelKey: string, value: string): RuleEntry {
+    if (KNOWN_GRANULARITIES.has(value)) {
+      return {labelKey, valueKey: `ValueConstraint.Granularities.${value}`};
+    }
+    return {labelKey, value};
+  }
+
   get ruleEntries(): RuleEntry[] {
     const r = this.rules;
     const entries: RuleEntry[] = [];
@@ -182,30 +254,39 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
       this.datatype === 'xsd:float' ||
       this.datatype === 'xsd:double'
     ) {
-      if (r.numberType) entries.push({labelKey: 'ValueConstraint.Rules.NumberType', value: r.numberType, code: true});
+      entries.push({labelKey: 'ValueConstraint.Rules.NumberType', value: r.numberType || this.datatype, code: true});
       if (r.minValue != null) entries.push({labelKey: 'ValueConstraint.Rules.MinValue', value: String(r.minValue)});
       if (r.maxValue != null) entries.push({labelKey: 'ValueConstraint.Rules.MaxValue', value: String(r.maxValue)});
-      if (r.decimalPlace != null) {
-        entries.push({labelKey: 'ValueConstraint.Rules.DecimalPlace', value: String(r.decimalPlace)});
+      const decimalPlaces = r.decimalPlaces ?? r.decimalPlace;
+      if (decimalPlaces != null) {
+        entries.push({labelKey: 'ValueConstraint.Rules.DecimalPlace', value: String(decimalPlaces)});
       }
-      if (r.unitOfMeasure) entries.push({labelKey: 'ValueConstraint.Rules.UnitOfMeasure', value: r.unitOfMeasure});
+      const unit = r.unit || r.unitOfMeasure;
+      if (unit) entries.push({labelKey: 'ValueConstraint.Rules.UnitOfMeasure', value: unit});
     } else if (this.datatype === 'xsd:date' || this.datatype === 'xsd:time' || this.datatype === 'xsd:dateTime') {
-      if (r.temporalType) entries.push({labelKey: 'ValueConstraint.Rules.TemporalType', value: r.temporalType, code: true});
-      if (r.temporalGranularity) {
-        entries.push({labelKey: 'ValueConstraint.Rules.TemporalGranularity', value: r.temporalGranularity});
+      const temporalType = r.temporalType || this.datatype;
+      const typeKey = TEMPORAL_TYPE_KEYS[temporalType];
+      if (typeKey) {
+        entries.push({labelKey: 'ValueConstraint.Rules.TemporalType', valueKey: typeKey});
+      } else {
+        entries.push({labelKey: 'ValueConstraint.Rules.TemporalType', value: temporalType, code: true});
+      }
+      const granularity = r.granularity || r.temporalGranularity;
+      if (granularity) {
+        entries.push(this.granularityEntry('ValueConstraint.Rules.TemporalGranularity', granularity));
       }
       if (r.timezoneEnabled != null) {
         entries.push({
           labelKey: 'ValueConstraint.Rules.TimezoneEnabled',
-          value: r.timezoneEnabled ? 'true' : 'false',
+          valueKey: r.timezoneEnabled ? 'ValueConstraint.Rules.Yes' : 'ValueConstraint.Rules.No',
         });
       }
     } else if (this.datatype === 'xsd:duration') {
       if (r.coarsestGranularity) {
-        entries.push({labelKey: 'ValueConstraint.Rules.CoarsestGranularity', value: r.coarsestGranularity});
+        entries.push(this.granularityEntry('ValueConstraint.Rules.CoarsestGranularity', r.coarsestGranularity));
       }
       if (r.finestGranularity) {
-        entries.push({labelKey: 'ValueConstraint.Rules.FinestGranularity', value: r.finestGranularity});
+        entries.push(this.granularityEntry('ValueConstraint.Rules.FinestGranularity', r.finestGranularity));
       }
       if (r.minValue != null) entries.push({labelKey: 'ValueConstraint.Rules.MinValue', value: String(r.minValue), code: true});
       if (r.maxValue != null) entries.push({labelKey: 'ValueConstraint.Rules.MaxValue', value: String(r.maxValue), code: true});
@@ -271,12 +352,15 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
       r.datatype === 'xsd:float' ||
       r.datatype === 'xsd:double'
     ) {
-      if (r.unitOfMeasure) lines.push(`unit: ${quote(r.unitOfMeasure)}`);
+      const unit = r.unit || r.unitOfMeasure;
+      const decimalPlaces = r.decimalPlaces ?? r.decimalPlace;
+      if (unit) lines.push(`unit: ${quote(unit)}`);
       if (r.minValue != null) lines.push(`minValue: ${r.minValue}`);
       if (r.maxValue != null) lines.push(`maxValue: ${r.maxValue}`);
-      if (r.decimalPlace != null) lines.push(`decimalPlaces: ${r.decimalPlace}`);
+      if (decimalPlaces != null) lines.push(`decimalPlaces: ${decimalPlaces}`);
     } else if (r.datatype === 'xsd:date' || r.datatype === 'xsd:time' || r.datatype === 'xsd:dateTime') {
-      if (r.temporalGranularity) lines.push(`granularity: ${r.temporalGranularity}`);
+      const granularity = r.granularity || r.temporalGranularity;
+      if (granularity) lines.push(`granularity: ${granularity}`);
       if (r.timezoneEnabled != null) lines.push(`timezoneEnabled: ${r.timezoneEnabled}`);
     } else if (r.datatype === 'xsd:duration') {
       if (r.coarsestGranularity) lines.push(`coarsestGranularity: ${r.coarsestGranularity}`);
@@ -284,30 +368,63 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
       if (r.minValue != null) lines.push(`minValue: ${quote(String(r.minValue))}`);
       if (r.maxValue != null) lines.push(`maxValue: ${quote(String(r.maxValue))}`);
     } else if (r.datatype === 'iri') {
-      const writeSources = (kind: string, items?: ControlledTermSource[]) => {
-        if (!Array.isArray(items)) return;
-        for (const item of items) {
-          lines.push(`  - type: ${kind}`);
-          const uri = item.uri || item['@id'] || item.sourceUri;
-          if (uri) lines.push(`    iri: ${quote(uri)}`);
-          const label = item.prefLabel || item.label || item.name;
-          if (label) lines.push(`    label: ${quote(label)}`);
-          if (item.acronym) lines.push(`    acronym: ${quote(item.acronym)}`);
-          else if (item.source) lines.push(`    acronym: ${quote(item.source)}`);
-          if (item.maxDepth != null) lines.push(`    maxDepth: ${item.maxDepth}`);
-          if (item.ontologyVersion) lines.push(`    ontologyVersion: ${quote(item.ontologyVersion)}`);
-          if (Array.isArray(item.exclusions) && item.exclusions.length > 0) {
+      if (Array.isArray(r.values) && r.values.length > 0) {
+        lines.push('values:');
+        for (const entry of r.values) {
+          if (!entry.type) continue;
+          lines.push(`  - type: ${entry.type}`);
+          if (entry.sourceSystem) lines.push(`    sourceSystem: ${quote(entry.sourceSystem)}`);
+          if (entry.sourceAcronym) lines.push(`    sourceAcronym: ${quote(entry.sourceAcronym)}`);
+          if (entry.sourceName) lines.push(`    sourceName: ${quote(entry.sourceName)}`);
+          if (entry.sourceIri) lines.push(`    sourceIri: ${quote(entry.sourceIri)}`);
+          if (entry.sourceUri) lines.push(`    sourceUri: ${quote(entry.sourceUri)}`);
+          if (entry.termIri) lines.push(`    termIri: ${quote(entry.termIri)}`);
+          if (entry.termType) lines.push(`    termType: ${quote(entry.termType)}`);
+          if (entry.termLabel) lines.push(`    termLabel: ${quote(entry.termLabel)}`);
+          if (entry.termDisplayLabel) lines.push(`    termDisplayLabel: ${quote(entry.termDisplayLabel)}`);
+          if (entry.termBaseIri) lines.push(`    termBaseIri: ${quote(entry.termBaseIri)}`);
+          if (entry.termBaseLabel) lines.push(`    termBaseLabel: ${quote(entry.termBaseLabel)}`);
+          if (entry.termMaxDepth != null) lines.push(`    termMaxDepth: ${entry.termMaxDepth}`);
+          if (entry.termCount != null) lines.push(`    termCount: ${entry.termCount}`);
+          if (entry.version && typeof entry.version === 'object' && entry.version.id) {
+            lines.push('    version:');
+            lines.push(`      id: ${quote(entry.version.id)}`);
+            if (entry.version.effectiveDate) lines.push(`      effectiveDate: ${quote(entry.version.effectiveDate)}`);
+            if (entry.version.declaredVersion) {
+              lines.push(`      declaredVersion: ${quote(entry.version.declaredVersion)}`);
+            }
+          }
+          if (Array.isArray(entry.exclusions) && entry.exclusions.length > 0) {
             lines.push('    exclusions:');
-            for (const ex of item.exclusions) lines.push(`      - ${quote(ex)}`);
+            for (const ex of entry.exclusions) lines.push(`      - ${quote(ex)}`);
           }
         }
-      };
-      if (this.controlledTermRows.length > 0) {
-        lines.push('values:');
-        writeSources('ontology', r.ontologies);
-        writeSources('branch', r.branches);
-        writeSources('class', r.classes);
-        writeSources('valueSet', r.valueSets);
+      } else {
+        const writeSources = (kind: string, items?: ControlledTermSource[]) => {
+          if (!Array.isArray(items)) return;
+          for (const item of items) {
+            lines.push(`  - type: ${kind}`);
+            const uri = item.uri || item['@id'] || item.sourceUri;
+            if (uri) lines.push(`    iri: ${quote(uri)}`);
+            const label = item.prefLabel || item.label || item.name;
+            if (label) lines.push(`    label: ${quote(label)}`);
+            if (item.acronym) lines.push(`    acronym: ${quote(item.acronym)}`);
+            else if (item.source) lines.push(`    acronym: ${quote(item.source)}`);
+            if (item.maxDepth != null) lines.push(`    maxDepth: ${item.maxDepth}`);
+            if (item.ontologyVersion) lines.push(`    ontologyVersion: ${quote(item.ontologyVersion)}`);
+            if (Array.isArray(item.exclusions) && item.exclusions.length > 0) {
+              lines.push('    exclusions:');
+              for (const ex of item.exclusions) lines.push(`      - ${quote(ex)}`);
+            }
+          }
+        };
+        if (this.controlledTermRows.length > 0) {
+          lines.push('values:');
+          writeSources('ontology', r.ontologies);
+          writeSources('branch', r.branches);
+          writeSources('class', r.classes);
+          writeSources('valueSet', r.valueSets);
+        }
       }
     }
     if (this.annotationEntries.length > 0) {

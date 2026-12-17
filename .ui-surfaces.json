@@ -156,6 +156,25 @@
       "test": "browser/tests/surfaces.spec.mjs"
     },
     {
+      "id": "openview.value-constraint-download-menu",
+      "name": "Value Constraint Download Menu",
+      "section": "OpenView",
+      "parent": "openview.value-constraint",
+      "source": [
+        {
+          "file": "cedar-openview-src/src/app/modules/resources/pages/value-constraint/value-constraint.component.html",
+          "anchor": "<mat-menu #downloadMenu=\"matMenu\">"
+        }
+      ],
+      "contract": "menu",
+      "scenario": "value-constraint-download-menu",
+      "selector": ".mat-mdc-menu-panel",
+      "states": [
+        "open"
+      ],
+      "test": "browser/tests/surfaces.spec.mjs"
+    },
+    {
       "id": "openview.legend",
       "name": "Legend",
       "section": "OpenView",

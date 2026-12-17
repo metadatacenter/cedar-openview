@@ -62,9 +62,9 @@
   },
   "ValueConstraint": {
     "Actions": {
+      "Download": "Letöltés",
       "DownloadJson": "JSON letöltése",
-      "DownloadYaml": "YAML letöltése",
-      "OpenInCedar": "Megnyitás a CEDAR-ban"
+      "DownloadYaml": "YAML letöltése"
     },
     "Datatypes": {
       "ControlledTerm": "Szabályozott fogalom",
@@ -112,7 +112,23 @@
       "TimezoneEnabled": "Időzóna engedélyezve",
       "CoarsestGranularity": "Legdurvább részletesség",
       "FinestGranularity": "Legfinomabb részletesség",
-      "DefaultValue": "Alapértelmezett érték"
+      "DefaultValue": "Alapértelmezett érték",
+      "Yes": "Igen",
+      "No": "Nem"
+    },
+    "TemporalTypes": {
+      "date": "Dátum",
+      "time": "Idő",
+      "dateTime": "Dátum és idő"
+    },
+    "Granularities": {
+      "year": "Év",
+      "month": "Hónap",
+      "day": "Nap",
+      "hour": "Óra",
+      "minute": "Perc",
+      "second": "Másodperc",
+      "decimalSecond": "Tört másodperc"
     },
     "Metadata": {
       "Identifier": "Azonosító",

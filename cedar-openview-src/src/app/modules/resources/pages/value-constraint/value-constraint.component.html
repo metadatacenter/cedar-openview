@@ -4,30 +4,31 @@
 
     <div class="vc-toolbar">
       @if (datatype) {
-        <span class="vc-datatype-badge">
-          {{ datatypeLabelKey | translate }}
-          <code>{{ datatype }}</code>
-        </span>
+        <span class="vc-datatype-badge">{{ datatypeLabelKey | translate }}</span>
       }
       <div class="vc-actions">
-        @if (downloadJsonUrl) {
-          <a class="vc-action" [href]="downloadJsonUrl" download>
-            {{ 'ValueConstraint.Actions.DownloadJson' | translate }}
-          </a>
-        }
-        <button type="button" class="vc-action" (click)="downloadYaml()">
-          {{ 'ValueConstraint.Actions.DownloadYaml' | translate }}
+        <button
+          mat-icon-button
+          type="button"
+          class="vc-download-trigger"
+          [matMenuTriggerFor]="downloadMenu"
+          [attr.aria-label]="'ValueConstraint.Actions.Download' | translate"
+          [matTooltip]="'ValueConstraint.Actions.Download' | translate"
+        >
+          <mat-icon cedarIcon="download"></mat-icon>
         </button>
-        @if (cedarLink) {
-          <a
-            class="vc-action"
-            [href]="cedarLink"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {{ 'ValueConstraint.Actions.OpenInCedar' | translate }}
-          </a>
-        }
+        <mat-menu #downloadMenu="matMenu">
+          @if (downloadJsonUrl) {
+            <a mat-menu-item [href]="downloadJsonUrl" download>
+              <mat-icon cedarIcon="property"></mat-icon>
+              <span>{{ 'ValueConstraint.Actions.DownloadJson' | translate }}</span>
+            </a>
+          }
+          <button mat-menu-item type="button" (click)="downloadYaml()">
+            <mat-icon cedarIcon="document"></mat-icon>
+            <span>{{ 'ValueConstraint.Actions.DownloadYaml' | translate }}</span>
+          </button>
+        </mat-menu>
       </div>
     </div>
 
@@ -102,7 +103,9 @@
           @for (entry of ruleEntries; track entry.labelKey) {
             <dt>{{ entry.labelKey | translate }}</dt>
             <dd>
-              @if (entry.code) {
+              @if (entry.valueKey) {
+                {{ entry.valueKey | translate }}
+              } @else if (entry.code) {
                 <code>{{ entry.value }}</code>
               } @else {
                 {{ entry.value }}
@@ -120,7 +123,7 @@
       <dl class="vc-meta-grid">
         @if (valueConstraint['@id']) {
           <dt>{{ 'ValueConstraint.Metadata.Identifier' | translate }}</dt>
-          <dd><code class="vc-iri">{{ valueConstraint['@id'] }}</code></dd>
+          <dd><code>{{ valueConstraint['@id'] }}</code></dd>
         }
         @if (valueConstraint['pav:version']) {
           <dt>{{ 'ValueConstraint.Metadata.Version' | translate }}</dt>

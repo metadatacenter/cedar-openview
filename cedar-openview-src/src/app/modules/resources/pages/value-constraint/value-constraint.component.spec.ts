@@ -147,6 +147,146 @@ describe('ValueConstraintComponent', () => {
     ]);
   });
 
+  it('extracts standalone temporal, numeric, duration, and coded-entry IRI rules and serializes YAML', () => {
+    const temporalDoc = {
+      '@id': sampleId,
+      '@type': 'https://schema.metadatacenter.org/core/ValueConstraint',
+      'schema:schemaVersion': '1.7.0',
+      'schema:name': 'CT_Temporal',
+      _valueConstraints: {
+        datatype: 'xsd:dateTime',
+        granularity: 'minute',
+        timezoneEnabled: true,
+      },
+    } as unknown as ValueConstraintArtifact;
+
+    const temporal = makeComponent(temporalDoc).component;
+    temporal.ngOnInit();
+    expect(temporal.datatypeLabelKey).toBe('ValueConstraint.Datatypes.Temporal');
+    expect(temporal.ruleEntries).toEqual([
+      {labelKey: 'ValueConstraint.Rules.TemporalType', valueKey: 'ValueConstraint.TemporalTypes.dateTime'},
+      {labelKey: 'ValueConstraint.Rules.TemporalGranularity', valueKey: 'ValueConstraint.Granularities.minute'},
+      {labelKey: 'ValueConstraint.Rules.TimezoneEnabled', valueKey: 'ValueConstraint.Rules.Yes'},
+    ]);
+    expect(temporal.toYaml()).toContain('granularity: minute');
+    expect(temporal.toYaml()).toContain('timezoneEnabled: true');
+
+    const numericDoc = {
+      '@id': sampleId,
+      '@type': 'https://schema.metadatacenter.org/core/ValueConstraint',
+      'schema:schemaVersion': '1.7.0',
+      'schema:name': 'Blood glucose',
+      _valueConstraints: {
+        datatype: 'xsd:decimal',
+        minValue: 0,
+        maxValue: 500,
+        decimalPlaces: 2,
+        unit: 'mg/dL',
+      },
+    } as unknown as ValueConstraintArtifact;
+
+    const numeric = makeComponent(numericDoc).component;
+    numeric.ngOnInit();
+    expect(numeric.ruleEntries).toEqual([
+      {labelKey: 'ValueConstraint.Rules.NumberType', value: 'xsd:decimal', code: true},
+      {labelKey: 'ValueConstraint.Rules.MinValue', value: '0'},
+      {labelKey: 'ValueConstraint.Rules.MaxValue', value: '500'},
+      {labelKey: 'ValueConstraint.Rules.DecimalPlace', value: '2'},
+      {labelKey: 'ValueConstraint.Rules.UnitOfMeasure', value: 'mg/dL'},
+    ]);
+    expect(numeric.toYaml()).toContain('unit: "mg/dL"');
+    expect(numeric.toYaml()).toContain('decimalPlaces: 2');
+
+    const durationDoc = {
+      '@id': sampleId,
+      '@type': 'https://schema.metadatacenter.org/core/ValueConstraint',
+      'schema:schemaVersion': '1.7.0',
+      'schema:name': 'Follow-up window',
+      _valueConstraints: {
+        datatype: 'xsd:duration',
+        coarsestGranularity: 'month',
+        finestGranularity: 'day',
+        minValue: 'P1D',
+        maxValue: 'P6M',
+      },
+    } as unknown as ValueConstraintArtifact;
+
+    const duration = makeComponent(durationDoc).component;
+    duration.ngOnInit();
+    expect(duration.ruleEntries).toEqual([
+      {labelKey: 'ValueConstraint.Rules.CoarsestGranularity', valueKey: 'ValueConstraint.Granularities.month'},
+      {labelKey: 'ValueConstraint.Rules.FinestGranularity', valueKey: 'ValueConstraint.Granularities.day'},
+      {labelKey: 'ValueConstraint.Rules.MinValue', value: 'P1D', code: true},
+      {labelKey: 'ValueConstraint.Rules.MaxValue', value: 'P6M', code: true},
+    ]);
+    expect(duration.toYaml()).toContain('coarsestGranularity: month');
+    expect(duration.toYaml()).toContain('finestGranularity: day');
+
+    const codedDoc = {
+      '@id': sampleId,
+      '@type': 'https://schema.metadatacenter.org/core/ValueConstraint',
+      'schema:schemaVersion': '1.7.0',
+      'schema:name': 'Coded cells',
+      _valueConstraints: {
+        datatype: 'iri',
+        values: [
+          {
+            type: 'ontology',
+            sourceAcronym: 'CL',
+            sourceName: 'Cell Ontology',
+            sourceUri: 'https://data.bioontology.org/ontologies/CL',
+            version: {id: '2026-01', declaredVersion: 'v2026-01'},
+            exclusions: ['http://purl.obolibrary.org/obo/CL_0000000'],
+          },
+          {
+            type: 'branch',
+            sourceAcronym: 'CL',
+            sourceName: 'Cell Ontology',
+            termBaseIri: 'http://purl.obolibrary.org/obo/CL_0000066',
+            termBaseLabel: 'epithelial cell',
+            termMaxDepth: 2,
+          },
+          {
+            type: 'class',
+            sourceAcronym: 'CL',
+            termIri: 'http://purl.obolibrary.org/obo/CL_0000084',
+            termLabel: 'T cell',
+          },
+        ],
+      },
+    } as unknown as ValueConstraintArtifact;
+
+    const coded = makeComponent(codedDoc).component;
+    coded.ngOnInit();
+    expect(coded.controlledTermRows).toEqual([
+      {
+        kind: 'ontology',
+        label: 'Cell Ontology',
+        iri: 'https://data.bioontology.org/ontologies/CL',
+        scope: 'CL · v2026-01',
+        exclusions: ['http://purl.obolibrary.org/obo/CL_0000000'],
+      },
+      {
+        kind: 'branch',
+        label: 'epithelial cell',
+        iri: 'http://purl.obolibrary.org/obo/CL_0000066',
+        scope: 'CL · maxDepth: 2',
+        exclusions: [],
+      },
+      {
+        kind: 'class',
+        label: 'T cell',
+        iri: 'http://purl.obolibrary.org/obo/CL_0000084',
+        scope: 'CL',
+        exclusions: [],
+      },
+    ]);
+    const codedYaml = coded.toYaml()!;
+    expect(codedYaml).toContain('sourceAcronym: "CL"');
+    expect(codedYaml).toContain('termBaseIri: "http://purl.obolibrary.org/obo/CL_0000066"');
+    expect(codedYaml).toContain('termIri: "http://purl.obolibrary.org/obo/CL_0000084"');
+  });
+
   it('records HTTP error status when the value constraint is closed or missing', () => {
     const {component} = makeComponent(undefined, {status: 401});
     component.ngOnInit();

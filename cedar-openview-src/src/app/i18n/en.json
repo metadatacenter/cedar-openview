@@ -62,9 +62,9 @@
   },
   "ValueConstraint": {
     "Actions": {
+      "Download": "Download",
       "DownloadJson": "Download JSON",
-      "DownloadYaml": "Download YAML",
-      "OpenInCedar": "Open in CEDAR"
+      "DownloadYaml": "Download YAML"
     },
     "Datatypes": {
       "ControlledTerm": "Controlled term",
@@ -112,7 +112,23 @@
       "TimezoneEnabled": "Timezone enabled",
       "CoarsestGranularity": "Coarsest granularity",
       "FinestGranularity": "Finest granularity",
-      "DefaultValue": "Default value"
+      "DefaultValue": "Default value",
+      "Yes": "Yes",
+      "No": "No"
+    },
+    "TemporalTypes": {
+      "date": "Date",
+      "time": "Time",
+      "dateTime": "Date and time"
+    },
+    "Granularities": {
+      "year": "Year",
+      "month": "Month",
+      "day": "Day",
+      "hour": "Hour",
+      "minute": "Minute",
+      "second": "Second",
+      "decimalSecond": "Fractional second"
     },
     "Metadata": {
       "Identifier": "Identifier",

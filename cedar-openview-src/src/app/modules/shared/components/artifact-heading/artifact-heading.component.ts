@@ -29,7 +29,8 @@ export class ArtifactHeadingComponent {
   /** The kind, and the version when the artifact states one, worded as the editor words a template's. */
   get kindAndVersion(): string {
     const version = this.artifact['pav:version'];
-    return version ? `${this.kind} version ${version}` : this.kind;
+    if (!version) return this.kind;
+    return this.kind === 'Value constraint' ? `Version ${version}` : `${this.kind} version ${version}`;
   }
 
   get status(): string | null {

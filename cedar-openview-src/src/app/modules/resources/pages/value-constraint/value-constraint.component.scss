@@ -21,46 +21,21 @@
 .vc-datatype-badge {
   display: inline-flex;
   align-items: center;
-  gap: var(--cedar-space-2);
   padding: var(--cedar-space-1) var(--cedar-space-3);
   border: 1px solid var(--cedar-border-rule);
   border-radius: var(--cedar-radius-pill);
   background: var(--cedar-surface-selected);
   color: var(--cedar-text-title);
   font-weight: var(--cedar-font-weight-medium);
-
-  code {
-    font-size: var(--cedar-font-size-small);
-    color: var(--cedar-text-muted);
-  }
 }
 
 .vc-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--cedar-space-2);
+  align-items: center;
 }
 
-.vc-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--cedar-control-height-authoring);
-  padding: var(--cedar-space-1) var(--cedar-space-3);
-  border: 1px solid var(--cedar-border-rule);
-  border-radius: var(--cedar-radius);
-  background: var(--cedar-surface-raised);
+.vc-download-trigger {
   color: var(--cedar-color-primary);
-  font-family: var(--cedar-font-family);
-  font-size: var(--cedar-font-size);
-  font-weight: var(--cedar-font-weight-medium);
-  line-height: var(--cedar-control-line-height-authoring);
-  text-decoration: none;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--cedar-surface-subtle);
-  }
 
   &:focus-visible {
     @include controls.focus-ring;

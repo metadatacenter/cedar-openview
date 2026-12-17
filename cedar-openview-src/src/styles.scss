@@ -1,5 +1,7 @@
 @use '@org.metadatacenter/cedar-design-tokens/base';
+@use '@org.metadatacenter/cedar-design-tokens/controls';
 @use '@org.metadatacenter/cedar-design-tokens/motion';
+@use '@org.metadatacenter/cedar-design-tokens/patterns';
 // angular.json loads the hosted CEDAR Roboto faces in the document for this page and its editors.
 @import '@org.metadatacenter/cedar-design-tokens/custom-properties.css';
 @import '@org.metadatacenter/cedar-design-tokens/icon-contract.css';
@@ -28,3 +30,20 @@ body {
 }
 
 @include motion.reduced-motion;
+
+.mat-mdc-menu-panel {
+  @include patterns.menu-surface;
+}
+
+.mat-mdc-menu-panel .mat-mdc-menu-content {
+  padding: 0;
+}
+
+.mat-mdc-menu-panel .mat-mdc-menu-item {
+  @include patterns.menu-item;
+}
+
+.mat-mdc-menu-panel .mat-mdc-menu-item:focus-visible {
+  @include controls.focus-ring;
+  outline-offset: calc(-1 * var(--cedar-focus-ring-width));
+}

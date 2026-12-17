@@ -124,6 +124,16 @@ const SETTLED = [{
   states: ['element-page at 1440', 'element-page at 375', 'field-page at 1440', 'field-page at 375', 'unreadable field'],
   target: '.legend-title', measured: '10.65:1',
   passes: 'The opaque legend panel is #f4f6f6 beneath #173f3e text. macOS WebKit leaves the legend undecided; the gate measures its painted contrast against the AA threshold on every scan.',
+}, {
+  rule: 'aria-valid-attr-value',
+  states: ['value-constraint-download-menu at 1440', 'value-constraint-download-menu at 375'],
+  target: '.vc-download-trigger', measured: 'menu #mat-menu-panel-0',
+  passes: "axe cannot tell whether a popup trigger's aria-controls names its open menu. The measure verifies each referenced ID exists in the document on every scan.",
+}, {
+  rule: 'color-contrast',
+  states: ['value-constraint-download-menu at 1440', 'value-constraint-download-menu at 375'],
+  target: '.mat-mdc-menu-item-text > span', measured: '5.30:1',
+  passes: 'axe reports Material menu items overlapped by the overlay container and cannot compute their background; the gate measures painted contrast against the AA threshold on every scan.',
 }];
 
 /**
@@ -279,6 +289,13 @@ const measures = {
         return gap < 12 || ((r.width < 24 || r.height < 24) && centres < 24);
       });
       return { found, fails: near.length ? `its spacing circle meets ${near.length} other target(s)` : null };
+    }),
+  'aria-valid-attr-value': (page, node) =>
+    element(page, node).evaluate((control) => {
+      const ids = (control.getAttribute('aria-controls') ?? '').trim().split(/\s+/).filter(Boolean);
+      const targets = ids.map((id) => [id, document.getElementById(id)]);
+      const found = targets.map(([id, target]) => (target ? `${target.getAttribute('role') ?? target.localName} #${id}` : `missing #${id}`)).join(', ');
+      return { found: found || 'no aria-controls', fails: targets.length > 0 && targets.every(([, target]) => target) ? null : 'referenced target missing' };
     }),
 };
 
