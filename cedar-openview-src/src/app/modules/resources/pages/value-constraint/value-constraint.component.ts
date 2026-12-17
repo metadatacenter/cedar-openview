@@ -1,6 +1,5 @@
 import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
-import type {JsonNode} from 'cedar-model-typescript-library';
 import {globalAppConfig} from '../../../../../environments/global-app-config';
 import {resourcePathId} from '../../../../resource-address';
 import {DataHandlerService} from '../../../../services/data-handler.service';
@@ -240,19 +239,90 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
     return 'FolderContent.Statuses.' + status.replace('bibo:', '');
   }
 
-  async toYaml(): Promise<string | null> {
-    if (!this.valueConstraint) return null;
-    const {CedarYamlWriters, JsonValueConstraintReader} = await import('cedar-model-typescript-library');
-    const readerResult = JsonValueConstraintReader.getStrict().readFromObject(
-      this.valueConstraint as unknown as JsonNode,
-    );
-    return CedarYamlWriters.getStrict().getValueConstraintWriter().getAsYamlString(readerResult.valueConstraint);
+  toYaml(): string | null {
+    const doc = this.valueConstraint;
+    if (!doc) return null;
+    const quote = (value: string) => JSON.stringify(value);
+    const lines: string[] = ['type: value-constraint'];
+    if (doc['schema:name']) lines.push(`name: ${quote(doc['schema:name'])}`);
+    if (doc['schema:description']) lines.push(`description: ${quote(doc['schema:description'])}`);
+    if (doc['schema:identifier']) lines.push(`identifier: ${quote(doc['schema:identifier'])}`);
+    if (doc['@id']) lines.push(`id: ${quote(doc['@id'])}`);
+    if (doc['bibo:status']) lines.push(`status: ${doc['bibo:status'].replace(/^bibo:/, '')}`);
+    if (doc['pav:version']) lines.push(`version: ${doc['pav:version']}`);
+    if (doc['schema:schemaVersion']) lines.push(`modelVersion: ${doc['schema:schemaVersion']}`);
+    if (doc['skos:prefLabel']) lines.push(`prefLabel: ${quote(doc['skos:prefLabel'])}`);
+    if (Array.isArray(doc['skos:altLabel']) && doc['skos:altLabel'].length > 0) {
+      lines.push('altLabels:');
+      for (const alt of doc['skos:altLabel']) lines.push(`  - ${quote(alt)}`);
+    }
+
+    const r = this.rules;
+    if (r.datatype) lines.push(`datatype: ${r.datatype}`);
+    if (r.datatype === 'xsd:string') {
+      if (r.minLength != null) lines.push(`minLength: ${r.minLength}`);
+      if (r.maxLength != null) lines.push(`maxLength: ${r.maxLength}`);
+      if (r.regex) lines.push(`regex: ${quote(r.regex)}`);
+    } else if (
+      r.datatype === 'xsd:decimal' ||
+      r.datatype === 'xsd:integer' ||
+      r.datatype === 'xsd:int' ||
+      r.datatype === 'xsd:long' ||
+      r.datatype === 'xsd:float' ||
+      r.datatype === 'xsd:double'
+    ) {
+      if (r.unitOfMeasure) lines.push(`unit: ${quote(r.unitOfMeasure)}`);
+      if (r.minValue != null) lines.push(`minValue: ${r.minValue}`);
+      if (r.maxValue != null) lines.push(`maxValue: ${r.maxValue}`);
+      if (r.decimalPlace != null) lines.push(`decimalPlaces: ${r.decimalPlace}`);
+    } else if (r.datatype === 'xsd:date' || r.datatype === 'xsd:time' || r.datatype === 'xsd:dateTime') {
+      if (r.temporalGranularity) lines.push(`granularity: ${r.temporalGranularity}`);
+      if (r.timezoneEnabled != null) lines.push(`timezoneEnabled: ${r.timezoneEnabled}`);
+    } else if (r.datatype === 'xsd:duration') {
+      if (r.coarsestGranularity) lines.push(`coarsestGranularity: ${r.coarsestGranularity}`);
+      if (r.finestGranularity) lines.push(`finestGranularity: ${r.finestGranularity}`);
+      if (r.minValue != null) lines.push(`minValue: ${quote(String(r.minValue))}`);
+      if (r.maxValue != null) lines.push(`maxValue: ${quote(String(r.maxValue))}`);
+    } else if (r.datatype === 'iri') {
+      const writeSources = (kind: string, items?: ControlledTermSource[]) => {
+        if (!Array.isArray(items)) return;
+        for (const item of items) {
+          lines.push(`  - type: ${kind}`);
+          const uri = item.uri || item['@id'] || item.sourceUri;
+          if (uri) lines.push(`    iri: ${quote(uri)}`);
+          const label = item.prefLabel || item.label || item.name;
+          if (label) lines.push(`    label: ${quote(label)}`);
+          if (item.acronym) lines.push(`    acronym: ${quote(item.acronym)}`);
+          else if (item.source) lines.push(`    acronym: ${quote(item.source)}`);
+          if (item.maxDepth != null) lines.push(`    maxDepth: ${item.maxDepth}`);
+          if (item.ontologyVersion) lines.push(`    ontologyVersion: ${quote(item.ontologyVersion)}`);
+          if (Array.isArray(item.exclusions) && item.exclusions.length > 0) {
+            lines.push('    exclusions:');
+            for (const ex of item.exclusions) lines.push(`      - ${quote(ex)}`);
+          }
+        }
+      };
+      if (this.controlledTermRows.length > 0) {
+        lines.push('values:');
+        writeSources('ontology', r.ontologies);
+        writeSources('branch', r.branches);
+        writeSources('class', r.classes);
+        writeSources('valueSet', r.valueSets);
+      }
+    }
+    if (this.annotationEntries.length > 0) {
+      lines.push('annotations:');
+      for (const ann of this.annotationEntries) {
+        lines.push(`  ${quote(ann.predicate)}: ${quote(ann.value)}`);
+      }
+    }
+    return lines.join('\n') + '\n';
   }
 
-  async downloadYaml(): Promise<void> {
+  downloadYaml(): void {
     this.yamlError = false;
     try {
-      const yaml = await this.toYaml();
+      const yaml = this.toYaml();
       if (!yaml) return;
       const slug = (this.valueConstraint?.['schema:name'] || 'value-constraint')
         .toLowerCase()

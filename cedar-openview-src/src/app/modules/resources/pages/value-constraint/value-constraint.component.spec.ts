@@ -80,10 +80,11 @@ describe('ValueConstraintComponent', () => {
       {labelKey: 'ValueConstraint.Rules.Regex', value: '^SP-[A-Z0-9]+$', code: true},
     ]);
 
-    const yaml = await component.toYaml();
+    const yaml = component.toYaml();
     expect(yaml).toContain('type: value-constraint');
     expect(yaml).toContain('datatype: xsd:string');
     expect(yaml).toContain('minLength: 6');
+    expect(yaml).toContain('regex: "^SP-[A-Z0-9]+$"');
   });
 
   it('extracts controlled-term sources including branch depth, ontology version, and exclusions', () => {
