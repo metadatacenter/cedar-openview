@@ -93,8 +93,8 @@ export class FolderContentComponent extends CedarPageComponent implements OnInit
       || resource['resourceType'] === 'field' || resource['resourceType'] === 'value-constraint';
   }
 
-  openable(resource: FolderResource): boolean {
-    return resource['resourceType'] !== 'value-constraint';
+  openable(_resource: FolderResource): boolean {
+    return true;
   }
 
   previewable(resource: FolderResource): boolean {
@@ -131,6 +131,9 @@ export class FolderContentComponent extends CedarPageComponent implements OnInit
         break;
       case 'instance':
         url = '/template-instances/';
+        break;
+      case 'value-constraint':
+        url = '/value-constraints/';
         break;
     }
     url += encodeURIComponent(resourcePathId(artifactId));

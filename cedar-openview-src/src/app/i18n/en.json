@@ -59,5 +59,71 @@
     "Maintainer": "CEDAR is maintained by the Stanford Division of Computational Medicine.",
     "Visit": "Visit the CEDAR website",
     "LogoAlt": "Stanford Division of Computational Medicine"
+  },
+  "ValueConstraint": {
+    "Actions": {
+      "DownloadJson": "Download JSON",
+      "DownloadYaml": "Download YAML",
+      "OpenInCedar": "Open in CEDAR"
+    },
+    "Datatypes": {
+      "ControlledTerm": "Controlled term",
+      "Text": "Text",
+      "Numeric": "Numeric",
+      "Temporal": "Temporal",
+      "Duration": "Duration",
+      "Boolean": "Boolean",
+      "Other": "Value constraint"
+    },
+    "Sections": {
+      "Description": "Description",
+      "Rules": "Constraint rules",
+      "Metadata": "Metadata",
+      "Annotations": "Annotations"
+    },
+    "SourceKinds": {
+      "ontology": "Ontology",
+      "branch": "Branch",
+      "class": "Class",
+      "valueSet": "Value set"
+    },
+    "Table": {
+      "Type": "Type",
+      "Source": "Source",
+      "Iri": "IRI",
+      "Scope": "Scope",
+      "Exclusions": "Exclusions"
+    },
+    "Rules": {
+      "MultipleChoice": "Allows multiple selected values.",
+      "NoSources": "No controlled-term sources configured.",
+      "BooleanNote": "Accepts boolean values (true or false).",
+      "NoExtraRules": "No additional rule limits specified.",
+      "MinLength": "Minimum length",
+      "MaxLength": "Maximum length",
+      "Regex": "Pattern (regex)",
+      "NumberType": "Number type",
+      "MinValue": "Minimum value",
+      "MaxValue": "Maximum value",
+      "DecimalPlace": "Decimal places",
+      "UnitOfMeasure": "Unit of measure",
+      "TemporalType": "Temporal type",
+      "TemporalGranularity": "Granularity",
+      "TimezoneEnabled": "Timezone enabled",
+      "CoarsestGranularity": "Coarsest granularity",
+      "FinestGranularity": "Finest granularity",
+      "DefaultValue": "Default value"
+    },
+    "Metadata": {
+      "Identifier": "Identifier",
+      "Version": "Version",
+      "Status": "Status",
+      "ExternalIdentifier": "External identifier",
+      "CreatedOn": "Created",
+      "LastUpdatedOn": "Last updated"
+    },
+    "Errors": {
+      "YamlExport": "Could not serialize this value constraint as YAML."
+    }
   }
 }

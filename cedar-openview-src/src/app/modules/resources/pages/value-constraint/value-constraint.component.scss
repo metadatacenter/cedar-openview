@@ -1,0 +1,195 @@
+@use '@org.metadatacenter/cedar-design-tokens/controls';
+@use '../styles';
+
+.vc-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cedar-space-4);
+  color: var(--cedar-text-primary);
+  font-size: var(--cedar-font-size);
+  overflow-wrap: anywhere;
+}
+
+.vc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cedar-space-3);
+}
+
+.vc-datatype-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cedar-space-2);
+  padding: var(--cedar-space-1) var(--cedar-space-3);
+  border: 1px solid var(--cedar-border-rule);
+  border-radius: var(--cedar-radius-pill);
+  background: var(--cedar-surface-selected);
+  color: var(--cedar-text-title);
+  font-weight: var(--cedar-font-weight-medium);
+
+  code {
+    font-size: var(--cedar-font-size-small);
+    color: var(--cedar-text-muted);
+  }
+}
+
+.vc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cedar-space-2);
+}
+
+.vc-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--cedar-control-height-authoring);
+  padding: var(--cedar-space-1) var(--cedar-space-3);
+  border: 1px solid var(--cedar-border-rule);
+  border-radius: var(--cedar-radius);
+  background: var(--cedar-surface-raised);
+  color: var(--cedar-color-primary);
+  font-family: var(--cedar-font-family);
+  font-size: var(--cedar-font-size);
+  font-weight: var(--cedar-font-weight-medium);
+  line-height: var(--cedar-control-line-height-authoring);
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cedar-surface-subtle);
+  }
+
+  &:focus-visible {
+    @include controls.focus-ring;
+  }
+}
+
+.vc-card {
+  padding: var(--cedar-space-4);
+  border: 1px solid var(--cedar-border-rule);
+  border-radius: var(--cedar-radius);
+  background: var(--cedar-surface-raised);
+}
+
+.vc-section-title {
+  margin: 0 0 var(--cedar-space-3);
+  color: var(--cedar-text-title);
+  font-size: var(--cedar-font-size);
+  font-weight: var(--cedar-font-weight-medium);
+  line-height: var(--cedar-line-height-heading);
+}
+
+.vc-description,
+.vc-note,
+.vc-empty {
+  margin: 0;
+  color: var(--cedar-text-primary);
+}
+
+.vc-empty {
+  color: var(--cedar-text-muted);
+}
+
+.vc-note {
+  margin-bottom: var(--cedar-space-3);
+  color: var(--cedar-text-muted);
+}
+
+.vc-error {
+  margin: 0;
+  padding: var(--cedar-space-2) var(--cedar-space-3);
+  border-radius: var(--cedar-radius);
+  background: var(--cedar-status-error-surface);
+  color: var(--cedar-status-error-text);
+}
+
+.vc-meta-grid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--cedar-space-2) var(--cedar-space-4);
+  margin: 0;
+
+  dt {
+    color: var(--cedar-text-muted);
+    font-weight: var(--cedar-font-weight-medium);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.vc-table-wrap {
+  min-width: 0;
+}
+
+.vc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--cedar-font-size);
+  table-layout: fixed;
+
+  th,
+  td {
+    padding: var(--cedar-space-2) var(--cedar-space-3);
+    border-bottom: 1px solid var(--cedar-border-rule);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    color: var(--cedar-text-muted);
+    font-weight: var(--cedar-font-weight-medium);
+    background: var(--cedar-surface-subtle);
+  }
+
+  @media (max-width: 600px) {
+    display: block;
+
+    thead {
+      display: none;
+    }
+
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+
+    tr {
+      padding: var(--cedar-space-2) 0;
+      border-bottom: 1px solid var(--cedar-border-rule);
+    }
+
+    td {
+      padding: var(--cedar-space-1) 0;
+      border-bottom: 0;
+
+      &::before {
+        content: attr(data-label) ': ';
+        color: var(--cedar-text-muted);
+        font-weight: var(--cedar-font-weight-medium);
+      }
+    }
+  }
+}
+
+.vc-iri {
+  font-size: var(--cedar-font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.vc-exclusions {
+  margin: 0;
+  padding-left: var(--cedar-space-4);
+}

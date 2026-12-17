@@ -134,6 +134,28 @@
       "test": "browser/tests/surfaces.spec.mjs"
     },
     {
+      "id": "openview.value-constraint",
+      "name": "Value Constraint",
+      "section": "OpenView",
+      "source": [
+        {
+          "file": "cedar-openview-src/src/app/modules/resources/resources-routing.module.ts",
+          "anchor": "path: 'value-constraints/:valueConstraintId'"
+        },
+        {
+          "file": "cedar-openview-src/src/app/modules/resources/pages/value-constraint/value-constraint.component.ts",
+          "anchor": "export class ValueConstraintComponent"
+        }
+      ],
+      "contract": "page",
+      "scenario": "value-constraint-page",
+      "selector": "app-root",
+      "states": [
+        "open"
+      ],
+      "test": "browser/tests/surfaces.spec.mjs"
+    },
+    {
       "id": "openview.legend",
       "name": "Legend",
       "section": "OpenView",

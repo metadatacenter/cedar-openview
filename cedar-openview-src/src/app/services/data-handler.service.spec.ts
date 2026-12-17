@@ -10,13 +10,14 @@ describe('OpenView artifact ownership', () => {
     [DataHandlerDataId.TEMPLATE_ELEMENT, 'getTemplateElement'],
     [DataHandlerDataId.TEMPLATE_FIELD, 'getTemplateField'],
     [DataHandlerDataId.TEMPLATE_INSTANCE, 'getTemplateInstance'],
+    [DataHandlerDataId.VALUE_CONSTRAINT, 'getValueConstraint'],
   ] as const) {
     it(`hands ${kind} to CEE as plain JSON with exact values`, () => {
       const source = '{"@id":"urn:artifact","schema:name":"Study","N":9007199254740993,"D":0.10000000000000001}';
       const artifact = JsonSourcePolicy.parse(source);
       const store = new DataStoreService();
       const loader = {[getter]: () => of(artifact)};
-      const args = [store, {show() {}, hide() {}}, loader, loader, loader, loader, {}] as unknown as ConstructorParameters<typeof DataHandlerService>;
+      const args = [store, {show() {}, hide() {}}, loader, loader, loader, loader, {}, loader] as unknown as ConstructorParameters<typeof DataHandlerService>;
       let ready = false;
       new DataHandlerService(...args).requireId(kind, 'item').load(() => {ready = true;});
       expect(ready).toBe(true);

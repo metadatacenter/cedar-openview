@@ -59,5 +59,71 @@
     "Maintainer": "A CEDAR-t a Stanford Egyetem Számítógépes Orvostudományi Tanszéke tartja fenn.",
     "Visit": "Látogasson el a CEDAR weboldalára",
     "LogoAlt": "Stanford Egyetem, Számítógépes Orvostudományi Tanszék"
+  },
+  "ValueConstraint": {
+    "Actions": {
+      "DownloadJson": "JSON letöltése",
+      "DownloadYaml": "YAML letöltése",
+      "OpenInCedar": "Megnyitás a CEDAR-ban"
+    },
+    "Datatypes": {
+      "ControlledTerm": "Szabályozott fogalom",
+      "Text": "Szöveg",
+      "Numeric": "Szám",
+      "Temporal": "Időpont",
+      "Duration": "Időtartam",
+      "Boolean": "Logikai",
+      "Other": "Értékkorlát"
+    },
+    "Sections": {
+      "Description": "Leírás",
+      "Rules": "Korlátszabályok",
+      "Metadata": "Metaadatok",
+      "Annotations": "Annotációk"
+    },
+    "SourceKinds": {
+      "ontology": "Ontológia",
+      "branch": "Ág",
+      "class": "Osztály",
+      "valueSet": "Értékkészlet"
+    },
+    "Table": {
+      "Type": "Típus",
+      "Source": "Forrás",
+      "Iri": "IRI",
+      "Scope": "Hatókör",
+      "Exclusions": "Kizárások"
+    },
+    "Rules": {
+      "MultipleChoice": "Több kiválasztott érték is megengedett.",
+      "NoSources": "Nincs beállított szabályozott fogalomforrás.",
+      "BooleanNote": "Logikai értékeket fogad el (true vagy false).",
+      "NoExtraRules": "Nincs megadva további szabálykorlát.",
+      "MinLength": "Minimális hossz",
+      "MaxLength": "Maximális hossz",
+      "Regex": "Minta (regex)",
+      "NumberType": "Számtípus",
+      "MinValue": "Minimális érték",
+      "MaxValue": "Maximális érték",
+      "DecimalPlace": "Tizedesjegyek",
+      "UnitOfMeasure": "Mértékegység",
+      "TemporalType": "Időpont típusa",
+      "TemporalGranularity": "Részletesség",
+      "TimezoneEnabled": "Időzóna engedélyezve",
+      "CoarsestGranularity": "Legdurvább részletesség",
+      "FinestGranularity": "Legfinomabb részletesség",
+      "DefaultValue": "Alapértelmezett érték"
+    },
+    "Metadata": {
+      "Identifier": "Azonosító",
+      "Version": "Verzió",
+      "Status": "Állapot",
+      "ExternalIdentifier": "Külső azonosító",
+      "CreatedOn": "Létrehozva",
+      "LastUpdatedOn": "Utoljára módosítva"
+    },
+    "Errors": {
+      "YamlExport": "Az értékkorlát nem szerializálható YAML formátumba."
+    }
   }
 }

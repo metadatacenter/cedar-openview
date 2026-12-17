@@ -1,0 +1,166 @@
+@if (valueConstraint && artifactStatus === null) {
+  <div class="instance__container vc-page">
+    <app-artifact-heading [artifact]="valueConstraint" kind="Value constraint"></app-artifact-heading>
+
+    <div class="vc-toolbar">
+      @if (datatype) {
+        <span class="vc-datatype-badge">
+          {{ datatypeLabelKey | translate }}
+          <code>{{ datatype }}</code>
+        </span>
+      }
+      <div class="vc-actions">
+        @if (downloadJsonUrl) {
+          <a class="vc-action" [href]="downloadJsonUrl" download>
+            {{ 'ValueConstraint.Actions.DownloadJson' | translate }}
+          </a>
+        }
+        <button type="button" class="vc-action" (click)="downloadYaml()">
+          {{ 'ValueConstraint.Actions.DownloadYaml' | translate }}
+        </button>
+        @if (cedarLink) {
+          <a
+            class="vc-action"
+            [href]="cedarLink"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ 'ValueConstraint.Actions.OpenInCedar' | translate }}
+          </a>
+        }
+      </div>
+    </div>
+
+    @if (yamlError) {
+      <p class="vc-error" role="alert">{{ 'ValueConstraint.Errors.YamlExport' | translate }}</p>
+    }
+
+    @if (valueConstraint['schema:description']) {
+      <section class="vc-card">
+        <h2 class="vc-section-title">{{ 'ValueConstraint.Sections.Description' | translate }}</h2>
+        <p class="vc-description">{{ valueConstraint['schema:description'] }}</p>
+      </section>
+    }
+
+    <section class="vc-card">
+      <h2 class="vc-section-title">{{ 'ValueConstraint.Sections.Rules' | translate }}</h2>
+
+      @if (isControlledTerm) {
+        @if (rules.multipleChoice) {
+          <p class="vc-note">{{ 'ValueConstraint.Rules.MultipleChoice' | translate }}</p>
+        }
+        @if (controlledTermRows.length > 0) {
+          <div class="vc-table-wrap">
+            <table class="vc-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'ValueConstraint.Table.Type' | translate }}</th>
+                  <th scope="col">{{ 'ValueConstraint.Table.Source' | translate }}</th>
+                  <th scope="col">{{ 'ValueConstraint.Table.Iri' | translate }}</th>
+                  <th scope="col">{{ 'ValueConstraint.Table.Scope' | translate }}</th>
+                  <th scope="col">{{ 'ValueConstraint.Table.Exclusions' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of controlledTermRows; track row.kind + ':' + row.iri + ':' + $index) {
+                  <tr>
+                    <td [attr.data-label]="'ValueConstraint.Table.Type' | translate">
+                      {{ 'ValueConstraint.SourceKinds.' + row.kind | translate }}
+                    </td>
+                    <td [attr.data-label]="'ValueConstraint.Table.Source' | translate">{{ row.label }}</td>
+                    <td [attr.data-label]="'ValueConstraint.Table.Iri' | translate">
+                      @if (row.iri) {
+                        <code class="vc-iri">{{ row.iri }}</code>
+                      } @else {
+                        —
+                      }
+                    </td>
+                    <td [attr.data-label]="'ValueConstraint.Table.Scope' | translate">{{ row.scope || '—' }}</td>
+                    <td [attr.data-label]="'ValueConstraint.Table.Exclusions' | translate">
+                      @if (row.exclusions.length > 0) {
+                        <ul class="vc-exclusions">
+                          @for (ex of row.exclusions; track ex) {
+                            <li><code class="vc-iri">{{ ex }}</code></li>
+                          }
+                        </ul>
+                      } @else {
+                        —
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="vc-empty">{{ 'ValueConstraint.Rules.NoSources' | translate }}</p>
+        }
+      } @else if (isBoolean) {
+        <p class="vc-note">{{ 'ValueConstraint.Rules.BooleanNote' | translate }}</p>
+      } @else if (ruleEntries.length > 0) {
+        <dl class="vc-meta-grid">
+          @for (entry of ruleEntries; track entry.labelKey) {
+            <dt>{{ entry.labelKey | translate }}</dt>
+            <dd>
+              @if (entry.code) {
+                <code>{{ entry.value }}</code>
+              } @else {
+                {{ entry.value }}
+              }
+            </dd>
+          }
+        </dl>
+      } @else {
+        <p class="vc-empty">{{ 'ValueConstraint.Rules.NoExtraRules' | translate }}</p>
+      }
+    </section>
+
+    <section class="vc-card">
+      <h2 class="vc-section-title">{{ 'ValueConstraint.Sections.Metadata' | translate }}</h2>
+      <dl class="vc-meta-grid">
+        @if (valueConstraint['@id']) {
+          <dt>{{ 'ValueConstraint.Metadata.Identifier' | translate }}</dt>
+          <dd><code class="vc-iri">{{ valueConstraint['@id'] }}</code></dd>
+        }
+        @if (valueConstraint['pav:version']) {
+          <dt>{{ 'ValueConstraint.Metadata.Version' | translate }}</dt>
+          <dd>{{ valueConstraint['pav:version'] }}</dd>
+        }
+        @if (statusKey) {
+          <dt>{{ 'ValueConstraint.Metadata.Status' | translate }}</dt>
+          <dd>{{ statusKey | translate }}</dd>
+        }
+        @if (valueConstraint['schema:identifier']) {
+          <dt>{{ 'ValueConstraint.Metadata.ExternalIdentifier' | translate }}</dt>
+          <dd><code>{{ valueConstraint['schema:identifier'] }}</code></dd>
+        }
+        @if (valueConstraint['pav:createdOn']) {
+          <dt>{{ 'ValueConstraint.Metadata.CreatedOn' | translate }}</dt>
+          <dd>{{ valueConstraint['pav:createdOn'] }}</dd>
+        }
+        @if (valueConstraint['pav:lastUpdatedOn']) {
+          <dt>{{ 'ValueConstraint.Metadata.LastUpdatedOn' | translate }}</dt>
+          <dd>{{ valueConstraint['pav:lastUpdatedOn'] }}</dd>
+        }
+      </dl>
+    </section>
+
+    @if (annotationEntries.length > 0) {
+      <section class="vc-card">
+        <h2 class="vc-section-title">{{ 'ValueConstraint.Sections.Annotations' | translate }}</h2>
+        <dl class="vc-meta-grid">
+          @for (entry of annotationEntries; track entry.predicate) {
+            <dt><code class="vc-iri">{{ entry.predicate }}</code></dt>
+            <dd><code class="vc-iri">{{ entry.value }}</code></dd>
+          }
+        </dl>
+      </section>
+    }
+  </div>
+}
+
+@if (artifactStatus !== null) {
+  <div>
+    <app-artifact-error [status]="artifactStatus" [cedarLink]="cedarLink"></app-artifact-error>
+  </div>
+}

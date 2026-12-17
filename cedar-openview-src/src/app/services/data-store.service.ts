@@ -4,6 +4,7 @@ import {TemplateField} from '../shared/model/template-field.model';
 import {TemplateElement} from '../shared/model/template-element.model';
 import {TemplateInstance} from '../shared/model/template-instance.model';
 import {FolderContent} from '../shared/model/folder-content.model';
+import {ValueConstraintArtifact} from '../shared/model/value-constraint.model';
 
 @Injectable({
   providedIn: 'root'
@@ -15,6 +16,7 @@ export class DataStoreService {
   private readonly templateMap: Map<string, Template>;
   private readonly templateInstanceMap: Map<string, TemplateInstance>;
   private readonly folderContentMap: Map<string, FolderContent>;
+  private readonly valueConstraintMap: Map<string, ValueConstraintArtifact>;
 
   constructor() {
     this.templateFieldMap = new Map<string, TemplateField>();
@@ -22,6 +24,7 @@ export class DataStoreService {
     this.templateMap = new Map<string, Template>();
     this.templateInstanceMap = new Map<string, TemplateInstance>();
     this.folderContentMap = new Map<string, FolderContent>();
+    this.valueConstraintMap = new Map<string, ValueConstraintArtifact>();
   }
 
   setTemplateField(templateFieldId: string, templateField: TemplateField) {
@@ -62,5 +65,13 @@ export class DataStoreService {
 
   getFolderContent(folderId: string) {
     return this.folderContentMap.get(folderId);
+  }
+
+  setValueConstraint(valueConstraintId: string, valueConstraint: ValueConstraintArtifact) {
+    this.valueConstraintMap.set(valueConstraintId, valueConstraint);
+  }
+
+  getValueConstraint(valueConstraintId: string): ValueConstraintArtifact | undefined {
+    return this.valueConstraintMap.get(valueConstraintId);
   }
 }

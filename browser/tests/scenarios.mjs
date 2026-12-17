@@ -10,6 +10,7 @@ const templateId = 'https://repo.metadatacenter.org/templates/a8f75474-ca14-4726
 const elementId = 'https://repo.metadatacenter.org/template-elements/5d8c2f3e-7a41-4b9c-9e62-1f0a3b7c8d24';
 const fieldId = 'https://repo.metadatacenter.org/template-fields/bbc141a6-0e81-4cba-8651-8b61a623bd6c';
 const instanceId = 'https://repo.metadatacenter.org/template-instances/0b6e4d1a-93f2-4c57-8a1e-6d2f7c9b4e13';
+const valueConstraintId = 'https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000003';
 // OpenView asks the open API for an identity on its own deployment by the collection and uuid alone.
 const api = (id) => id.replace('https://repo.metadatacenter.org', '');
 
@@ -91,6 +92,13 @@ export const scenarios = {
     await openApi(page, { [api(instanceId)]: fixture('instance'), [api(templateId)]: fixture('template') });
     await page.goto(`/template-instances/${encodeURIComponent(instanceId)}`);
     await expect(page.locator('cedar-embeddable-editor').getByRole('heading', { level: 1 })).toBeVisible();
+  },
+  // A value-constraint page renders its heading, datatype badge, rules table, and actions.
+  'value-constraint-page': async (page) => {
+    await openApi(page, { [api(valueConstraintId)]: fixture('value-constraint') });
+    await page.goto(`/value-constraints/${encodeURIComponent(valueConstraintId)}`);
+    await expect(page.locator('app-artifact-heading h1')).toHaveText(fixture('value-constraint')['schema:name']);
+    await expect(page.locator('.vc-table')).toBeVisible();
   },
 };
 

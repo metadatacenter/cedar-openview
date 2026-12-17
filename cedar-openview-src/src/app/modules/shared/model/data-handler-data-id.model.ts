@@ -4,5 +4,6 @@ export enum DataHandlerDataId {
   TEMPLATE_ELEMENT = 'template-element',
   TEMPLATE = 'template',
   TEMPLATE_INSTANCE = 'template-instance',
-  FOLDER_CONTENTS = 'folder-contents'
+  FOLDER_CONTENTS = 'folder-contents',
+  VALUE_CONSTRAINT = 'value-constraint'
 }

@@ -33,6 +33,10 @@ export class RestApiUrlService {
     return `${this.base()}folders`;
   }
 
+  private valueConstraints() {
+    return `${this.base()}value-constraints`;
+  }
+
   templateField(id: string) {
     return `${this.templateFields()}/${encodeURIComponent(resourcePathId(id))}`;
   }
@@ -51,6 +55,14 @@ export class RestApiUrlService {
 
   folderContent(id: string) {
     return `${this.folderContents()}/${encodeURIComponent(resourcePathId(id))}`;
+  }
+
+  valueConstraint(id: string) {
+    return `${this.valueConstraints()}/${encodeURIComponent(resourcePathId(id))}`;
+  }
+
+  valueConstraintDownload(id: string) {
+    return `${this.valueConstraint(id)}/download`;
   }
 
 }
