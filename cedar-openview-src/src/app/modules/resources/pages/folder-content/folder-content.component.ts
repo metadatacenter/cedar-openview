@@ -68,6 +68,7 @@ export class FolderContentComponent extends CedarPageComponent implements OnInit
     element: 'artifact-element',
     field: 'artifact-field',
     instance: 'artifact-instance',
+    'value-constraint': 'field-multi-list',
   };
 
   /** Folders first, then artifacts, each in the order the server returned them. */
@@ -89,7 +90,15 @@ export class FolderContentComponent extends CedarPageComponent implements OnInit
    */
   versioned(resource: FolderResource): boolean {
     return resource['resourceType'] === 'template' || resource['resourceType'] === 'element'
-      || resource['resourceType'] === 'field';
+      || resource['resourceType'] === 'field' || resource['resourceType'] === 'value-constraint';
+  }
+
+  openable(resource: FolderResource): boolean {
+    return resource['resourceType'] !== 'value-constraint';
+  }
+
+  previewable(resource: FolderResource): boolean {
+    return resource['resourceType'] !== 'folder' && resource['resourceType'] !== 'value-constraint';
   }
 
   /** The translation key of a publication status, or null when the server states none. */
@@ -99,6 +108,7 @@ export class FolderContentComponent extends CedarPageComponent implements OnInit
   }
 
   open(resource: FolderResource): void {
+    if (!this.openable(resource)) return;
     if (resource['resourceType'] === 'folder') this.openFolder(resource['@id']);
     else this.openArtifact(resource['resourceType'], resource['@id']);
   }

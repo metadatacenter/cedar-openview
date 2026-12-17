@@ -10,7 +10,8 @@
       "template": "Template",
       "element": "Element",
       "field": "Field",
-      "instance": "Instance"
+      "instance": "Instance",
+      "value-constraint": "Value constraint"
     },
     "Empty": "The folder is empty",
     "EmptyDetail": "The folder is accessible, but does not contain any artifacts or folders",
