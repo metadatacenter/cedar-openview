@@ -296,6 +296,30 @@ describe('ValueConstraintComponent', () => {
     expect(codedYaml).toContain('termIri: "http://purl.obolibrary.org/obo/CL_0000084"');
   });
 
+  it('shows an ontology operand by its IRI, else its stated address, and derives no address from its acronym', () => {
+    const operand = {type: 'ontology', sourceAcronym: 'CL', sourceName: 'Cell Ontology'};
+    const rowFor = (entry: Record<string, unknown>) => {
+      const doc = {
+        '@id': sampleId,
+        '@type': 'https://schema.metadatacenter.org/core/ValueConstraint',
+        'schema:schemaVersion': '1.7.0',
+        'schema:name': 'Cells',
+        _valueConstraints: {datatype: 'iri', values: [entry]},
+      } as unknown as ValueConstraintArtifact;
+      const {component} = makeComponent(doc);
+      component.ngOnInit();
+      return component.controlledTermRows[0];
+    };
+
+    expect(rowFor(operand)).toEqual({kind: 'ontology', label: 'Cell Ontology', iri: '', scope: 'CL', exclusions: []});
+    expect(rowFor({...operand, sourceIri: 'http://purl.obolibrary.org/obo/cl.owl'}).iri).toBe(
+      'http://purl.obolibrary.org/obo/cl.owl',
+    );
+    expect(rowFor({...operand, sourceUri: 'https://data.bioontology.org/ontologies/CL'}).iri).toBe(
+      'https://data.bioontology.org/ontologies/CL',
+    );
+  });
+
   it('records HTTP error status when the value constraint is closed or missing', () => {
     const {component} = makeComponent(undefined, {status: 401});
     component.ngOnInit();
@@ -406,7 +430,7 @@ describe('ValueConstraintComponent', () => {
           {
             kind: 'ontology',
             label: 'Cell Ontology',
-            iri: 'https://data.bioontology.org/ontologies/CL',
+            iri: '',
             scope: 'CL',
             exclusions: ['http://purl.obolibrary.org/obo/CL_0000625'],
           },
@@ -418,7 +442,7 @@ describe('ValueConstraintComponent', () => {
     expect(excluded.map((row) => row.kind)).toEqual(['class', 'branch', 'ontology', 'reference', 'intersection']);
     expect(excluded[0]).toMatchObject({label: 'CD4 T cell', iri: 'http://purl.obolibrary.org/obo/CL_0000624'});
     expect(excluded[1].operatorKey).toBe('ValueConstraint.BranchOperators.descendantOf');
-    expect(excluded[2]).toMatchObject({label: 'PR', iri: 'https://data.bioontology.org/ontologies/PR'});
+    expect(excluded[2]).toMatchObject({label: 'PR', iri: ''});
     expect(excluded[3]).toMatchObject({scope: 'version: 2.0.0'});
     expect(excluded[4].operands?.map((operand) => operand.kind)).toEqual(['class', 'reference']);
 

@@ -15,7 +15,6 @@ import {CedarPageComponent} from '../../../shared/components/base/cedar-page-com
 import {DataHandlerDataId} from '../../../shared/model/data-handler-data-id.model';
 import {DataHandlerDataStatus} from '../../../shared/model/data-handler-data-status.model';
 
-const BIOPORTAL_ONTOLOGY_PREFIX = 'https://data.bioontology.org/ontologies/';
 const KNOWN_GRANULARITIES = new Set(['year', 'month', 'day', 'hour', 'minute', 'second', 'decimalSecond']);
 const TEMPORAL_TYPE_KEYS: Record<string, string> = {
   'xsd:date': 'ValueConstraint.TemporalTypes.date',
@@ -237,10 +236,8 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
     let label = '';
 
     if (kind === 'ontology') {
-      iri =
-        entry.sourceIri ||
-        entry.sourceUri ||
-        (entry.sourceAcronym ? BIOPORTAL_ONTOLOGY_PREFIX + entry.sourceAcronym : '');
+      // The canonical IRI, else the service address a stored entry states. None is derived from the acronym.
+      iri = entry.sourceIri || entry.sourceUri || '';
       label = entry.sourceName || entry.sourceAcronym || iri;
       if (entry.sourceAcronym && entry.sourceAcronym !== label) scopeParts.push(entry.sourceAcronym);
     } else if (kind === 'branch') {
