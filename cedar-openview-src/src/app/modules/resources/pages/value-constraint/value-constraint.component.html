@@ -50,51 +50,20 @@
         @if (rules.multipleChoice) {
           <p class="vc-note">{{ 'ValueConstraint.Rules.MultipleChoice' | translate }}</p>
         }
+        @if (rules.includeInactive) {
+          <p class="vc-note vc-include-inactive">{{ 'ValueConstraint.Rules.IncludeInactive' | translate }}</p>
+        }
         @if (controlledTermRows.length > 0) {
-          <div class="vc-table-wrap">
-            <table class="vc-table">
-              <thead>
-                <tr>
-                  <th scope="col">{{ 'ValueConstraint.Table.Type' | translate }}</th>
-                  <th scope="col">{{ 'ValueConstraint.Table.Source' | translate }}</th>
-                  <th scope="col">{{ 'ValueConstraint.Table.Iri' | translate }}</th>
-                  <th scope="col">{{ 'ValueConstraint.Table.Scope' | translate }}</th>
-                  <th scope="col">{{ 'ValueConstraint.Table.Exclusions' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of controlledTermRows; track row.kind + ':' + row.iri + ':' + $index) {
-                  <tr>
-                    <td [attr.data-label]="'ValueConstraint.Table.Type' | translate">
-                      {{ 'ValueConstraint.SourceKinds.' + row.kind | translate }}
-                    </td>
-                    <td [attr.data-label]="'ValueConstraint.Table.Source' | translate">{{ row.label }}</td>
-                    <td [attr.data-label]="'ValueConstraint.Table.Iri' | translate">
-                      @if (row.iri) {
-                        <code class="vc-iri">{{ row.iri }}</code>
-                      } @else {
-                        —
-                      }
-                    </td>
-                    <td [attr.data-label]="'ValueConstraint.Table.Scope' | translate">{{ row.scope || '—' }}</td>
-                    <td [attr.data-label]="'ValueConstraint.Table.Exclusions' | translate">
-                      @if (row.exclusions.length > 0) {
-                        <ul class="vc-exclusions">
-                          @for (ex of row.exclusions; track ex) {
-                            <li><code class="vc-iri">{{ ex }}</code></li>
-                          }
-                        </ul>
-                      } @else {
-                        —
-                      }
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <ng-container *ngTemplateOutlet="termTable; context: {$implicit: controlledTermRows}"></ng-container>
         } @else {
           <p class="vc-empty">{{ 'ValueConstraint.Rules.NoSources' | translate }}</p>
+        }
+        @if (excludedRows.length > 0) {
+          <h3 class="vc-subsection-title">{{ 'ValueConstraint.Sections.Exclude' | translate }}</h3>
+          <p class="vc-note">{{ 'ValueConstraint.Rules.ExcludeNote' | translate }}</p>
+          <div class="vc-exclude">
+            <ng-container *ngTemplateOutlet="termTable; context: {$implicit: excludedRows}"></ng-container>
+          </div>
         }
       } @else if (isBoolean) {
         <p class="vc-note">{{ 'ValueConstraint.Rules.BooleanNote' | translate }}</p>
@@ -117,6 +86,14 @@
         <p class="vc-empty">{{ 'ValueConstraint.Rules.NoExtraRules' | translate }}</p>
       }
     </section>
+
+    @if (showExpansionPreview) {
+      <app-value-constraint-expansion
+        [valueConstraintId]="valueConstraintId ?? ''"
+        [valueConstraintName]="valueConstraint['schema:name'] ?? ''"
+        [includeInactive]="rules.includeInactive === true"
+      ></app-value-constraint-expansion>
+    }
 
     <section class="vc-card">
       <h2 class="vc-section-title">{{ 'ValueConstraint.Sections.Metadata' | translate }}</h2>
@@ -167,3 +144,82 @@
     <app-artifact-error [status]="artifactStatus" [cedarLink]="cedarLink"></app-artifact-error>
   </div>
 }
+
+<ng-template #termTable let-rows>
+  <div class="vc-table-wrap">
+    <table class="vc-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'ValueConstraint.Table.Type' | translate }}</th>
+          <th scope="col">{{ 'ValueConstraint.Table.Source' | translate }}</th>
+          <th scope="col">{{ 'ValueConstraint.Table.Iri' | translate }}</th>
+          <th scope="col">{{ 'ValueConstraint.Table.Scope' | translate }}</th>
+          <th scope="col">{{ 'ValueConstraint.Table.Exclusions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows; track row.kind + ':' + row.iri + ':' + $index) {
+          <tr>
+            <td [attr.data-label]="'ValueConstraint.Table.Type' | translate">
+              {{ 'ValueConstraint.SourceKinds.' + row.kind | translate }}
+            </td>
+            <td [attr.data-label]="'ValueConstraint.Table.Source' | translate">
+              @if (row.operands) {
+                <span class="vc-operands-intro">{{ 'ValueConstraint.Rules.IntersectionOf' | translate }}</span>
+                <ul class="vc-operands">
+                  @for (operand of row.operands; track operand.kind + ':' + operand.iri + ':' + $index) {
+                    <li>
+                      <span class="vc-operand-kind">{{ 'ValueConstraint.SourceKinds.' + operand.kind | translate }}</span>
+                      {{ operand.label }}
+                      @if (operand.iri && operand.iri !== operand.label) {
+                        <code class="vc-iri">{{ operand.iri }}</code>
+                      }
+                      @if (operand.operatorKey || operand.scope) {
+                        <span class="vc-operand-scope">
+                          @if (operand.operatorKey) {
+                            {{ operand.operatorKey | translate }}@if (operand.scope) { · }
+                          }
+                          {{ operand.scope }}
+                        </span>
+                      }
+                    </li>
+                  }
+                </ul>
+              } @else {
+                {{ row.label }}
+              }
+            </td>
+            <td [attr.data-label]="'ValueConstraint.Table.Iri' | translate">
+              @if (row.iri) {
+                <code class="vc-iri">{{ row.iri }}</code>
+              } @else {
+                —
+              }
+            </td>
+            <td [attr.data-label]="'ValueConstraint.Table.Scope' | translate">
+              @if (row.operatorKey || row.scope) {
+                @if (row.operatorKey) {
+                  <span class="vc-operator">{{ row.operatorKey | translate }}</span>@if (row.scope) { · }
+                }
+                {{ row.scope }}
+              } @else {
+                —
+              }
+            </td>
+            <td [attr.data-label]="'ValueConstraint.Table.Exclusions' | translate">
+              @if (row.exclusions.length > 0) {
+                <ul class="vc-exclusions">
+                  @for (ex of row.exclusions; track ex) {
+                    <li><code class="vc-iri">{{ ex }}</code></li>
+                  }
+                </ul>
+              } @else {
+                —
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</ng-template>

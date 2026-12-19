@@ -50,6 +50,7 @@ for (const { surface, width } of surfaceCases(registry, scenarios)) {
 Object.assign(states, views, {
   'narrow artifact folder': narrow(views['artifact folder']),
   'narrow try out': narrow(views['try out']),
+  'narrow value-constraint expansion preview': narrow(views['value-constraint expansion preview']),
 });
 
 /**

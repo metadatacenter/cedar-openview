@@ -1,5 +1,10 @@
+import {CommonModule} from '@angular/common';
+import {CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
+import {provideHttpClient} from '@angular/common/http';
+import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {ActivatedRoute, convertToParamMap, Router} from '@angular/router';
+import {provideTranslateLoader, provideTranslateService, TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {BehaviorSubject} from 'rxjs';
 import {vi} from 'vitest';
 import {globalAppConfig} from '../../../../../environments/global-app-config';
@@ -7,8 +12,12 @@ import {DataHandlerService} from '../../../../services/data-handler.service';
 import {DataStoreService} from '../../../../services/data-store.service';
 import {RestApiUrlService} from '../../../../services/rest-api-url.service';
 import {ValueConstraintArtifact} from '../../../../shared/model/value-constraint.model';
+import {BundledTranslateLoader} from '../../../../i18n/bundled-translate-loader';
+import {MaterialModule} from '../../../material-module';
+import {CedarIconDirective} from '../../../shared/directives/cedar-icon.directive';
 import {DataHandlerDataId} from '../../../shared/model/data-handler-data-id.model';
 import {FolderContentComponent} from '../folder-content/folder-content.component';
+import {ValueConstraintExpansionComponent} from './value-constraint-expansion.component';
 import {ValueConstraintComponent} from './value-constraint.component';
 
 describe('ValueConstraintComponent', () => {
@@ -312,5 +321,206 @@ describe('ValueConstraintComponent', () => {
     expect(folder.previewable(resource)).toBe(false);
     folder.open(resource);
     expect(navigateByUrl.mock.calls[0]?.[0]).toMatch(/^\/value-constraints\//);
+  });
+
+  const composedDoc = () => ({
+    '@id': sampleId,
+    '@type': 'https://schema.metadatacenter.org/core/ValueConstraint',
+    'schema:schemaVersion': '1.7.0',
+    'schema:name': 'Composed cells',
+    _valueConstraints: {
+      datatype: 'iri',
+      includeInactive: true,
+      values: [
+        {
+          type: 'branch',
+          sourceAcronym: 'CL',
+          termBaseIri: 'http://purl.obolibrary.org/obo/CL_0000066',
+          termBaseLabel: 'epithelial cell',
+          operator: 'descendant-leaf',
+          termMaxDepth: 3,
+        },
+        {
+          type: 'reference',
+          id: 'https://repo.metadatacenter.org/value-constraints/20000000-0000-4000-8000-000000000002',
+          version: '1.2.0',
+        },
+        {
+          type: 'intersection',
+          of: [
+            {type: 'branch', sourceAcronym: 'CL', termBaseIri: 'http://purl.obolibrary.org/obo/CL_0000084', termBaseLabel: 'T cell', operator: 'is-a'},
+            {type: 'ontology', sourceAcronym: 'CL', sourceName: 'Cell Ontology', exclusions: ['http://purl.obolibrary.org/obo/CL_0000625']},
+          ],
+        },
+        {type: 'unknown-kind', termIri: 'http://example.org/ignored'},
+      ],
+      exclude: [
+        {type: 'class', sourceAcronym: 'CL', termIri: 'http://purl.obolibrary.org/obo/CL_0000624', termLabel: 'CD4 T cell'},
+        {type: 'branch', sourceAcronym: 'CL', termBaseIri: 'http://purl.obolibrary.org/obo/CL_0000236', termBaseLabel: 'B cell', operator: 'descendant-of'},
+        {type: 'ontology', sourceAcronym: 'PR'},
+        {type: 'reference', id: 'https://repo.metadatacenter.org/value-constraints/30000000-0000-4000-8000-000000000003', version: '2.0.0'},
+        {type: 'intersection', of: [
+          {type: 'class', termIri: 'http://purl.obolibrary.org/obo/CL_0000000', termLabel: 'cell'},
+          {type: 'reference', id: 'https://repo.metadatacenter.org/value-constraints/40000000-0000-4000-8000-000000000004', version: '1.0.0'},
+        ]},
+      ],
+    },
+  }) as unknown as ValueConstraintArtifact;
+
+  it('reads composed coded rules: branch operators, references, intersections, exclusions and includeInactive', () => {
+    const {component} = makeComponent(composedDoc());
+    component.ngOnInit();
+
+    expect(component.rules.includeInactive).toBe(true);
+    expect(component.controlledTermRows).toEqual([
+      {
+        kind: 'branch',
+        label: 'epithelial cell',
+        iri: 'http://purl.obolibrary.org/obo/CL_0000066',
+        scope: 'CL · maxDepth: 3',
+        exclusions: [],
+        operatorKey: 'ValueConstraint.BranchOperators.descendantLeaf',
+      },
+      {
+        kind: 'reference',
+        label: 'https://repo.metadatacenter.org/value-constraints/20000000-0000-4000-8000-000000000002',
+        iri: 'https://repo.metadatacenter.org/value-constraints/20000000-0000-4000-8000-000000000002',
+        scope: 'version: 1.2.0',
+        exclusions: [],
+      },
+      {
+        kind: 'intersection',
+        label: '',
+        iri: '',
+        scope: '',
+        exclusions: ['http://purl.obolibrary.org/obo/CL_0000625'],
+        operands: [
+          {
+            kind: 'branch',
+            label: 'T cell',
+            iri: 'http://purl.obolibrary.org/obo/CL_0000084',
+            scope: 'CL',
+            exclusions: [],
+            operatorKey: 'ValueConstraint.BranchOperators.isA',
+          },
+          {
+            kind: 'ontology',
+            label: 'Cell Ontology',
+            iri: 'https://data.bioontology.org/ontologies/CL',
+            scope: 'CL',
+            exclusions: ['http://purl.obolibrary.org/obo/CL_0000625'],
+          },
+        ],
+      },
+    ]);
+
+    const excluded = component.excludedRows;
+    expect(excluded.map((row) => row.kind)).toEqual(['class', 'branch', 'ontology', 'reference', 'intersection']);
+    expect(excluded[0]).toMatchObject({label: 'CD4 T cell', iri: 'http://purl.obolibrary.org/obo/CL_0000624'});
+    expect(excluded[1].operatorKey).toBe('ValueConstraint.BranchOperators.descendantOf');
+    expect(excluded[2]).toMatchObject({label: 'PR', iri: 'https://data.bioontology.org/ontologies/PR'});
+    expect(excluded[3]).toMatchObject({scope: 'version: 2.0.0'});
+    expect(excluded[4].operands?.map((operand) => operand.kind)).toEqual(['class', 'reference']);
+
+    const yaml = component.toYaml()!;
+    expect(yaml).toContain('includeInactive: true\nvalues:\n');
+    expect(yaml).toContain('    operator: descendant-leaf\n');
+    expect(yaml).toContain(
+      '  - type: reference\n' +
+      '    id: "https://repo.metadatacenter.org/value-constraints/20000000-0000-4000-8000-000000000002"\n' +
+      '    version: "1.2.0"\n',
+    );
+    expect(yaml).toContain(
+      '  - type: intersection\n' +
+      '    of:\n' +
+      '      - type: branch\n' +
+      '        sourceAcronym: "CL"\n',
+    );
+    expect(yaml).toContain('        exclusions:\n          - "http://purl.obolibrary.org/obo/CL_0000625"\n');
+    expect(yaml).toContain('exclude:\n  - type: class\n');
+    expect(yaml).toContain('    operator: descendant-of\n');
+  });
+
+  it('offers the expansion preview only for a controlled-term constraint that loaded cleanly', () => {
+    const coded = makeComponent(composedDoc()).component;
+    coded.ngOnInit();
+    expect(coded.showExpansionPreview).toBe(true);
+
+    const text = makeComponent({
+      '@id': sampleId,
+      'schema:name': 'Specimen code',
+      _valueConstraints: {datatype: 'xsd:string'},
+    } as unknown as ValueConstraintArtifact).component;
+    text.ngOnInit();
+    expect(text.showExpansionPreview).toBe(false);
+
+    const failed = makeComponent(undefined, {status: 404}).component;
+    failed.ngOnInit();
+    expect(failed.showExpansionPreview).toBe(false);
+  });
+
+  describe('rendered', () => {
+    const render = async (doc: ValueConstraintArtifact) => {
+      const store = new DataStoreService();
+      store.setValueConstraint(sampleId, doc);
+      const dataHandler = {
+        reset: vi.fn().mockReturnThis(),
+        requireId: vi.fn().mockReturnThis(),
+        load: vi.fn((onOk?: () => void) => onOk?.()),
+      };
+      globalAppConfig.apiUrl = 'https://open.metadatacenter.org/';
+      await TestBed.configureTestingModule({
+        imports: [CommonModule, TranslatePipe, MaterialModule, CedarIconDirective],
+        declarations: [ValueConstraintComponent, ValueConstraintExpansionComponent],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+        providers: [
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          provideTranslateService({loader: provideTranslateLoader(BundledTranslateLoader)}),
+          {provide: Router, useValue: {navigateByUrl: vi.fn()}},
+          {provide: ActivatedRoute, useValue: {paramMap: new BehaviorSubject(convertToParamMap({valueConstraintId: sampleId}))}},
+          {provide: DataStoreService, useValue: store},
+          {provide: DataHandlerService, useValue: dataHandler},
+        ],
+      }).compileComponents();
+      TestBed.inject(RestApiUrlService).API_URL = globalAppConfig.apiUrl;
+      TestBed.inject(TranslateService).use('en');
+      const fixture = TestBed.createComponent(ValueConstraintComponent);
+      fixture.detectChanges();
+      return {fixture, host: fixture.nativeElement as HTMLElement, backend: TestBed.inject(HttpTestingController)};
+    };
+
+    it('renders composed rules and a closed expansion preview that requests nothing', async () => {
+      const {host, backend} = await render(composedDoc());
+      const text = host.textContent?.replace(/\s+/g, ' ') ?? '';
+      expect(host.querySelector('.vc-include-inactive')?.textContent).toContain('Includes inactive (obsolete) terms.');
+      expect(text).toContain('Leaf descendant: only descendants without children · CL · maxDepth: 3');
+      expect(text).toContain('Reference');
+      expect(text).toContain('version: 1.2.0');
+      expect(text).toContain('Terms in all of:');
+      expect(host.querySelectorAll('.vc-operands li').length).toBe(4);
+      expect(host.querySelector('.vc-subsection-title')?.textContent).toContain('Excluded terms');
+      expect(host.querySelectorAll('.vc-exclude tbody > tr').length).toBe(5);
+      expect(host.querySelector('.vc-exclude')?.textContent).toContain('CD4 T cell');
+
+      const preview = host.querySelector('app-value-constraint-expansion');
+      expect(preview).not.toBeNull();
+      expect(preview!.querySelector('.vc-expansion-toggle')?.getAttribute('aria-expanded')).toBe('false');
+      backend.expectNone(() => true);
+      backend.verify();
+    });
+
+    it('does not show the expansion preview for a non-IRI value constraint', async () => {
+      const {host, backend} = await render({
+        '@id': sampleId,
+        '@type': 'https://schema.metadatacenter.org/core/ValueConstraint',
+        'schema:name': 'Specimen code',
+        _valueConstraints: {datatype: 'xsd:string', minLength: 2},
+      } as unknown as ValueConstraintArtifact);
+      expect(host.querySelector('.vc-meta-grid')).not.toBeNull();
+      expect(host.querySelector('app-value-constraint-expansion')).toBeNull();
+      expect(host.textContent).not.toContain('Preview expanded terms');
+      backend.verify();
+    });
   });
 });

@@ -79,13 +79,16 @@
       "Description": "Description",
       "Rules": "Constraint rules",
       "Metadata": "Metadata",
-      "Annotations": "Annotations"
+      "Annotations": "Annotations",
+      "Exclude": "Excluded terms"
     },
     "SourceKinds": {
       "ontology": "Ontology",
       "branch": "Branch",
       "class": "Class",
-      "valueSet": "Value set"
+      "valueSet": "Value set",
+      "reference": "Reference",
+      "intersection": "Intersection"
     },
     "Table": {
       "Type": "Type",
@@ -114,7 +117,10 @@
       "FinestGranularity": "Finest granularity",
       "DefaultValue": "Default value",
       "Yes": "Yes",
-      "No": "No"
+      "No": "No",
+      "IncludeInactive": "Includes inactive (obsolete) terms.",
+      "ExcludeNote": "Terms these entries admit are removed from the terms above.",
+      "IntersectionOf": "Terms in all of:"
     },
     "TemporalTypes": {
       "date": "Date",
@@ -140,6 +146,45 @@
     },
     "Errors": {
       "YamlExport": "Could not serialize this value constraint as YAML."
+    },
+    "BranchOperators": {
+      "isA": "Is a: the root and every descendant",
+      "descendantOf": "Descendant of: every descendant, not the root",
+      "descendantLeaf": "Leaf descendant: only descendants without children"
+    },
+    "Expansion": {
+      "Title": "Preview expanded terms",
+      "Intro": "Lists the terms this value constraint admits, as the terminology server expands it.",
+      "FilterLabel": "Filter terms",
+      "FilterPlaceholder": "Label or code",
+      "Filter": "Filter",
+      "ActiveOnly": "Active terms only",
+      "Loading": "Loading terms…",
+      "RequestFailed": "Could not load the expanded terms.",
+      "HttpStatus": "HTTP {{status}}",
+      "Unavailable": "Term expansion is not available for this value constraint.",
+      "Diagnostics": "The terminology server reported:",
+      "Capped": "Showing up to the {{cap}}-term safety limit; additional matching terms were not enumerated.",
+      "Range": "Showing {{from}}–{{to}} of {{total}} terms",
+      "NoTerms": "No terms match.",
+      "Columns": {
+        "Display": "Display label",
+        "Code": "Code",
+        "Source": "System / Source",
+        "Iri": "IRI"
+      },
+      "Obsolete": "Obsolete",
+      "Pagination": "Expanded term pages",
+      "Previous": "Previous",
+      "Next": "Next",
+      "DownloadCsv": "Download CSV",
+      "DownloadJson": "Download JSON",
+      "DownloadLimit": "Downloads hold at most {{limit}} terms.",
+      "Downloading": "Preparing the download…",
+      "DownloadFailed": "Could not download the expanded terms.",
+      "DownloadTruncated": "The download holds the first {{count}} of {{total}} matching terms; downloads stop at the row limit.",
+      "DownloadCapped": "The terminology server stopped at its {{cap}}-term safety limit; additional matching terms were not enumerated.",
+      "DownloadIncomplete": "The download holds {{count}} of {{total}} matching terms."
     }
   }
 }

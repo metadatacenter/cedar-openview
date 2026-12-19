@@ -8,6 +8,7 @@ import {TemplateInstanceComponent} from './pages/template-instance/template-inst
 import {MaterialModule} from '../material-module';
 import {FolderContentComponent} from './pages/folder-content/folder-content.component';
 import {ValueConstraintComponent} from './pages/value-constraint/value-constraint.component';
+import {ValueConstraintExpansionComponent} from './pages/value-constraint/value-constraint-expansion.component';
 
 
 @NgModule({
@@ -17,7 +18,8 @@ import {ValueConstraintComponent} from './pages/value-constraint/value-constrain
     TemplateComponent,
     TemplateInstanceComponent,
     FolderContentComponent,
-    ValueConstraintComponent
+    ValueConstraintComponent,
+    ValueConstraintExpansionComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [

@@ -165,11 +165,48 @@ async function previewOf(page, kind, overrides) {
   await expect(preview(page)).not.toHaveClass(/is-preparing/);
 }
 
+// A coded value constraint that admits inactive terms, selects leaf descendants of its branch and
+// excludes one class, so its page shows every composed rule and the Active terms only choice.
+const composedValueConstraint = () => {
+  const doc = fixture('value-constraint');
+  doc._valueConstraints.includeInactive = true;
+  doc._valueConstraints.values[0].operator = 'descendant-leaf';
+  doc._valueConstraints.exclude = [{
+    type: 'class', sourceAcronym: 'CL', termIri: 'http://purl.obolibrary.org/obo/CL_0000082', termLabel: 'epithelial cell of lung',
+  }];
+  return doc;
+};
+
+// The first page of that constraint's expansion: an active and an obsolete term, a note from the
+// terminology server, and more terms than one page holds.
+const expansionPage = {
+  status: 'complete', total: 120, totalCapped: false, offset: 0, limit: 50,
+  members: [
+    { iri: 'http://purl.obolibrary.org/obo/CL_0000077', code: 'CL:0000077', display: 'mesothelial cell', system: 'http://purl.obolibrary.org/obo/cl.owl', version: '2026-01', inactive: false, sourceAcronym: 'CL' },
+    { iri: 'http://purl.obolibrary.org/obo/CL_0000079', code: 'CL:0000079', display: 'stratified epithelial cell', system: 'http://purl.obolibrary.org/obo/cl.owl', version: '2026-01', inactive: true, sourceAcronym: 'CL' },
+  ],
+  diagnostics: ['CL 2026-01 was expanded from the latest ingested snapshot.'],
+};
+
+/** The value-constraint page, its expansion preview opened on the first page of terms. */
+async function expansionPreview(page) {
+  // The expansion's address extends the constraint's own, so it is answered first.
+  await openApi(page, {
+    [`${api(valueConstraintId)}/expand`]: expansionPage,
+    [api(valueConstraintId)]: composedValueConstraint(),
+  });
+  await page.goto(`/value-constraints/${encodeURIComponent(valueConstraintId)}`);
+  await page.getByRole('button', { name: 'Preview expanded terms', exact: true }).click();
+  await expect(page.locator('.vc-expansion-table tbody tr')).toHaveCount(2);
+}
+
 /**
  * The states beyond the registry's scenarios that the browser specs reach: the folder of one artifact
- * of each kind, the error cards, and the artifact preview in each of its modes.
+ * of each kind, the error cards, the artifact preview in each of its modes, and the value-constraint
+ * expansion preview.
  */
 export const views = {
+  'value-constraint expansion preview': (page) => expansionPreview(page),
   'artifact folder': (page) => artifactFolder(page),
   'folder in Hungarian': async (page) => {
     await page.addInitScript(() => localStorage.setItem('language', 'hu'));

@@ -53,8 +53,10 @@ for (const [state, open] of Object.entries(states))
       if (name === 'reflow' || name === 'resize') request.overlays = overlays;
       if (name === 'indicators') request.selected = selected;
       const { measured } = await check(page, expect, request);
-      // Every field OpenView shows is the embedded editor's, so a placeholder of its own would be new.
-      if (name === 'placeholder') expect(measured.placeholder, 'placeholders measured').toBe(0);
+      // Every field OpenView shows is the embedded editor's, except the expansion preview's filter,
+      // so any other placeholder of its own would be new.
+      if (name === 'placeholder')
+        expect(measured.placeholder, 'placeholders measured').toBe(state === 'value-constraint expansion preview' ? 1 : 0);
       // A selector that stops matching would let a check pass by measuring nothing.
       // Only reflow and resize measure whether controls can be reached.
       if (state === 'artifact folder' && ['reflow', 'resize', 'spacing'].includes(name))

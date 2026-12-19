@@ -23,12 +23,22 @@ const TEMPORAL_TYPE_KEYS: Record<string, string> = {
   'xsd:dateTime': 'ValueConstraint.TemporalTypes.dateTime',
 };
 
+const BRANCH_OPERATOR_KEYS: Record<string, string> = {
+  'is-a': 'ValueConstraint.BranchOperators.isA',
+  'descendant-of': 'ValueConstraint.BranchOperators.descendantOf',
+  'descendant-leaf': 'ValueConstraint.BranchOperators.descendantLeaf',
+};
+
 export interface ControlledTermRow {
-  kind: 'ontology' | 'branch' | 'class' | 'valueSet';
+  kind: 'ontology' | 'branch' | 'class' | 'valueSet' | 'reference' | 'intersection';
   label: string;
   iri: string;
   scope: string;
   exclusions: string[];
+  /** The translation key describing a branch's stated operator. */
+  operatorKey?: string;
+  /** The rows of an intersection's operands. */
+  operands?: ControlledTermRow[];
 }
 
 export interface RuleEntry {
@@ -142,15 +152,22 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
     return this.datatype === 'xsd:boolean';
   }
 
+  /** Whether the expansion preview applies: a controlled-term constraint that loaded cleanly. */
+  get showExpansionPreview(): boolean {
+    return !!this.valueConstraint && this.artifactStatus === null && this.isControlledTerm && !!this.valueConstraintId;
+  }
+
+  /** The rows of the coded `exclude` list, whose terms are removed from those the values admit. */
+  get excludedRows(): ControlledTermRow[] {
+    if (!this.isControlledTerm || !Array.isArray(this.rules.exclude)) return [];
+    return this.codedEntriesToRows(this.rules.exclude);
+  }
+
   get controlledTermRows(): ControlledTermRow[] {
     if (!this.isControlledTerm) return [];
     const rows: ControlledTermRow[] = [];
     if (Array.isArray(this.rules.values) && this.rules.values.length > 0) {
-      for (const entry of this.rules.values) {
-        const row = this.codedEntryToRow(entry);
-        if (row) rows.push(row);
-      }
-      return rows;
+      return this.codedEntriesToRows(this.rules.values);
     }
     const pushRows = (
       kind: ControlledTermRow['kind'],
@@ -184,8 +201,29 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
     return rows;
   }
 
+  private codedEntriesToRows(entries: ValueConstraintCodedEntry[]): ControlledTermRow[] {
+    const rows: ControlledTermRow[] = [];
+    for (const entry of entries) {
+      const row = entry && typeof entry === 'object' ? this.codedEntryToRow(entry) : null;
+      if (row) rows.push(row);
+    }
+    return rows;
+  }
+
   private codedEntryToRow(entry: ValueConstraintCodedEntry): ControlledTermRow | null {
     const kind = entry.type;
+    if (kind === 'reference') {
+      const id = typeof entry.id === 'string' ? entry.id : '';
+      const version = typeof entry.version === 'string' && entry.version !== 'latest' ? entry.version : '';
+      return {kind, label: id, iri: id, scope: version ? `version: ${version}` : '', exclusions: []};
+    }
+    if (kind === 'intersection') {
+      // Operands are atomic: an intersection nested in another is not a valid operand.
+      const operands = this.codedEntriesToRows(Array.isArray(entry.of) ? entry.of : [])
+        .filter((operand) => operand.kind !== 'intersection');
+      const exclusions = [...new Set(operands.flatMap((operand) => operand.exclusions))];
+      return {kind, label: '', iri: '', scope: '', exclusions, operands};
+    }
     if (kind !== 'ontology' && kind !== 'branch' && kind !== 'class') return null;
     const exclusions = Array.isArray(entry.exclusions)
       ? entry.exclusions.filter((ex): ex is string => typeof ex === 'string' && ex.length > 0)
@@ -223,13 +261,16 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
     if (entry.sourceSystem) scopeParts.push(entry.sourceSystem);
     if (versionLabel) scopeParts.push(versionLabel);
 
-    return {
+    const row: ControlledTermRow = {
       kind,
       label,
       iri,
       scope: scopeParts.join(' · '),
       exclusions,
     };
+    const operatorKey = kind === 'branch' && entry.operator ? BRANCH_OPERATOR_KEYS[entry.operator] : undefined;
+    if (operatorKey) row.operatorKey = operatorKey;
+    return row;
   }
 
   private granularityEntry(labelKey: string, value: string): RuleEntry {
@@ -368,36 +409,13 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
       if (r.minValue != null) lines.push(`minValue: ${quote(String(r.minValue))}`);
       if (r.maxValue != null) lines.push(`maxValue: ${quote(String(r.maxValue))}`);
     } else if (r.datatype === 'iri') {
+      if (r.includeInactive) lines.push('includeInactive: true');
       if (Array.isArray(r.values) && r.values.length > 0) {
         lines.push('values:');
-        for (const entry of r.values) {
-          if (!entry.type) continue;
-          lines.push(`  - type: ${entry.type}`);
-          if (entry.sourceSystem) lines.push(`    sourceSystem: ${quote(entry.sourceSystem)}`);
-          if (entry.sourceAcronym) lines.push(`    sourceAcronym: ${quote(entry.sourceAcronym)}`);
-          if (entry.sourceName) lines.push(`    sourceName: ${quote(entry.sourceName)}`);
-          if (entry.sourceIri) lines.push(`    sourceIri: ${quote(entry.sourceIri)}`);
-          if (entry.sourceUri) lines.push(`    sourceUri: ${quote(entry.sourceUri)}`);
-          if (entry.termIri) lines.push(`    termIri: ${quote(entry.termIri)}`);
-          if (entry.termType) lines.push(`    termType: ${quote(entry.termType)}`);
-          if (entry.termLabel) lines.push(`    termLabel: ${quote(entry.termLabel)}`);
-          if (entry.termDisplayLabel) lines.push(`    termDisplayLabel: ${quote(entry.termDisplayLabel)}`);
-          if (entry.termBaseIri) lines.push(`    termBaseIri: ${quote(entry.termBaseIri)}`);
-          if (entry.termBaseLabel) lines.push(`    termBaseLabel: ${quote(entry.termBaseLabel)}`);
-          if (entry.termMaxDepth != null) lines.push(`    termMaxDepth: ${entry.termMaxDepth}`);
-          if (entry.termCount != null) lines.push(`    termCount: ${entry.termCount}`);
-          if (entry.version && typeof entry.version === 'object' && entry.version.id) {
-            lines.push('    version:');
-            lines.push(`      id: ${quote(entry.version.id)}`);
-            if (entry.version.effectiveDate) lines.push(`      effectiveDate: ${quote(entry.version.effectiveDate)}`);
-            if (entry.version.declaredVersion) {
-              lines.push(`      declaredVersion: ${quote(entry.version.declaredVersion)}`);
-            }
-          }
-          if (Array.isArray(entry.exclusions) && entry.exclusions.length > 0) {
-            lines.push('    exclusions:');
-            for (const ex of entry.exclusions) lines.push(`      - ${quote(ex)}`);
-          }
+        for (const entry of r.values) this.writeCodedEntry(lines, entry, '  ');
+        if (Array.isArray(r.exclude) && r.exclude.length > 0) {
+          lines.push('exclude:');
+          for (const entry of r.exclude) this.writeCodedEntry(lines, entry, '  ');
         }
       } else {
         const writeSources = (kind: string, items?: ControlledTermSource[]) => {
@@ -434,6 +452,52 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
       }
     }
     return lines.join('\n') + '\n';
+  }
+
+  /** Writes one coded entry as a YAML list item whose dash sits at `indent`. */
+  private writeCodedEntry(lines: string[], entry: ValueConstraintCodedEntry, indent: string): void {
+    if (!entry || typeof entry !== 'object' || !entry.type) return;
+    const quote = (value: string) => JSON.stringify(value);
+    const pad = indent + '  ';
+    lines.push(`${indent}- type: ${entry.type}`);
+    if (entry.type === 'reference') {
+      if (entry.id) lines.push(`${pad}id: ${quote(entry.id)}`);
+      if (typeof entry.version === 'string') lines.push(`${pad}version: ${quote(entry.version)}`);
+      return;
+    }
+    if (entry.type === 'intersection') {
+      if (Array.isArray(entry.of) && entry.of.length > 0) {
+        lines.push(`${pad}of:`);
+        for (const operand of entry.of) this.writeCodedEntry(lines, operand, pad + '  ');
+      }
+      return;
+    }
+    if (entry.sourceSystem) lines.push(`${pad}sourceSystem: ${quote(entry.sourceSystem)}`);
+    if (entry.sourceAcronym) lines.push(`${pad}sourceAcronym: ${quote(entry.sourceAcronym)}`);
+    if (entry.sourceName) lines.push(`${pad}sourceName: ${quote(entry.sourceName)}`);
+    if (entry.sourceIri) lines.push(`${pad}sourceIri: ${quote(entry.sourceIri)}`);
+    if (entry.sourceUri) lines.push(`${pad}sourceUri: ${quote(entry.sourceUri)}`);
+    if (entry.termIri) lines.push(`${pad}termIri: ${quote(entry.termIri)}`);
+    if (entry.termType) lines.push(`${pad}termType: ${quote(entry.termType)}`);
+    if (entry.termLabel) lines.push(`${pad}termLabel: ${quote(entry.termLabel)}`);
+    if (entry.termDisplayLabel) lines.push(`${pad}termDisplayLabel: ${quote(entry.termDisplayLabel)}`);
+    if (entry.termBaseIri) lines.push(`${pad}termBaseIri: ${quote(entry.termBaseIri)}`);
+    if (entry.termBaseLabel) lines.push(`${pad}termBaseLabel: ${quote(entry.termBaseLabel)}`);
+    if (entry.termMaxDepth != null) lines.push(`${pad}termMaxDepth: ${entry.termMaxDepth}`);
+    if (entry.termCount != null) lines.push(`${pad}termCount: ${entry.termCount}`);
+    if (entry.operator) lines.push(`${pad}operator: ${entry.operator}`);
+    if (entry.version && typeof entry.version === 'object' && entry.version.id) {
+      lines.push(`${pad}version:`);
+      lines.push(`${pad}  id: ${quote(entry.version.id)}`);
+      if (entry.version.effectiveDate) lines.push(`${pad}  effectiveDate: ${quote(entry.version.effectiveDate)}`);
+      if (entry.version.declaredVersion) {
+        lines.push(`${pad}  declaredVersion: ${quote(entry.version.declaredVersion)}`);
+      }
+    }
+    if (Array.isArray(entry.exclusions) && entry.exclusions.length > 0) {
+      lines.push(`${pad}exclusions:`);
+      for (const ex of entry.exclusions) lines.push(`${pad}  - ${quote(ex)}`);
+    }
   }
 
   downloadYaml(): void {

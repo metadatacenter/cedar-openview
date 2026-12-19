@@ -79,13 +79,16 @@
       "Description": "Leírás",
       "Rules": "Korlátszabályok",
       "Metadata": "Metaadatok",
-      "Annotations": "Annotációk"
+      "Annotations": "Annotációk",
+      "Exclude": "Kizárt kifejezések"
     },
     "SourceKinds": {
       "ontology": "Ontológia",
       "branch": "Ág",
       "class": "Osztály",
-      "valueSet": "Értékkészlet"
+      "valueSet": "Értékkészlet",
+      "reference": "Hivatkozás",
+      "intersection": "Metszet"
     },
     "Table": {
       "Type": "Típus",
@@ -114,7 +117,10 @@
       "FinestGranularity": "Legfinomabb részletesség",
       "DefaultValue": "Alapértelmezett érték",
       "Yes": "Igen",
-      "No": "Nem"
+      "No": "Nem",
+      "IncludeInactive": "Az inaktív (elavult) kifejezéseket is tartalmazza.",
+      "ExcludeNote": "Az itt felsorolt bejegyzések kifejezései kimaradnak a fenti kifejezések közül.",
+      "IntersectionOf": "Az összes alábbiban szereplő kifejezések:"
     },
     "TemporalTypes": {
       "date": "Dátum",
@@ -140,6 +146,45 @@
     },
     "Errors": {
       "YamlExport": "Az értékkorlát nem szerializálható YAML formátumba."
+    },
+    "BranchOperators": {
+      "isA": "Fajtája: a gyökér és minden leszármazottja",
+      "descendantOf": "Leszármazottja: minden leszármazott, a gyökér nélkül",
+      "descendantLeaf": "Levél leszármazott: csak a gyermek nélküli leszármazottak"
+    },
+    "Expansion": {
+      "Title": "Kibontott kifejezések előnézete",
+      "Intro": "Az értékmegkötés által elfogadott kifejezések, ahogy a terminológiai szerver kibontja őket.",
+      "FilterLabel": "Kifejezések szűrése",
+      "FilterPlaceholder": "Címke vagy kód",
+      "Filter": "Szűrés",
+      "ActiveOnly": "Csak aktív kifejezések",
+      "Loading": "Kifejezések betöltése…",
+      "RequestFailed": "A kibontott kifejezések nem tölthetők be.",
+      "HttpStatus": "HTTP {{status}}",
+      "Unavailable": "Ennél az értékmegkötésnél a kifejezések kibontása nem érhető el.",
+      "Diagnostics": "A terminológiai szerver jelzése:",
+      "Capped": "A megjelenítés legfeljebb a(z) {{cap}} kifejezéses biztonsági korlátig terjed; a további egyező kifejezések nem lettek felsorolva.",
+      "Range": "{{from}}–{{to}}. kifejezés, összesen {{total}}",
+      "NoTerms": "Nincs egyező kifejezés.",
+      "Columns": {
+        "Display": "Megjelenített címke",
+        "Code": "Kód",
+        "Source": "Rendszer / forrás",
+        "Iri": "IRI"
+      },
+      "Obsolete": "Elavult",
+      "Pagination": "Kibontott kifejezések oldalai",
+      "Previous": "Előző",
+      "Next": "Következő",
+      "DownloadCsv": "CSV letöltése",
+      "DownloadJson": "JSON letöltése",
+      "DownloadLimit": "A letöltés legfeljebb {{limit}} kifejezést tartalmaz.",
+      "Downloading": "A letöltés előkészítése…",
+      "DownloadFailed": "A kibontott kifejezések nem tölthetők le.",
+      "DownloadTruncated": "A letöltés a(z) {{total}} egyező kifejezésből az első {{count}} kifejezést tartalmazza; a letöltés a sorkorlátnál megáll.",
+      "DownloadCapped": "A terminológiai szerver megállt a(z) {{cap}} kifejezéses biztonsági korlátnál; a további egyező kifejezések nem lettek felsorolva.",
+      "DownloadIncomplete": "A letöltés a(z) {{total}} egyező kifejezésből {{count}} kifejezést tartalmaz."
     }
   }
 }
