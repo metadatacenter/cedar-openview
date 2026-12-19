@@ -76,7 +76,7 @@ describe('ValueConstraintExpansionComponent', () => {
     const request = backend.expectOne((req) => req.url.split('?')[0] === expandPath);
     const url = new URL(request.request.urlWithParams);
     expect(request.request.method).toBe('GET');
-    expect(Object.fromEntries(url.searchParams.entries())).toEqual(params);
+    expect(Object.fromEntries(url.searchParams.entries())).toEqual({lang: 'en', ...params});
     return request;
   };
 
@@ -176,6 +176,14 @@ describe('ValueConstraintExpansionComponent', () => {
     fixture.detectChanges();
     backend.expectNone(() => true);
     expect(query('.vc-expansion-table')).not.toBeNull();
+  });
+
+  it('forwards the active interface language and reloads an open preview when the language changes', () => {
+    create();
+    open();
+    TestBed.inject(TranslateService).use('hu');
+    fixture.detectChanges();
+    flush(expectPage({limit: '50', offset: '0', lang: 'hu'}), page());
   });
 
   it('renders each member with its label, obsolete badge, code, source and IRI, and the range shown', () => {

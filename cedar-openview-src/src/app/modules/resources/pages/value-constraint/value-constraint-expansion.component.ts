@@ -9,6 +9,7 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import {firstValueFrom, Subscription} from 'rxjs';
+import {TranslateService} from '@ngx-translate/core';
 import {ValueConstraintExpansionService} from '../../../../services/value-constraint-expansion.service';
 import {
   ExpandedTermMember,
@@ -132,8 +133,18 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
 
   private readonly expansion = inject(ValueConstraintExpansionService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly translate = inject(TranslateService);
   private pageRequest?: Subscription;
+  private readonly langChanges: Subscription;
   private generation = 0;
+
+  constructor() {
+    this.langChanges = this.translate.onLangChange.subscribe(() => {
+      if (this.open && this.valueConstraintId) {
+        this.load();
+      }
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['valueConstraintId'] && !changes['valueConstraintId'].firstChange) {
@@ -147,6 +158,7 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
   ngOnDestroy(): void {
     this.generation++;
     this.pageRequest?.unsubscribe();
+    this.langChanges.unsubscribe();
   }
 
   /** Opening the panel the first time reads the first page; nothing is requested before. */
@@ -310,6 +322,8 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
     const params: ValueConstraintExpansionParams = {limit, offset};
     if (this.filter) params.filter = this.filter;
     if (this.includeInactive && this.activeOnly) params.activeOnly = true;
+    const lang = (this.translate.getCurrentLang() ?? this.translate.getFallbackLang() ?? '').trim();
+    if (lang) params.lang = lang;
     return params;
   }
 
