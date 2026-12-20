@@ -2429,6 +2429,102 @@
       ],
       "format": "esm"
     },
+    "node_modules/@angular/material/fesm2022/menu.mjs": {
+      "bytes": 60230,
+      "imports": [
+        {
+          "path": "node_modules/@angular/cdk/fesm2022/portal.mjs",
+          "kind": "import-statement",
+          "original": "@angular/cdk/portal"
+        },
+        {
+          "path": "node_modules/@angular/core/fesm2022/core.mjs",
+          "kind": "import-statement",
+          "original": "@angular/core"
+        },
+        {
+          "path": "node_modules/@angular/core/fesm2022/core.mjs",
+          "kind": "import-statement",
+          "original": "@angular/core"
+        },
+        {
+          "path": "node_modules/rxjs/dist/esm/index.js",
+          "kind": "import-statement",
+          "original": "rxjs"
+        },
+        {
+          "path": "node_modules/@angular/cdk/fesm2022/a11y.mjs",
+          "kind": "import-statement",
+          "original": "@angular/cdk/a11y"
+        },
+        {
+          "path": "node_modules/@angular/cdk/fesm2022/keycodes.mjs",
+          "kind": "import-statement",
+          "original": "@angular/cdk/keycodes"
+        },
+        {
+          "path": "node_modules/rxjs/dist/esm/operators/index.js",
+          "kind": "import-statement",
+          "original": "rxjs/operators"
+        },
+        {
+          "path": "node_modules/@angular/cdk/fesm2022/private.mjs",
+          "kind": "import-statement",
+          "original": "@angular/cdk/private"
+        },
+        {
+          "path": "node_modules/@angular/material/fesm2022/_structural-styles-chunk.mjs",
+          "kind": "import-statement",
+          "original": "./_structural-styles-chunk.mjs"
+        },
+        {
+          "path": "node_modules/@angular/material/fesm2022/_ripple-chunk.mjs",
+          "kind": "import-statement",
+          "original": "./_ripple-chunk.mjs"
+        },
+        {
+          "path": "node_modules/@angular/material/fesm2022/_animation-chunk.mjs",
+          "kind": "import-statement",
+          "original": "./_animation-chunk.mjs"
+        },
+        {
+          "path": "node_modules/@angular/cdk/fesm2022/bidi.mjs",
+          "kind": "import-statement",
+          "original": "@angular/cdk/bidi"
+        },
+        {
+          "path": "node_modules/@angular/cdk/fesm2022/overlay.mjs",
+          "kind": "import-statement",
+          "original": "@angular/cdk/overlay"
+        },
+        {
+          "path": "node_modules/@angular/cdk/fesm2022/platform.mjs",
+          "kind": "import-statement",
+          "original": "@angular/cdk/platform"
+        },
+        {
+          "path": "node_modules/@angular/cdk/fesm2022/scrolling.mjs",
+          "kind": "import-statement",
+          "original": "@angular/cdk/scrolling"
+        },
+        {
+          "path": "node_modules/@angular/cdk/fesm2022/coercion.mjs",
+          "kind": "import-statement",
+          "original": "@angular/cdk/coercion"
+        },
+        {
+          "path": "node_modules/@angular/cdk/fesm2022/layout.mjs",
+          "kind": "import-statement",
+          "original": "@angular/cdk/layout"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
     "node_modules/@angular/material/fesm2022/tooltip.mjs": {
       "bytes": 1552,
       "imports": [
@@ -2870,7 +2966,7 @@
       "imports": []
     },
     "node_modules/@org.metadatacenter/cedar-design-tokens/dist/icons.js": {
-      "bytes": 25562,
+      "bytes": 26001,
       "imports": [],
       "format": "esm"
     },
@@ -2912,7 +3008,7 @@
       "format": "esm"
     },
     "node_modules/cedar-model-typescript-library/esm/org/metadatacenter/model/cedar/validation/generated/constraint-links.js": {
-      "bytes": 6099,
+      "bytes": 5700,
       "imports": [
         {
           "path": "node_modules/cedar-model-typescript-library/esm/org/metadatacenter/model/cedar/validation/SchemaFormats.js",
@@ -2985,7 +3081,7 @@
       "format": "esm"
     },
     "node_modules/cedar-model-typescript-library/esm/org/metadatacenter/policy/ValidationPolicy.js": {
-      "bytes": 3334,
+      "bytes": 3365,
       "imports": [],
       "format": "esm"
     },
@@ -8826,7 +8922,7 @@
       "format": "esm"
     },
     "src/app/config/appConfig.json": {
-      "bytes": 96,
+      "bytes": 150,
       "imports": []
     },
     "src/app/config/cee-config.json": {
@@ -8891,15 +8987,15 @@
       "format": "esm"
     },
     "src/app/i18n/en.json": {
-      "bytes": 1812,
+      "bytes": 6442,
       "imports": []
     },
     "src/app/i18n/hu.json": {
-      "bytes": 1996,
+      "bytes": 7179,
       "imports": []
     },
     "src/app/modules/material-module.ts": {
-      "bytes": 826,
+      "bytes": 909,
       "imports": [
         {
           "path": "node_modules/@angular/core/fesm2022/core.mjs",
@@ -8922,6 +9018,11 @@
           "original": "@angular/material/icon"
         },
         {
+          "path": "node_modules/@angular/material/fesm2022/menu.mjs",
+          "kind": "import-statement",
+          "original": "@angular/material/menu"
+        },
+        {
           "path": "node_modules/@angular/material/fesm2022/tooltip.mjs",
           "kind": "import-statement",
           "original": "@angular/material/tooltip"
@@ -8939,7 +9040,7 @@
       "imports": []
     },
     "src/app/modules/resources/pages/folder-content/folder-content.component.ts": {
-      "bytes": 20003,
+      "bytes": 21470,
       "imports": [
         {
           "path": "src/app/resource-address.ts",
@@ -9344,8 +9445,189 @@
       ],
       "format": "esm"
     },
+    "src/app/modules/resources/pages/value-constraint/value-constraint-expansion.component.scss": {
+      "bytes": 8646,
+      "imports": [
+        {
+          "path": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%206%206%2018%22%20%2F%3E%20%3Cpath%20d%3D%22m6%206%2012%2012%22%20%2F%3E%3C%2Fsvg%3E",
+          "kind": "url-token",
+          "external": true
+        },
+        {
+          "path": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%206%206%2018%22%20%2F%3E%20%3Cpath%20d%3D%22m6%206%2012%2012%22%20%2F%3E%3C%2Fsvg%3E",
+          "kind": "url-token",
+          "external": true
+        }
+      ]
+    },
+    "src/app/modules/resources/pages/value-constraint/value-constraint-expansion.component.ts": {
+      "bytes": 49460,
+      "imports": [
+        {
+          "path": "node_modules/@angular/core/fesm2022/core.mjs",
+          "kind": "import-statement",
+          "original": "@angular/core"
+        },
+        {
+          "path": "node_modules/rxjs/dist/esm/index.js",
+          "kind": "import-statement",
+          "original": "rxjs"
+        },
+        {
+          "path": "node_modules/@ngx-translate/core/fesm2022/ngx-translate-core.mjs",
+          "kind": "import-statement",
+          "original": "@ngx-translate/core"
+        },
+        {
+          "path": "src/app/services/value-constraint-expansion.service.ts",
+          "kind": "import-statement",
+          "original": "../../../../services/value-constraint-expansion.service"
+        },
+        {
+          "path": "node_modules/@angular/core/fesm2022/core.mjs",
+          "kind": "import-statement",
+          "original": "@angular/core"
+        },
+        {
+          "path": "src/app/modules/shared/directives/cedar-icon.directive.ts",
+          "kind": "import-statement",
+          "original": "../../../shared/directives/cedar-icon.directive"
+        },
+        {
+          "path": "node_modules/@angular/material/fesm2022/icon.mjs",
+          "kind": "import-statement",
+          "original": "@angular/material/icon"
+        },
+        {
+          "path": "node_modules/@angular/common/fesm2022/common.mjs",
+          "kind": "import-statement",
+          "original": "@angular/common"
+        },
+        {
+          "path": "node_modules/@ngx-translate/core/fesm2022/ngx-translate-core.mjs",
+          "kind": "import-statement",
+          "original": "@ngx-translate/core"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/app/modules/resources/pages/value-constraint/value-constraint.component.scss": {
+      "bytes": 4809,
+      "imports": []
+    },
+    "src/app/modules/resources/pages/value-constraint/value-constraint.component.ts": {
+      "bytes": 63327,
+      "imports": [
+        {
+          "path": "node_modules/@angular/core/fesm2022/core.mjs",
+          "kind": "import-statement",
+          "original": "@angular/core"
+        },
+        {
+          "path": "node_modules/@angular/router/fesm2022/router.mjs",
+          "kind": "import-statement",
+          "original": "@angular/router"
+        },
+        {
+          "path": "src/environments/global-app-config.ts",
+          "kind": "import-statement",
+          "original": "../../../../../environments/global-app-config"
+        },
+        {
+          "path": "src/app/resource-address.ts",
+          "kind": "import-statement",
+          "original": "../../../../resource-address"
+        },
+        {
+          "path": "src/app/services/data-handler.service.ts",
+          "kind": "import-statement",
+          "original": "../../../../services/data-handler.service"
+        },
+        {
+          "path": "src/app/services/data-store.service.ts",
+          "kind": "import-statement",
+          "original": "../../../../services/data-store.service"
+        },
+        {
+          "path": "src/app/services/rest-api-url.service.ts",
+          "kind": "import-statement",
+          "original": "../../../../services/rest-api-url.service"
+        },
+        {
+          "path": "src/app/modules/shared/components/base/cedar-page-component.component.ts",
+          "kind": "import-statement",
+          "original": "../../../shared/components/base/cedar-page-component.component"
+        },
+        {
+          "path": "src/app/modules/shared/model/data-handler-data-id.model.ts",
+          "kind": "import-statement",
+          "original": "../../../shared/model/data-handler-data-id.model"
+        },
+        {
+          "path": "node_modules/@angular/core/fesm2022/core.mjs",
+          "kind": "import-statement",
+          "original": "@angular/core"
+        },
+        {
+          "path": "src/app/modules/shared/directives/cedar-icon.directive.ts",
+          "kind": "import-statement",
+          "original": "../../../shared/directives/cedar-icon.directive"
+        },
+        {
+          "path": "node_modules/@angular/common/fesm2022/common.mjs",
+          "kind": "import-statement",
+          "original": "@angular/common"
+        },
+        {
+          "path": "src/app/modules/shared/components/artifact-error/artifact-error.component.ts",
+          "kind": "import-statement",
+          "original": "../../../shared/components/artifact-error/artifact-error.component"
+        },
+        {
+          "path": "src/app/modules/shared/components/artifact-heading/artifact-heading.component.ts",
+          "kind": "import-statement",
+          "original": "../../../shared/components/artifact-heading/artifact-heading.component"
+        },
+        {
+          "path": "node_modules/@angular/material/fesm2022/button.mjs",
+          "kind": "import-statement",
+          "original": "@angular/material/button"
+        },
+        {
+          "path": "node_modules/@angular/material/fesm2022/icon.mjs",
+          "kind": "import-statement",
+          "original": "@angular/material/icon"
+        },
+        {
+          "path": "node_modules/@angular/material/fesm2022/menu.mjs",
+          "kind": "import-statement",
+          "original": "@angular/material/menu"
+        },
+        {
+          "path": "node_modules/@angular/material/fesm2022/tooltip.mjs",
+          "kind": "import-statement",
+          "original": "@angular/material/tooltip"
+        },
+        {
+          "path": "src/app/modules/resources/pages/value-constraint/value-constraint-expansion.component.ts",
+          "kind": "import-statement",
+          "original": "./value-constraint-expansion.component"
+        },
+        {
+          "path": "node_modules/@ngx-translate/core/fesm2022/ngx-translate-core.mjs",
+          "kind": "import-statement",
+          "original": "@ngx-translate/core"
+        }
+      ],
+      "format": "esm"
+    },
     "src/app/modules/resources/resources-routing.module.ts": {
-      "bytes": 1615,
+      "bytes": 1822,
       "imports": [
         {
           "path": "node_modules/@angular/router/fesm2022/router.mjs",
@@ -9383,6 +9665,11 @@
           "original": "./pages/folder-content/folder-content.component"
         },
         {
+          "path": "src/app/modules/resources/pages/value-constraint/value-constraint.component.ts",
+          "kind": "import-statement",
+          "original": "./pages/value-constraint/value-constraint.component"
+        },
+        {
           "path": "node_modules/@angular/core/fesm2022/core.mjs",
           "kind": "import-statement",
           "original": "@angular/core"
@@ -9391,7 +9678,7 @@
       "format": "esm"
     },
     "src/app/modules/resources/resources.module.ts": {
-      "bytes": 1211,
+      "bytes": 1422,
       "imports": [
         {
           "path": "node_modules/@angular/core/fesm2022/core.mjs",
@@ -9437,6 +9724,16 @@
           "path": "src/app/modules/resources/pages/folder-content/folder-content.component.ts",
           "kind": "import-statement",
           "original": "./pages/folder-content/folder-content.component"
+        },
+        {
+          "path": "src/app/modules/resources/pages/value-constraint/value-constraint.component.ts",
+          "kind": "import-statement",
+          "original": "./pages/value-constraint/value-constraint.component"
+        },
+        {
+          "path": "src/app/modules/resources/pages/value-constraint/value-constraint-expansion.component.ts",
+          "kind": "import-statement",
+          "original": "./pages/value-constraint/value-constraint-expansion.component"
         },
         {
           "path": "node_modules/@angular/core/fesm2022/core.mjs",
@@ -9521,7 +9818,7 @@
       "imports": []
     },
     "src/app/modules/shared/components/artifact-heading/artifact-heading.component.ts": {
-      "bytes": 3894,
+      "bytes": 3982,
       "imports": [
         {
           "path": "node_modules/@angular/core/fesm2022/core.mjs",
@@ -9541,7 +9838,7 @@
       "imports": []
     },
     "src/app/modules/shared/components/artifact-preview/artifact-preview.component.ts": {
-      "bytes": 19669,
+      "bytes": 19776,
       "imports": [
         {
           "path": "src/app/services/cee-loader.service.ts",
@@ -9871,7 +10168,7 @@
       "format": "esm"
     },
     "src/app/modules/shared/model/data-handler-data-id.model.ts": {
-      "bytes": 453,
+      "bytes": 517,
       "imports": [],
       "format": "esm"
     },
@@ -10030,7 +10327,7 @@
       "format": "esm"
     },
     "src/app/resource-address.ts": {
-      "bytes": 1862,
+      "bytes": 1880,
       "imports": [],
       "format": "esm"
     },
@@ -10118,7 +10415,7 @@
       "format": "esm"
     },
     "src/app/services/data-handler.service.ts": {
-      "bytes": 6246,
+      "bytes": 6970,
       "imports": [
         {
           "path": "node_modules/@angular/core/fesm2022/core.mjs",
@@ -10176,6 +10473,11 @@
           "original": "./load-data/folder-content.service"
         },
         {
+          "path": "src/app/services/load-data/value-constraint.service.ts",
+          "kind": "import-statement",
+          "original": "./load-data/value-constraint.service"
+        },
+        {
           "path": "node_modules/@angular/core/fesm2022/core.mjs",
           "kind": "import-statement",
           "original": "@angular/core"
@@ -10184,7 +10486,7 @@
       "format": "esm"
     },
     "src/app/services/data-store.service.ts": {
-      "bytes": 1860,
+      "bytes": 2158,
       "imports": [
         {
           "path": "node_modules/@angular/core/fesm2022/core.mjs",
@@ -10460,6 +10762,47 @@
       ],
       "format": "esm"
     },
+    "src/app/services/load-data/value-constraint.service.ts": {
+      "bytes": 1249,
+      "imports": [
+        {
+          "path": "node_modules/@angular/core/fesm2022/core.mjs",
+          "kind": "import-statement",
+          "original": "@angular/core"
+        },
+        {
+          "path": "node_modules/@angular/common/fesm2022/http.mjs",
+          "kind": "import-statement",
+          "original": "@angular/common/http"
+        },
+        {
+          "path": "src/app/services/rest-api-url.service.ts",
+          "kind": "import-statement",
+          "original": "../rest-api-url.service"
+        },
+        {
+          "path": "node_modules/@angular/router/fesm2022/router.mjs",
+          "kind": "import-statement",
+          "original": "@angular/router"
+        },
+        {
+          "path": "src/app/services/load-data/generic-multi-loader.ts",
+          "kind": "import-statement",
+          "original": "./generic-multi-loader"
+        },
+        {
+          "path": "node_modules/@ngx-translate/core/fesm2022/ngx-translate-core.mjs",
+          "kind": "import-statement",
+          "original": "@ngx-translate/core"
+        },
+        {
+          "path": "node_modules/@angular/core/fesm2022/core.mjs",
+          "kind": "import-statement",
+          "original": "@angular/core"
+        }
+      ],
+      "format": "esm"
+    },
     "src/app/services/local-settings.service.ts": {
       "bytes": 681,
       "imports": [
@@ -10477,7 +10820,7 @@
       "format": "esm"
     },
     "src/app/services/rest-api-url.service.ts": {
-      "bytes": 1692,
+      "bytes": 3261,
       "imports": [
         {
           "path": "src/app/resource-address.ts",
@@ -10550,8 +10893,34 @@
       ],
       "format": "esm"
     },
+    "src/app/services/value-constraint-expansion.service.ts": {
+      "bytes": 1013,
+      "imports": [
+        {
+          "path": "node_modules/@angular/common/fesm2022/http.mjs",
+          "kind": "import-statement",
+          "original": "@angular/common/http"
+        },
+        {
+          "path": "node_modules/@angular/core/fesm2022/core.mjs",
+          "kind": "import-statement",
+          "original": "@angular/core"
+        },
+        {
+          "path": "src/app/services/rest-api-url.service.ts",
+          "kind": "import-statement",
+          "original": "./rest-api-url.service"
+        },
+        {
+          "path": "node_modules/@angular/core/fesm2022/core.mjs",
+          "kind": "import-statement",
+          "original": "@angular/core"
+        }
+      ],
+      "format": "esm"
+    },
     "src/app/shared/model/app-config.model.ts": {
-      "bytes": 602,
+      "bytes": 753,
       "imports": [
         {
           "path": "src/environments/environment.ts",
@@ -10614,7 +10983,7 @@
       "format": "esm"
     },
     "src/styles.scss": {
-      "bytes": 921,
+      "bytes": 3137,
       "imports": [
         {
           "path": "node_modules/@org.metadatacenter/cedar-design-tokens/dist/custom-properties.css",
@@ -10634,7 +11003,7 @@
       ]
     },
     "src/theme.scss": {
-      "bytes": 22289,
+      "bytes": 23491,
       "imports": []
     }
   },
@@ -10709,7 +11078,7 @@
       "bytes": 1325,
       "ng-component": true
     },
-    "main-7WTVW6BR.js": {
+    "main-AQWALDL2.js": {
       "imports": [],
       "exports": [],
       "entryPoint": "src/main.ts",
@@ -10735,11 +11104,17 @@
         "node_modules/@angular/cdk/fesm2022/_fake-event-detection-chunk.mjs": {
           "bytesInOutput": 231
         },
+        "node_modules/@angular/cdk/fesm2022/_focus-key-manager-chunk.mjs": {
+          "bytesInOutput": 182
+        },
         "node_modules/@angular/cdk/fesm2022/_focus-monitor-chunk.mjs": {
           "bytesInOutput": 6202
         },
         "node_modules/@angular/cdk/fesm2022/_id-generator-chunk.mjs": {
           "bytesInOutput": 335
+        },
+        "node_modules/@angular/cdk/fesm2022/_list-key-manager-chunk.mjs": {
+          "bytesInOutput": 4378
         },
         "node_modules/@angular/cdk/fesm2022/_number-property-chunk.mjs": {
           "bytesInOutput": 129
@@ -10764,6 +11139,9 @@
         },
         "node_modules/@angular/cdk/fesm2022/_test-environment-chunk.mjs": {
           "bytesInOutput": 138
+        },
+        "node_modules/@angular/cdk/fesm2022/_typeahead-chunk.mjs": {
+          "bytesInOutput": 1255
         },
         "node_modules/@angular/cdk/fesm2022/_virtual-scroll-viewport-chunk.mjs": {
           "bytesInOutput": 3049
@@ -10802,13 +11180,13 @@
           "bytesInOutput": 287
         },
         "node_modules/@angular/common/fesm2022/_common_module-chunk.mjs": {
-          "bytesInOutput": 1276
+          "bytesInOutput": 6730
         },
         "node_modules/@angular/common/fesm2022/_location-chunk.mjs": {
           "bytesInOutput": 3932
         },
         "node_modules/@angular/common/fesm2022/_module-chunk.mjs": {
-          "bytesInOutput": 23201
+          "bytesInOutput": 23205
         },
         "node_modules/@angular/common/fesm2022/_platform_location-chunk.mjs": {
           "bytesInOutput": 1567
@@ -10823,16 +11201,16 @@
           "bytesInOutput": 0
         },
         "node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs": {
-          "bytesInOutput": 98740
+          "bytesInOutput": 102518
         },
         "node_modules/@angular/core/fesm2022/_effect-chunk.mjs": {
-          "bytesInOutput": 4148
+          "bytesInOutput": 4365
         },
         "node_modules/@angular/core/fesm2022/_not_found-chunk.mjs": {
           "bytesInOutput": 170
         },
         "node_modules/@angular/core/fesm2022/_pending_tasks-chunk.mjs": {
-          "bytesInOutput": 23678
+          "bytesInOutput": 25349
         },
         "node_modules/@angular/core/fesm2022/_resource-chunk.mjs": {
           "bytesInOutput": 67
@@ -10861,14 +11239,17 @@
         "node_modules/@angular/material/fesm2022/_button-chunk.mjs": {
           "bytesInOutput": 29743
         },
+        "node_modules/@angular/material/fesm2022/_icon-button-chunk.mjs": {
+          "bytesInOutput": 6607
+        },
         "node_modules/@angular/material/fesm2022/_icon-chunk.mjs": {
           "bytesInOutput": 5994
         },
         "node_modules/@angular/material/fesm2022/_icon-registry-chunk.mjs": {
-          "bytesInOutput": 6669
+          "bytesInOutput": 6674
         },
         "node_modules/@angular/material/fesm2022/_ripple-chunk.mjs": {
-          "bytesInOutput": 6637
+          "bytesInOutput": 8717
         },
         "node_modules/@angular/material/fesm2022/_ripple-loader-chunk.mjs": {
           "bytesInOutput": 2355
@@ -10877,7 +11258,7 @@
           "bytesInOutput": 959
         },
         "node_modules/@angular/material/fesm2022/_tooltip-chunk.mjs": {
-          "bytesInOutput": 17317
+          "bytesInOutput": 17316
         },
         "node_modules/@angular/material/fesm2022/button.mjs": {
           "bytesInOutput": 147
@@ -10887,6 +11268,9 @@
         },
         "node_modules/@angular/material/fesm2022/icon.mjs": {
           "bytesInOutput": 147
+        },
+        "node_modules/@angular/material/fesm2022/menu.mjs": {
+          "bytesInOutput": 24915
         },
         "node_modules/@angular/material/fesm2022/tooltip.mjs": {
           "bytesInOutput": 153
@@ -10901,7 +11285,7 @@
           "bytesInOutput": 1220
         },
         "node_modules/@angular/router/fesm2022/_router-chunk.mjs": {
-          "bytesInOutput": 73507
+          "bytesInOutput": 73522
         },
         "node_modules/@angular/router/fesm2022/_router_module-chunk.mjs": {
           "bytesInOutput": 6451
@@ -10910,10 +11294,10 @@
           "bytesInOutput": 0
         },
         "node_modules/@ngx-translate/core/fesm2022/ngx-translate-core.mjs": {
-          "bytesInOutput": 19176
+          "bytesInOutput": 19180
         },
         "node_modules/@org.metadatacenter/cedar-design-tokens/dist/icons.js": {
-          "bytesInOutput": 23123
+          "bytesInOutput": 23507
         },
         "node_modules/cedar-model-typescript-library/esm/org/metadatacenter/io/writer/yaml/JavaPlainDecimal.js": {
           "bytesInOutput": 1679
@@ -10937,7 +11321,7 @@
           "bytesInOutput": 157
         },
         "node_modules/rxjs/dist/esm/internal/Observable.js": {
-          "bytesInOutput": 917
+          "bytesInOutput": 920
         },
         "node_modules/rxjs/dist/esm/internal/ReplaySubject.js": {
           "bytesInOutput": 897
@@ -10949,10 +11333,10 @@
           "bytesInOutput": 1959
         },
         "node_modules/rxjs/dist/esm/internal/Subscriber.js": {
-          "bytesInOutput": 1572
+          "bytesInOutput": 1573
         },
         "node_modules/rxjs/dist/esm/internal/Subscription.js": {
-          "bytesInOutput": 1294
+          "bytesInOutput": 1299
         },
         "node_modules/rxjs/dist/esm/internal/config.js": {
           "bytesInOutput": 142
@@ -10979,7 +11363,7 @@
           "bytesInOutput": 40
         },
         "node_modules/rxjs/dist/esm/internal/observable/innerFrom.js": {
-          "bytesInOutput": 1043
+          "bytesInOutput": 1044
         },
         "node_modules/rxjs/dist/esm/internal/observable/merge.js": {
           "bytesInOutput": 102
@@ -10988,7 +11372,7 @@
           "bytesInOutput": 44
         },
         "node_modules/rxjs/dist/esm/internal/observable/throwError.js": {
-          "bytesInOutput": 93
+          "bytesInOutput": 94
         },
         "node_modules/rxjs/dist/esm/internal/observable/timer.js": {
           "bytesInOutput": 220
@@ -11009,7 +11393,10 @@
           "bytesInOutput": 27
         },
         "node_modules/rxjs/dist/esm/internal/operators/concatMap.js": {
-          "bytesInOutput": 47
+          "bytesInOutput": 48
+        },
+        "node_modules/rxjs/dist/esm/internal/operators/debounceTime.js": {
+          "bytesInOutput": 332
         },
         "node_modules/rxjs/dist/esm/internal/operators/defaultIfEmpty.js": {
           "bytesInOutput": 115
@@ -11027,7 +11414,7 @@
           "bytesInOutput": 115
         },
         "node_modules/rxjs/dist/esm/internal/operators/map.js": {
-          "bytesInOutput": 92
+          "bytesInOutput": 93
         },
         "node_modules/rxjs/dist/esm/internal/operators/mergeAll.js": {
           "bytesInOutput": 35
@@ -11036,7 +11423,7 @@
           "bytesInOutput": 383
         },
         "node_modules/rxjs/dist/esm/internal/operators/mergeMap.js": {
-          "bytesInOutput": 132
+          "bytesInOutput": 134
         },
         "node_modules/rxjs/dist/esm/internal/operators/observeOn.js": {
           "bytesInOutput": 144
@@ -11069,7 +11456,7 @@
           "bytesInOutput": 104
         },
         "node_modules/rxjs/dist/esm/internal/operators/tap.js": {
-          "bytesInOutput": 493
+          "bytesInOutput": 494
         },
         "node_modules/rxjs/dist/esm/internal/operators/throwIfEmpty.js": {
           "bytesInOutput": 146
@@ -11081,7 +11468,7 @@
           "bytesInOutput": 206
         },
         "node_modules/rxjs/dist/esm/internal/scheduled/scheduleIterable.js": {
-          "bytesInOutput": 213
+          "bytesInOutput": 214
         },
         "node_modules/rxjs/dist/esm/internal/scheduled/scheduleObservable.js": {
           "bytesInOutput": 48
@@ -11132,7 +11519,7 @@
           "bytesInOutput": 207
         },
         "node_modules/rxjs/dist/esm/internal/util/args.js": {
-          "bytesInOutput": 186
+          "bytesInOutput": 187
         },
         "node_modules/rxjs/dist/esm/internal/util/argsArgArrayOrObject.js": {
           "bytesInOutput": 286
@@ -11159,37 +11546,37 @@
           "bytesInOutput": 63
         },
         "node_modules/rxjs/dist/esm/internal/util/isAsyncIterable.js": {
-          "bytesInOutput": 73
+          "bytesInOutput": 74
         },
         "node_modules/rxjs/dist/esm/internal/util/isDate.js": {
           "bytesInOutput": 51
         },
         "node_modules/rxjs/dist/esm/internal/util/isFunction.js": {
-          "bytesInOutput": 42
+          "bytesInOutput": 43
         },
         "node_modules/rxjs/dist/esm/internal/util/isInteropObservable.js": {
-          "bytesInOutput": 31
+          "bytesInOutput": 32
         },
         "node_modules/rxjs/dist/esm/internal/util/isIterable.js": {
-          "bytesInOutput": 33
+          "bytesInOutput": 34
         },
         "node_modules/rxjs/dist/esm/internal/util/isObservable.js": {
-          "bytesInOutput": 70
+          "bytesInOutput": 72
         },
         "node_modules/rxjs/dist/esm/internal/util/isPromise.js": {
-          "bytesInOutput": 33
+          "bytesInOutput": 34
         },
         "node_modules/rxjs/dist/esm/internal/util/isReadableStreamLike.js": {
-          "bytesInOutput": 236
+          "bytesInOutput": 237
         },
         "node_modules/rxjs/dist/esm/internal/util/isScheduler.js": {
-          "bytesInOutput": 39
+          "bytesInOutput": 40
         },
         "node_modules/rxjs/dist/esm/internal/util/lift.js": {
-          "bytesInOutput": 204
+          "bytesInOutput": 205
         },
         "node_modules/rxjs/dist/esm/internal/util/mapOneOrManyArgs.js": {
-          "bytesInOutput": 101
+          "bytesInOutput": 102
         },
         "node_modules/rxjs/dist/esm/internal/util/noop.js": {
           "bytesInOutput": 15
@@ -11219,28 +11606,28 @@
           "bytesInOutput": 315
         },
         "src/app/config/appConfig.json": {
-          "bytesInOutput": 90
+          "bytesInOutput": 138
         },
         "src/app/config/cee-config.json": {
           "bytesInOutput": 221
         },
         "src/app/exact-json.interceptor.ts": {
-          "bytesInOutput": 912
+          "bytesInOutput": 913
         },
         "src/app/i18n/bundled-translate-loader.ts": {
           "bytesInOutput": 324
         },
         "src/app/i18n/en.json": {
-          "bytesInOutput": 1380
+          "bytesInOutput": 4831
         },
         "src/app/i18n/hu.json": {
-          "bytesInOutput": 1776
+          "bytesInOutput": 6308
         },
         "src/app/modules/material-module.ts": {
-          "bytesInOutput": 172
+          "bytesInOutput": 175
         },
         "src/app/modules/resources/pages/folder-content/folder-content.component.ts": {
-          "bytesInOutput": 10697
+          "bytesInOutput": 11262
         },
         "src/app/modules/resources/pages/template-element/template-element.component.ts": {
           "bytesInOutput": 3235
@@ -11254,20 +11641,26 @@
         "src/app/modules/resources/pages/template/template.component.ts": {
           "bytesInOutput": 2870
         },
+        "src/app/modules/resources/pages/value-constraint/value-constraint-expansion.component.ts": {
+          "bytesInOutput": 25278
+        },
+        "src/app/modules/resources/pages/value-constraint/value-constraint.component.ts": {
+          "bytesInOutput": 29552
+        },
         "src/app/modules/resources/resources-routing.module.ts": {
-          "bytesInOutput": 443
+          "bytesInOutput": 502
         },
         "src/app/modules/resources/resources.module.ts": {
           "bytesInOutput": 169
         },
         "src/app/modules/shared/components/artifact-error/artifact-error.component.ts": {
-          "bytesInOutput": 4716
+          "bytesInOutput": 4709
         },
         "src/app/modules/shared/components/artifact-heading/artifact-heading.component.ts": {
-          "bytesInOutput": 1768
+          "bytesInOutput": 1811
         },
         "src/app/modules/shared/components/artifact-preview/artifact-preview.component.ts": {
-          "bytesInOutput": 9988
+          "bytesInOutput": 10059
         },
         "src/app/modules/shared/components/base/cedar-base.component.ts": {
           "bytesInOutput": 408
@@ -11276,10 +11669,10 @@
           "bytesInOutput": 343
         },
         "src/app/modules/shared/components/footer/footer.component.ts": {
-          "bytesInOutput": 2976
+          "bytesInOutput": 2973
         },
         "src/app/modules/shared/components/legend/legend.component.ts": {
-          "bytesInOutput": 3843
+          "bytesInOutput": 3829
         },
         "src/app/modules/shared/components/navbar/navbar.component.ts": {
           "bytesInOutput": 2671
@@ -11294,7 +11687,7 @@
           "bytesInOutput": 0
         },
         "src/app/modules/shared/model/data-handler-data-id.model.ts": {
-          "bytesInOutput": 219
+          "bytesInOutput": 257
         },
         "src/app/modules/shared/model/data-handler-data-status.model.ts": {
           "bytesInOutput": 386
@@ -11315,7 +11708,7 @@
           "bytesInOutput": 128
         },
         "src/app/resource-address.ts": {
-          "bytesInOutput": 392
+          "bytesInOutput": 410
         },
         "src/app/services/app-config.service.ts": {
           "bytesInOutput": 184
@@ -11327,10 +11720,10 @@
           "bytesInOutput": 767
         },
         "src/app/services/data-handler.service.ts": {
-          "bytesInOutput": 2406
+          "bytesInOutput": 2709
         },
         "src/app/services/data-store.service.ts": {
-          "bytesInOutput": 870
+          "bytesInOutput": 1019
         },
         "src/app/services/load-data/abstract-data-loader.service.ts": {
           "bytesInOutput": 104
@@ -11353,11 +11746,14 @@
         "src/app/services/load-data/template.service.ts": {
           "bytesInOutput": 299
         },
+        "src/app/services/load-data/value-constraint.service.ts": {
+          "bytesInOutput": 313
+        },
         "src/app/services/local-settings.service.ts": {
           "bytesInOutput": 268
         },
         "src/app/services/rest-api-url.service.ts": {
-          "bytesInOutput": 890
+          "bytesInOutput": 1607
         },
         "src/app/services/spinner.service.ts": {
           "bytesInOutput": 323
@@ -11368,8 +11764,11 @@
         "src/app/services/ui.service.ts": {
           "bytesInOutput": 566
         },
+        "src/app/services/value-constraint-expansion.service.ts": {
+          "bytesInOutput": 290
+        },
         "src/app/shared/model/app-config.model.ts": {
-          "bytesInOutput": 200
+          "bytesInOutput": 308
         },
         "src/app/shared/model/folder-content.model.ts": {
           "bytesInOutput": 66
@@ -11384,7 +11783,7 @@
           "bytesInOutput": 104
         }
       },
-      "bytes": 545512
+      "bytes": 662336
     },
     "media/1df1ae79b14180fb1e9284310583ca4c17a861328a726b82068e0ab3ba586458-Z72STTMG.woff2": {
       "imports": [],
@@ -11560,7 +11959,7 @@
       "bytes": 381,
       "ng-component": true
     },
-    "styles-Q57P4JLL.css": {
+    "styles-N3Y4FNM5.css": {
       "imports": [
         {
           "path": "media/83572c3ab2cc39e33fb02c9050652e82eb00351564f8fa1581b586372934a754-PRJ7OQMU.woff2",
@@ -11637,13 +12036,13 @@
           "bytesInOutput": 1292
         },
         "src/styles.scss": {
-          "bytesInOutput": 563
+          "bytesInOutput": 2623
         },
         "src/theme.scss": {
-          "bytesInOutput": 18239
+          "bytesInOutput": 19355
         }
       },
-      "bytes": 26002
+      "bytes": 29178
     },
     "template-element.component-YUHILEFU.css": {
       "imports": [],
@@ -11683,6 +12082,37 @@
         }
       },
       "bytes": 653,
+      "ng-component": true
+    },
+    "value-constraint-expansion.component-PHQKFLH7.css": {
+      "imports": [
+        {
+          "path": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%206%206%2018%22%20%2F%3E%20%3Cpath%20d%3D%22m6%206%2012%2012%22%20%2F%3E%3C%2Fsvg%3E",
+          "kind": "url-token",
+          "external": true
+        },
+        {
+          "path": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%206%206%2018%22%20%2F%3E%20%3Cpath%20d%3D%22m6%206%2012%2012%22%20%2F%3E%3C%2Fsvg%3E",
+          "kind": "url-token",
+          "external": true
+        }
+      ],
+      "inputs": {
+        "src/app/modules/resources/pages/value-constraint/value-constraint-expansion.component.scss": {
+          "bytesInOutput": 7652
+        }
+      },
+      "bytes": 7653,
+      "ng-component": true
+    },
+    "value-constraint.component-S57RZM55.css": {
+      "imports": [],
+      "inputs": {
+        "src/app/modules/resources/pages/value-constraint/value-constraint.component.scss": {
+          "bytesInOutput": 4079
+        }
+      },
+      "bytes": 4080,
       "ng-component": true
     }
   }
