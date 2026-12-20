@@ -143,6 +143,8 @@ export class ArtifactPreviewComponent implements AfterViewInit, OnDestroy {
         return this.urls.templateInstance(id);
       case 'folder':
         throw new Error('A folder has no preview');
+      case 'value-constraint':
+        throw new Error('A value constraint has no preview');
     }
   }
 

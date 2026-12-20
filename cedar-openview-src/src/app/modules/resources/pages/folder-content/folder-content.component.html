@@ -24,9 +24,13 @@
               }
             </span>
             <!-- Two lines show of a long name, so the title holds the whole of it. -->
-            <a class="resource-name" (click)="open(resource)" href="javascript://" [title]="resource['schema:name']">{{ resource['schema:name'] }}</a>
+            @if (openable(resource)) {
+              <a class="resource-name" (click)="open(resource)" href="javascript://" [title]="resource['schema:name']">{{ resource['schema:name'] }}</a>
+            } @else {
+              <span class="resource-name" [title]="resource['schema:name']">{{ resource['schema:name'] }}</span>
+            }
             <span class="resource-meta">{{ 'FolderContent.Types.' + resource['resourceType'] | translate }}</span>
-            @if (resource['resourceType'] !== 'folder') {
+            @if (previewable(resource)) {
               <button
                 class="resource-preview"
                 type="button"

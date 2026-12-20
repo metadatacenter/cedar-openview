@@ -1,0 +1,24 @@
+{
+  "@id": "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000003",
+  "@type": "https://schema.metadatacenter.org/core/ValueConstraint",
+  "schema:schemaVersion": "1.7.0",
+  "schema:name": "Epithelial cell types",
+  "schema:description": "Cell Ontology branch used for epithelial cell typing.",
+  "pav:version": "1.0.0",
+  "bibo:status": "bibo:published",
+  "pav:createdOn": "2026-07-01T10:00:00Z",
+  "pav:lastUpdatedOn": "2026-07-02T12:00:00Z",
+  "_valueConstraints": {
+    "datatype": "iri",
+    "values": [
+      {
+        "type": "branch",
+        "sourceAcronym": "CL",
+        "sourceName": "Cell Ontology",
+        "termBaseIri": "http://purl.obolibrary.org/obo/CL_0000066",
+        "termBaseLabel": "epithelial cell",
+        "termMaxDepth": 2
+      }
+    ]
+  }
+}

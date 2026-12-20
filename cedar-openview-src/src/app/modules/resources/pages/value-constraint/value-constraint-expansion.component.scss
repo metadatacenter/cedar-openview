@@ -1,0 +1,159 @@
+@use '@org.metadatacenter/cedar-design-tokens/controls';
+@use '@org.metadatacenter/cedar-design-tokens/patterns';
+@use './value-constraint-shared';
+
+:host {
+  display: block;
+  color: var(--cedar-text-primary);
+  font-size: var(--cedar-font-size);
+}
+
+// The heading is the disclosure: the panel stays closed, and nothing is requested, until it is opened.
+.vc-expansion-title {
+  margin: 0;
+}
+
+.vc-expansion-toggle {
+  @include controls.plain-action;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cedar-space-2);
+  margin: 0;
+  padding-inline: 0;
+  color: var(--cedar-text-title);
+  font-weight: var(--cedar-font-weight-medium);
+  line-height: var(--cedar-line-height-heading);
+
+  .mat-icon {
+    width: var(--cedar-icon-size-small);
+    height: var(--cedar-icon-size-small);
+  }
+}
+
+.vc-expansion-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cedar-space-3);
+  margin-top: var(--cedar-space-3);
+}
+
+.vc-expansion-intro,
+.vc-expansion-status,
+.vc-expansion-range,
+.vc-expansion-download-hint {
+  margin: 0;
+  color: var(--cedar-text-muted);
+}
+
+.vc-expansion-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cedar-space-2);
+}
+
+.vc-expansion-label {
+  @include patterns.field-label;
+  margin: 0;
+}
+
+.vc-expansion-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cedar-space-2);
+}
+
+.vc-expansion-filter {
+  @include controls.input-states;
+  @include controls.search-clear-indicator;
+  box-sizing: border-box;
+  flex: 1 1 16rem;
+  min-width: 0;
+  min-height: var(--cedar-control-height-default);
+  padding: 0 var(--cedar-space-3);
+  border: 1px solid var(--cedar-control-border-default);
+  border-radius: var(--cedar-radius);
+  background: var(--cedar-surface-raised);
+  color: var(--cedar-text-primary);
+  font: inherit;
+
+  &::placeholder {
+    color: var(--cedar-text-muted);
+    opacity: 1;
+  }
+}
+
+.vc-expansion-action {
+  @include controls.secondary-action;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cedar-space-2);
+
+  .mat-icon {
+    --cedar-icon-color: var(--cedar-color-primary);
+    width: var(--cedar-icon-size-small);
+    height: var(--cedar-icon-size-small);
+  }
+}
+
+.vc-expansion-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cedar-space-2);
+  cursor: pointer;
+
+  input {
+    @include controls.native-choice;
+    margin: 0;
+  }
+}
+
+.vc-expansion-notice {
+  @include patterns.notice($tone: warning, $inset: var(--cedar-space-3), $boxed: true);
+
+  p,
+  ul {
+    margin: 0;
+  }
+
+  ul {
+    padding-left: var(--cedar-space-4);
+  }
+}
+
+.vc-expansion-capped {
+  @include patterns.notice-tone(info);
+}
+
+.vc-expansion-error {
+  @include patterns.notice-tone(error);
+}
+
+.vc-expansion-display {
+  margin-right: var(--cedar-space-2);
+}
+
+.vc-expansion-obsolete {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--cedar-space-2);
+  border: 1px solid var(--cedar-status-warning-text);
+  border-radius: var(--cedar-radius-pill);
+  background: var(--cedar-status-warning-surface);
+  color: var(--cedar-status-warning-text);
+  font-size: var(--cedar-font-size-small);
+  font-weight: var(--cedar-font-weight-medium);
+  white-space: nowrap;
+}
+
+.vc-expansion-system {
+  display: block;
+  color: var(--cedar-text-muted);
+}
+
+.vc-expansion-pager,
+.vc-expansion-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cedar-space-2);
+}

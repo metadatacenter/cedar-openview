@@ -10,7 +10,8 @@
       "template": "Template",
       "element": "Element",
       "field": "Field",
-      "instance": "Instance"
+      "instance": "Instance",
+      "value-constraint": "Value constraint"
     },
     "Empty": "The folder is empty",
     "EmptyDetail": "The folder is accessible, but does not contain any artifacts or folders",
@@ -58,5 +59,132 @@
     "Maintainer": "CEDAR is maintained by the Stanford Division of Computational Medicine.",
     "Visit": "Visit the CEDAR website",
     "LogoAlt": "Stanford Division of Computational Medicine"
+  },
+  "ValueConstraint": {
+    "Actions": {
+      "Download": "Download",
+      "DownloadJson": "Download JSON",
+      "DownloadYaml": "Download YAML"
+    },
+    "Datatypes": {
+      "ControlledTerm": "Controlled term",
+      "Text": "Text",
+      "Numeric": "Numeric",
+      "Temporal": "Temporal",
+      "Duration": "Duration",
+      "Boolean": "Boolean",
+      "Other": "Value constraint"
+    },
+    "Sections": {
+      "Description": "Description",
+      "Rules": "Constraint rules",
+      "Metadata": "Metadata",
+      "Annotations": "Annotations",
+      "Exclude": "Excluded terms"
+    },
+    "SourceKinds": {
+      "ontology": "Ontology",
+      "branch": "Branch",
+      "class": "Class",
+      "valueSet": "Value set",
+      "reference": "Reference",
+      "intersection": "Intersection"
+    },
+    "Table": {
+      "Type": "Type",
+      "Source": "Source",
+      "Iri": "IRI",
+      "Scope": "Scope",
+      "Exclusions": "Exclusions"
+    },
+    "Rules": {
+      "MultipleChoice": "Allows multiple selected values.",
+      "NoSources": "No controlled-term sources configured.",
+      "BooleanNote": "Accepts boolean values (true or false).",
+      "NoExtraRules": "No additional rule limits specified.",
+      "MinLength": "Minimum length",
+      "MaxLength": "Maximum length",
+      "Regex": "Pattern (regex)",
+      "NumberType": "Number type",
+      "MinValue": "Minimum value",
+      "MaxValue": "Maximum value",
+      "DecimalPlace": "Decimal places",
+      "UnitOfMeasure": "Unit of measure",
+      "TemporalType": "Temporal type",
+      "TemporalGranularity": "Granularity",
+      "TimezoneEnabled": "Timezone enabled",
+      "CoarsestGranularity": "Coarsest granularity",
+      "FinestGranularity": "Finest granularity",
+      "DefaultValue": "Default value",
+      "Yes": "Yes",
+      "No": "No",
+      "IncludeInactive": "Includes inactive (obsolete) terms.",
+      "ExcludeNote": "Terms these entries admit are removed from the terms above.",
+      "IntersectionOf": "Terms in all of:"
+    },
+    "TemporalTypes": {
+      "date": "Date",
+      "time": "Time",
+      "dateTime": "Date and time"
+    },
+    "Granularities": {
+      "year": "Year",
+      "month": "Month",
+      "day": "Day",
+      "hour": "Hour",
+      "minute": "Minute",
+      "second": "Second",
+      "decimalSecond": "Fractional second"
+    },
+    "Metadata": {
+      "Identifier": "Identifier",
+      "Version": "Version",
+      "Status": "Status",
+      "ExternalIdentifier": "External identifier",
+      "CreatedOn": "Created",
+      "LastUpdatedOn": "Last updated"
+    },
+    "Errors": {
+      "YamlExport": "Could not serialize this value constraint as YAML."
+    },
+    "BranchOperators": {
+      "isA": "Is a: the root and every descendant",
+      "descendantOf": "Descendant of: every descendant, not the root",
+      "descendantLeaf": "Leaf descendant: only descendants without children"
+    },
+    "Expansion": {
+      "Title": "Preview expanded terms",
+      "Intro": "Lists the terms this value constraint admits, as the terminology server expands it.",
+      "FilterLabel": "Filter terms",
+      "FilterPlaceholder": "Label or code",
+      "Filter": "Filter",
+      "ActiveOnly": "Active terms only",
+      "Loading": "Loading terms…",
+      "RequestFailed": "Could not load the expanded terms.",
+      "HttpStatus": "HTTP {{status}}",
+      "Unavailable": "Term expansion is not available for this value constraint.",
+      "Diagnostics": "The terminology server reported:",
+      "Capped": "Showing up to the {{cap}}-term safety limit; additional matching terms were not enumerated.",
+      "Range": "Showing {{from}}–{{to}} of {{total}} terms",
+      "NoTerms": "No terms match.",
+      "Columns": {
+        "Display": "Display label",
+        "Code": "Code",
+        "Source": "System / Source",
+        "Iri": "IRI"
+      },
+      "Obsolete": "Obsolete",
+      "Pagination": "Expanded term pages",
+      "Previous": "Previous",
+      "Next": "Next",
+      "DownloadCsv": "Download CSV",
+      "DownloadJson": "Download JSON",
+      "DownloadLimit": "Downloads hold at most {{limit}} terms.",
+      "Downloading": "Preparing the download…",
+      "DownloadFailed": "Could not download the expanded terms.",
+      "DownloadTruncated": "The download holds the first {{count}} of {{total}} matching terms; downloads stop at the row limit.",
+      "DownloadCapped": "The terminology server stopped at its {{cap}}-term safety limit; additional matching terms were not enumerated.",
+      "DownloadIncomplete": "The download holds {{count}} of {{total}} matching terms."
+    }
   }
 }

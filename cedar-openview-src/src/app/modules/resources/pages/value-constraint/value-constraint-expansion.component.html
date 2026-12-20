@@ -1,0 +1,231 @@
+<section class="vc-card vc-expansion">
+  <h2 class="vc-section-title vc-expansion-title">
+    <button
+      type="button"
+      class="vc-expansion-toggle"
+      [attr.aria-expanded]="open"
+      [attr.aria-controls]="open ? panelId : null"
+      (click)="toggle()"
+    >
+      <mat-icon [cedarIcon]="open ? 'chevron-down' : 'chevron-right'" aria-hidden="true"></mat-icon>
+      <span>{{ 'ValueConstraint.Expansion.Title' | translate }}</span>
+    </button>
+  </h2>
+
+  @if (open) {
+    <div class="vc-expansion-panel" [id]="panelId">
+      <p class="vc-expansion-intro">{{ 'ValueConstraint.Expansion.Intro' | translate }}</p>
+
+      <form
+        class="vc-expansion-controls"
+        role="search"
+        (submit)="$event.preventDefault(); applyFilter(filterInput.value)"
+      >
+        <label class="vc-expansion-label" [for]="filterId">{{ 'ValueConstraint.Expansion.FilterLabel' | translate }}</label>
+        <div class="vc-expansion-filter-row">
+          <input
+            #filterInput
+            class="vc-expansion-filter"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            [id]="filterId"
+            [value]="filter"
+            [placeholder]="'ValueConstraint.Expansion.FilterPlaceholder' | translate"
+          />
+          <button type="submit" class="vc-expansion-action vc-expansion-submit">
+            {{ 'ValueConstraint.Expansion.Filter' | translate }}
+          </button>
+        </div>
+        @if (includeInactive) {
+          <label class="vc-expansion-check">
+            <input
+              type="checkbox"
+              class="vc-expansion-active-only"
+              autocomplete="off"
+              spellcheck="false"
+              [checked]="activeOnly"
+              (change)="setActiveOnly($any($event.target).checked)"
+            />
+            <span>{{ 'ValueConstraint.Expansion.ActiveOnly' | translate }}</span>
+          </label>
+        }
+      </form>
+
+      @if (loading) {
+        <p class="vc-expansion-status" role="status">{{ 'ValueConstraint.Expansion.Loading' | translate }}</p>
+      }
+
+      @if (errorStatus !== null) {
+        <p class="vc-expansion-notice vc-expansion-error" role="alert">
+          {{ 'ValueConstraint.Expansion.RequestFailed' | translate }}
+          @if (errorStatus > 0) {
+            ({{ 'ValueConstraint.Expansion.HttpStatus' | translate: {status: errorStatus} }})
+          }
+        </p>
+      }
+
+      @if (response) {
+        @if (unavailable || diagnostics.length > 0) {
+          <div
+            class="vc-expansion-notice vc-expansion-diagnostics"
+            [class.vc-expansion-unavailable]="unavailable"
+            role="status"
+          >
+            <p>
+              {{ (unavailable ? 'ValueConstraint.Expansion.Unavailable' : 'ValueConstraint.Expansion.Diagnostics') | translate }}
+            </p>
+            @if (diagnostics.length > 0) {
+              <ul>
+                @for (diagnostic of diagnostics; track $index) {
+                  <li>{{ diagnostic }}</li>
+                }
+              </ul>
+            }
+          </div>
+        }
+
+        @if (!unavailable) {
+          @if (response.totalCapped) {
+            <p class="vc-expansion-notice vc-expansion-capped" role="status">
+              {{ 'ValueConstraint.Expansion.Capped' | translate: {cap: (response.total | number)} }}
+            </p>
+          }
+
+          @if (members.length > 0) {
+            <p class="vc-expansion-range" aria-live="polite">
+              {{
+                'ValueConstraint.Expansion.Range'
+                  | translate: {from: (rangeFrom | number), to: (rangeTo | number), total: (response.total | number)}
+              }}
+            </p>
+            <div class="vc-table-wrap">
+              <table class="vc-table vc-expansion-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'ValueConstraint.Expansion.Columns.Display' | translate }}</th>
+                    <th scope="col">{{ 'ValueConstraint.Expansion.Columns.Code' | translate }}</th>
+                    <th scope="col">{{ 'ValueConstraint.Expansion.Columns.Source' | translate }}</th>
+                    <th scope="col">{{ 'ValueConstraint.Expansion.Columns.Iri' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (member of members; track member.iri + ':' + $index) {
+                    <tr>
+                      <td [attr.data-label]="'ValueConstraint.Expansion.Columns.Display' | translate">
+                        <span class="vc-expansion-display">{{ member.display || '—' }}</span>
+                        @if (member.inactive) {
+                          <span class="vc-expansion-obsolete">{{ 'ValueConstraint.Expansion.Obsolete' | translate }}</span>
+                        }
+                      </td>
+                      <td [attr.data-label]="'ValueConstraint.Expansion.Columns.Code' | translate">
+                        @if (member.code) {
+                          <code class="vc-iri">{{ member.code }}</code>
+                        } @else {
+                          —
+                        }
+                      </td>
+                      <td [attr.data-label]="'ValueConstraint.Expansion.Columns.Source' | translate">
+                        @let source = sourceOf(member);
+                        @if (source.acronym || source.system) {
+                          @if (source.acronym) {
+                            <span>{{ source.acronym }}</span>
+                          }
+                          @if (source.system) {
+                            <code class="vc-iri vc-expansion-system">{{ source.system }}</code>
+                          }
+                        } @else {
+                          —
+                        }
+                      </td>
+                      <td [attr.data-label]="'ValueConstraint.Expansion.Columns.Iri' | translate">
+                        <code class="vc-iri">{{ member.iri }}</code>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="vc-empty">{{ 'ValueConstraint.Expansion.NoTerms' | translate }}</p>
+          }
+
+          @if (hasPrevious || hasNext || offset > 0) {
+            <nav class="vc-expansion-pager" [attr.aria-label]="'ValueConstraint.Expansion.Pagination' | translate">
+              <button
+                type="button"
+                class="vc-expansion-action vc-expansion-previous"
+                [disabled]="!hasPrevious"
+                (click)="previous()"
+              >
+                {{ 'ValueConstraint.Expansion.Previous' | translate }}
+              </button>
+              <button
+                type="button"
+                class="vc-expansion-action vc-expansion-next"
+                [disabled]="!hasNext"
+                (click)="next()"
+              >
+                {{ 'ValueConstraint.Expansion.Next' | translate }}
+              </button>
+            </nav>
+          }
+
+          @if (response.total > 0) {
+            <div class="vc-expansion-downloads">
+              <button
+                type="button"
+                class="vc-expansion-action vc-expansion-download-csv"
+                [disabled]="downloading !== null"
+                (click)="download('csv')"
+              >
+                <mat-icon cedarIcon="download" aria-hidden="true"></mat-icon>
+                <span>{{ 'ValueConstraint.Expansion.DownloadCsv' | translate }}</span>
+              </button>
+              <button
+                type="button"
+                class="vc-expansion-action vc-expansion-download-json"
+                [disabled]="downloading !== null"
+                (click)="download('json')"
+              >
+                <mat-icon cedarIcon="download" aria-hidden="true"></mat-icon>
+                <span>{{ 'ValueConstraint.Expansion.DownloadJson' | translate }}</span>
+              </button>
+              <span class="vc-expansion-download-hint">
+                {{ 'ValueConstraint.Expansion.DownloadLimit' | translate: {limit: (downloadRowLimit | number)} }}
+              </span>
+            </div>
+          }
+        }
+      }
+
+      @if (downloading) {
+        <p class="vc-expansion-status" role="status">{{ 'ValueConstraint.Expansion.Downloading' | translate }}</p>
+      }
+      @if (downloadFailed) {
+        <p class="vc-expansion-notice vc-expansion-error" role="alert">
+          {{ 'ValueConstraint.Expansion.DownloadFailed' | translate }}
+        </p>
+      }
+      @if (downloadNotice) {
+        <p class="vc-expansion-notice vc-expansion-download-truncated" role="status">
+          @if (downloadNotice.rowLimitReached) {
+            {{
+              'ValueConstraint.Expansion.DownloadTruncated'
+                | translate: {count: (downloadNotice.count | number), total: (downloadNotice.total | number)}
+            }}
+          }
+          @if (downloadNotice.totalCapped) {
+            {{ 'ValueConstraint.Expansion.DownloadCapped' | translate: {cap: (downloadNotice.total | number)} }}
+          }
+          @if (!downloadNotice.rowLimitReached && !downloadNotice.totalCapped) {
+            {{
+              'ValueConstraint.Expansion.DownloadIncomplete'
+                | translate: {count: (downloadNotice.count | number), total: (downloadNotice.total | number)}
+            }}
+          }
+        </p>
+      }
+    </div>
+  }
+</section>

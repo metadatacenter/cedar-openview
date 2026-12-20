@@ -10,7 +10,8 @@
       "template": "Sablon",
       "element": "Elem",
       "field": "Mező",
-      "instance": "Példány"
+      "instance": "Példány",
+      "value-constraint": "Értékkorlát"
     },
     "Empty": "A mappa üres",
     "EmptyDetail": "A mappa elérhető, de nem tartalmaz sem erőforrást, sem mappát",
@@ -58,5 +59,132 @@
     "Maintainer": "A CEDAR-t a Stanford Egyetem Számítógépes Orvostudományi Tanszéke tartja fenn.",
     "Visit": "Látogasson el a CEDAR weboldalára",
     "LogoAlt": "Stanford Egyetem, Számítógépes Orvostudományi Tanszék"
+  },
+  "ValueConstraint": {
+    "Actions": {
+      "Download": "Letöltés",
+      "DownloadJson": "JSON letöltése",
+      "DownloadYaml": "YAML letöltése"
+    },
+    "Datatypes": {
+      "ControlledTerm": "Szabályozott fogalom",
+      "Text": "Szöveg",
+      "Numeric": "Szám",
+      "Temporal": "Időpont",
+      "Duration": "Időtartam",
+      "Boolean": "Logikai",
+      "Other": "Értékkorlát"
+    },
+    "Sections": {
+      "Description": "Leírás",
+      "Rules": "Korlátszabályok",
+      "Metadata": "Metaadatok",
+      "Annotations": "Annotációk",
+      "Exclude": "Kizárt kifejezések"
+    },
+    "SourceKinds": {
+      "ontology": "Ontológia",
+      "branch": "Ág",
+      "class": "Osztály",
+      "valueSet": "Értékkészlet",
+      "reference": "Hivatkozás",
+      "intersection": "Metszet"
+    },
+    "Table": {
+      "Type": "Típus",
+      "Source": "Forrás",
+      "Iri": "IRI",
+      "Scope": "Hatókör",
+      "Exclusions": "Kizárások"
+    },
+    "Rules": {
+      "MultipleChoice": "Több kiválasztott érték is megengedett.",
+      "NoSources": "Nincs beállított szabályozott fogalomforrás.",
+      "BooleanNote": "Logikai értékeket fogad el (true vagy false).",
+      "NoExtraRules": "Nincs megadva további szabálykorlát.",
+      "MinLength": "Minimális hossz",
+      "MaxLength": "Maximális hossz",
+      "Regex": "Minta (regex)",
+      "NumberType": "Számtípus",
+      "MinValue": "Minimális érték",
+      "MaxValue": "Maximális érték",
+      "DecimalPlace": "Tizedesjegyek",
+      "UnitOfMeasure": "Mértékegység",
+      "TemporalType": "Időpont típusa",
+      "TemporalGranularity": "Részletesség",
+      "TimezoneEnabled": "Időzóna engedélyezve",
+      "CoarsestGranularity": "Legdurvább részletesség",
+      "FinestGranularity": "Legfinomabb részletesség",
+      "DefaultValue": "Alapértelmezett érték",
+      "Yes": "Igen",
+      "No": "Nem",
+      "IncludeInactive": "Az inaktív (elavult) kifejezéseket is tartalmazza.",
+      "ExcludeNote": "Az itt felsorolt bejegyzések kifejezései kimaradnak a fenti kifejezések közül.",
+      "IntersectionOf": "Az összes alábbiban szereplő kifejezések:"
+    },
+    "TemporalTypes": {
+      "date": "Dátum",
+      "time": "Idő",
+      "dateTime": "Dátum és idő"
+    },
+    "Granularities": {
+      "year": "Év",
+      "month": "Hónap",
+      "day": "Nap",
+      "hour": "Óra",
+      "minute": "Perc",
+      "second": "Másodperc",
+      "decimalSecond": "Tört másodperc"
+    },
+    "Metadata": {
+      "Identifier": "Azonosító",
+      "Version": "Verzió",
+      "Status": "Állapot",
+      "ExternalIdentifier": "Külső azonosító",
+      "CreatedOn": "Létrehozva",
+      "LastUpdatedOn": "Utoljára módosítva"
+    },
+    "Errors": {
+      "YamlExport": "Az értékkorlát nem szerializálható YAML formátumba."
+    },
+    "BranchOperators": {
+      "isA": "Fajtája: a gyökér és minden leszármazottja",
+      "descendantOf": "Leszármazottja: minden leszármazott, a gyökér nélkül",
+      "descendantLeaf": "Levél leszármazott: csak a gyermek nélküli leszármazottak"
+    },
+    "Expansion": {
+      "Title": "Kibontott kifejezések előnézete",
+      "Intro": "Az értékmegkötés által elfogadott kifejezések, ahogy a terminológiai szerver kibontja őket.",
+      "FilterLabel": "Kifejezések szűrése",
+      "FilterPlaceholder": "Címke vagy kód",
+      "Filter": "Szűrés",
+      "ActiveOnly": "Csak aktív kifejezések",
+      "Loading": "Kifejezések betöltése…",
+      "RequestFailed": "A kibontott kifejezések nem tölthetők be.",
+      "HttpStatus": "HTTP {{status}}",
+      "Unavailable": "Ennél az értékmegkötésnél a kifejezések kibontása nem érhető el.",
+      "Diagnostics": "A terminológiai szerver jelzése:",
+      "Capped": "A megjelenítés legfeljebb a(z) {{cap}} kifejezéses biztonsági korlátig terjed; a további egyező kifejezések nem lettek felsorolva.",
+      "Range": "{{from}}–{{to}}. kifejezés, összesen {{total}}",
+      "NoTerms": "Nincs egyező kifejezés.",
+      "Columns": {
+        "Display": "Megjelenített címke",
+        "Code": "Kód",
+        "Source": "Rendszer / forrás",
+        "Iri": "IRI"
+      },
+      "Obsolete": "Elavult",
+      "Pagination": "Kibontott kifejezések oldalai",
+      "Previous": "Előző",
+      "Next": "Következő",
+      "DownloadCsv": "CSV letöltése",
+      "DownloadJson": "JSON letöltése",
+      "DownloadLimit": "A letöltés legfeljebb {{limit}} kifejezést tartalmaz.",
+      "Downloading": "A letöltés előkészítése…",
+      "DownloadFailed": "A kibontott kifejezések nem tölthetők le.",
+      "DownloadTruncated": "A letöltés a(z) {{total}} egyező kifejezésből az első {{count}} kifejezést tartalmazza; a letöltés a sorkorlátnál megáll.",
+      "DownloadCapped": "A terminológiai szerver megállt a(z) {{cap}} kifejezéses biztonsági korlátnál; a további egyező kifejezések nem lettek felsorolva.",
+      "DownloadIncomplete": "A letöltés a(z) {{total}} egyező kifejezésből {{count}} kifejezést tartalmaz."
+    }
   }
 }

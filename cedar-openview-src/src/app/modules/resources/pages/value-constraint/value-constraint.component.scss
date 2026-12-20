@@ -1,0 +1,126 @@
+@use '@org.metadatacenter/cedar-design-tokens/controls';
+@use '../styles';
+@use './value-constraint-shared';
+
+.vc-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cedar-space-4);
+  color: var(--cedar-text-primary);
+  font-size: var(--cedar-font-size);
+  overflow-wrap: anywhere;
+}
+
+.vc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cedar-space-3);
+}
+
+.vc-datatype-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--cedar-space-1) var(--cedar-space-3);
+  border: 1px solid var(--cedar-border-rule);
+  border-radius: var(--cedar-radius-pill);
+  background: var(--cedar-surface-selected);
+  color: var(--cedar-text-title);
+  font-weight: var(--cedar-font-weight-medium);
+}
+
+.vc-actions {
+  display: flex;
+  align-items: center;
+}
+
+.vc-download-trigger {
+  color: var(--cedar-color-primary);
+
+  &:focus-visible {
+    @include controls.focus-ring;
+  }
+}
+
+.vc-description,
+.vc-note,
+.vc-empty {
+  margin: 0;
+  color: var(--cedar-text-primary);
+}
+
+.vc-empty {
+  color: var(--cedar-text-muted);
+}
+
+.vc-note {
+  margin-bottom: var(--cedar-space-3);
+  color: var(--cedar-text-muted);
+}
+
+.vc-error {
+  margin: 0;
+  padding: var(--cedar-space-2) var(--cedar-space-3);
+  border-radius: var(--cedar-radius);
+  background: var(--cedar-status-error-surface);
+  color: var(--cedar-status-error-text);
+}
+
+.vc-meta-grid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--cedar-space-2) var(--cedar-space-4);
+  margin: 0;
+
+  dt {
+    color: var(--cedar-text-muted);
+    font-weight: var(--cedar-font-weight-medium);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.vc-exclusions {
+  margin: 0;
+  padding-left: var(--cedar-space-4);
+}
+
+.vc-subsection-title {
+  margin: var(--cedar-space-4) 0 var(--cedar-space-2);
+  color: var(--cedar-text-title);
+  font-size: var(--cedar-font-size);
+  font-weight: var(--cedar-font-weight-medium);
+  line-height: var(--cedar-line-height-heading);
+}
+
+.vc-operands-intro,
+.vc-operand-kind,
+.vc-operand-scope {
+  color: var(--cedar-text-muted);
+}
+
+.vc-operand-kind {
+  font-weight: var(--cedar-font-weight-medium);
+}
+
+.vc-operand-scope {
+  display: block;
+}
+
+.vc-operands {
+  margin: var(--cedar-space-1) 0 0;
+  padding-left: var(--cedar-space-4);
+}
+
+.vc-operator {
+  font-weight: var(--cedar-font-weight-medium);
+}

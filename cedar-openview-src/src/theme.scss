@@ -11,6 +11,7 @@
 @include mat.button-theme(palettes.$alternate-theme);
 @include mat.card-theme(palettes.$alternate-theme);
 @include mat.icon-theme(palettes.$alternate-theme);
+@include mat.menu-theme(palettes.$alternate-theme);
 @include mat.tooltip-theme(palettes.$alternate-theme);
 
 // Material's M2 card subtitle is 54% black. The shared muted text role replaces it.

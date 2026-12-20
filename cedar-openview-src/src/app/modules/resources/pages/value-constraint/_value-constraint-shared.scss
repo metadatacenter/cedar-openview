@@ -1,0 +1,83 @@
+// The card, heading, table and identifier styles the value-constraint page and its expansion
+// preview share. Each component stylesheet that uses this partial emits them in its own scope.
+
+.vc-card {
+  padding: var(--cedar-space-4);
+  border: 1px solid var(--cedar-border-rule);
+  border-radius: var(--cedar-radius);
+  background: var(--cedar-surface-raised);
+}
+
+.vc-section-title {
+  margin: 0 0 var(--cedar-space-3);
+  color: var(--cedar-text-title);
+  font-size: var(--cedar-font-size);
+  font-weight: var(--cedar-font-weight-medium);
+  line-height: var(--cedar-line-height-heading);
+}
+
+.vc-empty {
+  margin: 0;
+  color: var(--cedar-text-muted);
+}
+
+.vc-table-wrap {
+  min-width: 0;
+}
+
+.vc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--cedar-font-size);
+  table-layout: fixed;
+
+  th,
+  td {
+    padding: var(--cedar-space-2) var(--cedar-space-3);
+    border-bottom: 1px solid var(--cedar-border-rule);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    color: var(--cedar-text-muted);
+    font-weight: var(--cedar-font-weight-medium);
+    background: var(--cedar-surface-subtle);
+  }
+
+  @media (max-width: 600px) {
+    display: block;
+
+    thead {
+      display: none;
+    }
+
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+
+    tr {
+      padding: var(--cedar-space-2) 0;
+      border-bottom: 1px solid var(--cedar-border-rule);
+    }
+
+    td {
+      padding: var(--cedar-space-1) 0;
+      border-bottom: 0;
+
+      &::before {
+        content: attr(data-label) ': ';
+        color: var(--cedar-text-muted);
+        font-weight: var(--cedar-font-weight-medium);
+      }
+    }
+  }
+}
+
+.vc-iri {
+  font-size: var(--cedar-font-size-small);
+  overflow-wrap: anywhere;
+}

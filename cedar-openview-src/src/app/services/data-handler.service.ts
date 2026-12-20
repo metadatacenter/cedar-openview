@@ -9,6 +9,7 @@ import {TemplateElementService} from './load-data/template-element.service';
 import {TemplateInstanceService} from './load-data/template-instance.service';
 import {FolderContent} from '../shared/model/folder-content.model';
 import {FolderContentService} from './load-data/folder-content.service';
+import {ValueConstraintService} from './load-data/value-constraint.service';
 
 @Injectable({
   providedIn: 'root'
@@ -26,7 +27,8 @@ export class DataHandlerService {
     private templateElementService: TemplateElementService,
     private templateService: TemplateService,
     private templateInstanceService: TemplateInstanceService,
-    private folderContentService: FolderContentService
+    private folderContentService: FolderContentService,
+    private valueConstraintService: ValueConstraintService
   ) {
     this.dataIdMap = new Map<string, DataHandlerDataStatus>();
     this.successCallback = undefined;
@@ -72,6 +74,9 @@ export class DataHandlerService {
         break;
       case DataHandlerDataId.FOLDER_CONTENTS:
         this.loadFolderContent(dataStatus);
+        break;
+      case DataHandlerDataId.VALUE_CONSTRAINT:
+        this.loadValueConstraint(dataStatus);
         break;
     }
   }
@@ -133,6 +138,17 @@ export class DataHandlerService {
     this.folderContentService.getFolderContent(dataStatus.id)
       ?.subscribe(folderContent => {
           this.dataStore.setFolderContent(dataStatus.id, Object.assign(new FolderContent(), folderContent));
+          this.dataWasLoaded(dataStatus);
+        },
+        (error) => {
+          this.handleLoadError(error, dataStatus);
+        });
+  }
+
+  private loadValueConstraint(dataStatus: DataHandlerDataStatus) {
+    this.valueConstraintService.getValueConstraint(dataStatus.id)
+      ?.subscribe(valueConstraint => {
+          this.dataStore.setValueConstraint(dataStatus.id, Object.assign({}, valueConstraint));
           this.dataWasLoaded(dataStatus);
         },
         (error) => {

@@ -5,6 +5,7 @@ import {TemplateElementComponent} from './pages/template-element/template-elemen
 import {TemplateFieldComponent} from './pages/template-field/template-field.component';
 import {TemplateInstanceComponent} from './pages/template-instance/template-instance.component';
 import {FolderContentComponent} from './pages/folder-content/folder-content.component';
+import {ValueConstraintComponent} from './pages/value-constraint/value-constraint.component';
 
 export const routes: Routes = [
   {
@@ -26,6 +27,10 @@ export const routes: Routes = [
   {
     path: 'folders/:folderId',
     component: FolderContentComponent
+  },
+  {
+    path: 'value-constraints/:valueConstraintId',
+    component: ValueConstraintComponent
   }
 ];
 

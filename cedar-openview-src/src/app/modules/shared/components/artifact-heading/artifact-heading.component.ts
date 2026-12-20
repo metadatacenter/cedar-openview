@@ -19,7 +19,7 @@ import {CedarArtifact} from '../../../../shared/model/cedar-artifact.model';
 })
 export class ArtifactHeadingComponent {
   @Input({required: true}) artifact!: CedarArtifact & {'skos:prefLabel'?: string};
-  @Input({required: true}) kind!: 'Element' | 'Field';
+  @Input({required: true}) kind!: 'Element' | 'Field' | 'Value constraint';
 
   /** The label the components show for the artifact: its preferred label, or else its name. */
   get label(): string {
@@ -29,7 +29,8 @@ export class ArtifactHeadingComponent {
   /** The kind, and the version when the artifact states one, worded as the editor words a template's. */
   get kindAndVersion(): string {
     const version = this.artifact['pav:version'];
-    return version ? `${this.kind} version ${version}` : this.kind;
+    if (!version) return this.kind;
+    return this.kind === 'Value constraint' ? `Version ${version}` : `${this.kind} version ${version}`;
   }
 
   get status(): string | null {
