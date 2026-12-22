@@ -9517,11 +9517,11 @@
       "format": "esm"
     },
     "src/app/modules/resources/pages/value-constraint/value-constraint.component.scss": {
-      "bytes": 4809,
+      "bytes": 4853,
       "imports": []
     },
     "src/app/modules/resources/pages/value-constraint/value-constraint.component.ts": {
-      "bytes": 63327,
+      "bytes": 63371,
       "imports": [
         {
           "path": "node_modules/@angular/core/fesm2022/core.mjs",
@@ -11078,7 +11078,7 @@
       "bytes": 1325,
       "ng-component": true
     },
-    "main-AQWALDL2.js": {
+    "main-RZBRDTNM.js": {
       "imports": [],
       "exports": [],
       "entryPoint": "src/main.ts",
@@ -11645,7 +11645,7 @@
           "bytesInOutput": 25278
         },
         "src/app/modules/resources/pages/value-constraint/value-constraint.component.ts": {
-          "bytesInOutput": 29552
+          "bytesInOutput": 29596
         },
         "src/app/modules/resources/resources-routing.module.ts": {
           "bytesInOutput": 502
@@ -11783,7 +11783,7 @@
           "bytesInOutput": 104
         }
       },
-      "bytes": 662336
+      "bytes": 662380
     },
     "media/1df1ae79b14180fb1e9284310583ca4c17a861328a726b82068e0ab3ba586458-Z72STTMG.woff2": {
       "imports": [],
@@ -12105,14 +12105,14 @@
       "bytes": 7653,
       "ng-component": true
     },
-    "value-constraint.component-S57RZM55.css": {
+    "value-constraint.component-2ASRBZQW.css": {
       "imports": [],
       "inputs": {
         "src/app/modules/resources/pages/value-constraint/value-constraint.component.scss": {
-          "bytesInOutput": 4079
+          "bytesInOutput": 4119
         }
       },
-      "bytes": 4080,
+      "bytes": 4120,
       "ng-component": true
     }
   }

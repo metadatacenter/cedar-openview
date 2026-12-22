@@ -31,6 +31,8 @@
 }
 
 .vc-actions {
+  // Leave the focus outline and its offset inside the page's clipping edge.
+  padding-inline-end: var(--cedar-space-1);
   display: flex;
   align-items: center;
 }
