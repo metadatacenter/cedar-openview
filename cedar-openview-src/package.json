@@ -18,18 +18,18 @@
     "esbuild@0.28.2": true,
     "fsevents@2.3.3": true,
     "lmdb@3.5.9": true,
-    "msgpackr-extract@3.0.6": true
+    "msgpackr-extract@3.0.7": true
   },
   "dependencies": {
-    "@angular/cdk": "22.3.3",
+    "@angular/cdk": "22.3.5",
     "@angular/common": "~22.3.0",
     "@angular/compiler": "~22.3.0",
     "@angular/core": "~22.3.0",
     "@angular/forms": "~22.3.0",
-    "@angular/material": "22.3.3",
+    "@angular/material": "22.3.5",
     "@angular/platform-browser": "~22.3.0",
     "@angular/router": "~22.3.0",
-    "@ngx-translate/core": "^18.1.0",
+    "@ngx-translate/core": "^18.2.0",
     "cedar-embeddable-editor": "2.0.51",
     "cedar-model-typescript-library": "npm:@org.metadatacenter/cedar-model-typescript-library@1.0.41-dev.20261222.gbcc29baf769c.t0404",
     "rxjs": "~7.8.1",
@@ -37,8 +37,8 @@
     "zone.js": "^0.16.3"
   },
   "devDependencies": {
-    "@angular/build": "22.3.1",
-    "@angular/cli": "22.3.1",
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
     "@angular/compiler-cli": "~22.3.0",
     "@angular/language-service": "~22.3.0",
     "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261222.g1429aadc8cda.t0404",
