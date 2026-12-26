@@ -100,6 +100,12 @@ export const scenarios = {
     await expect(page.locator('app-artifact-heading h1')).toHaveText(fixture('value-constraint')['schema:name']);
     await expect(page.locator('.vc-table')).toBeVisible();
   },
+  // An element's or field's own download menu, which saves the stored artifact in three formats.
+  'artifact-download-menu': async (page) => {
+    await scenarios['element-page'](page);
+    await page.locator('.download-trigger').click();
+    await expect(page.locator('.mat-mdc-menu-panel')).toBeVisible();
+  },
   // The download menu on a value-constraint page exposes JSON and YAML export actions.
   'value-constraint-download-menu': async (page) => {
     await scenarios['value-constraint-page'](page);

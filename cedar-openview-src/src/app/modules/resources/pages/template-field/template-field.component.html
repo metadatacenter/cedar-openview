@@ -5,6 +5,7 @@
 @if (template && artifactStatus === null) {
   <div class="instance__container " [hidden]="unreadable">
     <app-artifact-heading [artifact]="template" kind="Field"></app-artifact-heading>
+    <app-artifact-download [artifact]="template" kind="field"></app-artifact-download>
     <cedar-embeddable-field
       [eventHandler]="handler"
       [config]="cfg"

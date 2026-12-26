@@ -122,17 +122,23 @@ for (const [kind, [open, find]] of Object.entries(controls)) {
  */
 const SETTLED = [{
   rule: 'color-contrast', browser: 'webkit', platform: 'darwin',
-  states: ['element-page at 1440', 'element-page at 375', 'field-page at 1440', 'field-page at 375', 'unreadable field'],
+  states: ['element-page at 1440', 'element-page at 375', 'field-page at 1440', 'field-page at 375', 'unreadable field', 'artifact-download-menu at 1440', 'artifact-download-menu at 375'],
   target: '.legend-title', measured: '10.65:1',
   passes: 'The opaque legend panel is #f4f6f6 beneath #173f3e text. macOS WebKit leaves the legend undecided; the gate measures its painted contrast against the AA threshold on every scan.',
 }, {
   rule: 'aria-valid-attr-value',
-  states: ['value-constraint-download-menu at 1440', 'value-constraint-download-menu at 375'],
-  target: '.vc-download-trigger', measured: 'menu #mat-menu-panel-0',
+  states: [
+    'value-constraint-download-menu at 1440', 'value-constraint-download-menu at 375',
+    'artifact-download-menu at 1440', 'artifact-download-menu at 375',
+  ],
+  target: '.vc-download-trigger, .download-trigger', measured: 'menu #mat-menu-panel-0',
   passes: "axe cannot tell whether a popup trigger's aria-controls names its open menu. The measure verifies each referenced ID exists in the document on every scan.",
 }, {
   rule: 'color-contrast',
-  states: ['value-constraint-download-menu at 1440', 'value-constraint-download-menu at 375'],
+  states: [
+    'value-constraint-download-menu at 1440', 'value-constraint-download-menu at 375',
+    'artifact-download-menu at 1440', 'artifact-download-menu at 375',
+  ],
   target: '.mat-mdc-menu-item-text > span', measured: '5.30:1',
   passes: 'axe reports Material menu items overlapped by the overlay container and cannot compute their background; the gate measures painted contrast against the AA threshold on every scan.',
 }];

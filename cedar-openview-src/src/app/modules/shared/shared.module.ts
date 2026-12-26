@@ -10,6 +10,7 @@ import {MaterialModule} from '../../modules/material-module';
 import {LegendComponent} from './components/legend/legend.component';
 import {FooterComponent} from './components/footer/footer.component';
 import {ArtifactHeadingComponent} from './components/artifact-heading/artifact-heading.component';
+import {ArtifactDownloadComponent} from './components/artifact-download/artifact-download.component';
 import {ArtifactPreviewComponent} from './components/artifact-preview/artifact-preview.component';
 
 
@@ -29,6 +30,7 @@ import {ArtifactPreviewComponent} from './components/artifact-preview/artifact-p
     FooterComponent,
     LegendComponent,
     ArtifactHeadingComponent,
+    ArtifactDownloadComponent,
     ArtifactPreviewComponent,
   ],
   exports: [
@@ -41,6 +43,7 @@ import {ArtifactPreviewComponent} from './components/artifact-preview/artifact-p
     FooterComponent,
     LegendComponent,
     ArtifactHeadingComponent,
+    ArtifactDownloadComponent,
     ArtifactPreviewComponent,
   ]
 })

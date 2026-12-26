@@ -60,6 +60,11 @@
     "Visit": "Látogasson el a CEDAR weboldalára",
     "LogoAlt": "Stanford Egyetem, Számítógépes Orvostudományi Tanszék"
   },
+  "ArtifactDownload": {
+    "CompactYaml": "Tömör YAML letöltése",
+    "JsonSchema": "JSON Séma letöltése",
+    "YamlFailed": "Ezt az artefaktumot nem sikerült YAML formátumba írni."
+  },
   "ValueConstraint": {
     "Actions": {
       "Download": "Letöltés",

@@ -1,0 +1,40 @@
+@use '@org.metadatacenter/cedar-design-tokens/controls';
+
+// The button takes no row of its own. It stands on the first row of the form below it, whose end is
+// free on a field's page and holds the editor's two expansion buttons on an element's.
+:host {
+  position: relative;
+  display: block;
+}
+
+.download-trigger {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(-1 * var(--cedar-space-1));
+  inset-inline-end: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cedar-control-height-authoring);
+  height: var(--cedar-control-height-authoring);
+  padding: 0;
+  color: var(--cedar-color-primary);
+
+  &:focus-visible {
+    @include controls.focus-ring;
+  }
+
+  // Leave room for the editor's two expansion buttons, which are as wide as this one.
+  &.beside-editor-actions {
+    inset-block-start: 0;
+    inset-inline-end: calc(2 * var(--cedar-control-height-authoring));
+  }
+}
+
+.download-error {
+  margin: 0;
+  padding: var(--cedar-space-2) var(--cedar-space-3);
+  border-radius: var(--cedar-radius);
+  background: var(--cedar-status-error-surface);
+  color: var(--cedar-status-error-text);
+}

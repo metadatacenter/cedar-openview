@@ -60,6 +60,11 @@
     "Visit": "Visit the CEDAR website",
     "LogoAlt": "Stanford Division of Computational Medicine"
   },
+  "ArtifactDownload": {
+    "CompactYaml": "Download compact YAML",
+    "JsonSchema": "Download JSON Schema",
+    "YamlFailed": "This artifact could not be written as YAML."
+  },
   "ValueConstraint": {
     "Actions": {
       "Download": "Download",

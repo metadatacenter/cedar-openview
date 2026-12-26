@@ -5,6 +5,7 @@
 @if (template && form && artifactStatus === null) {
   <div class="instance__container " [hidden]="unreadable">
     <app-artifact-heading [artifact]="template" kind="Element"></app-artifact-heading>
+    <app-artifact-download [artifact]="template" kind="element"></app-artifact-download>
     <cedar-embeddable-editor
       #editor
       [eventHandler]="editorHandler"

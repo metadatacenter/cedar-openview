@@ -36,8 +36,9 @@ export class TemplateElementComponent extends CedarPageComponent implements OnIn
     if (editor) whenCeeRefuses(editor.nativeElement, () => { this.unreadable = true; this.contentRendered(); });
   }
 
-  // The page states the element's title, since the editor's header would call it a template. A
-  // download would describe the transient template rather than the stored element.
+  // The page states the element's title, since the editor's header would call it a template. The
+  // editor's download menu would save the transient template, so the page offers its own, which saves
+  // the stored element.
   cfg = {...this.ceeConfig.value, previewMode: true, showDownloadMenu: false};
 
   constructor(

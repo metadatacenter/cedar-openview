@@ -156,6 +156,25 @@
       "test": "browser/tests/surfaces.spec.mjs"
     },
     {
+      "id": "openview.artifact-download-menu",
+      "name": "Element and Field Download Menu",
+      "section": "OpenView",
+      "parent": "openview.element",
+      "source": [
+        {
+          "file": "cedar-openview-src/src/app/modules/shared/components/artifact-download/artifact-download.component.html",
+          "anchor": "<mat-menu #downloadMenu=\"matMenu\">"
+        }
+      ],
+      "contract": "menu",
+      "scenario": "artifact-download-menu",
+      "selector": ".mat-mdc-menu-panel",
+      "states": [
+        "open"
+      ],
+      "test": "browser/tests/surfaces.spec.mjs"
+    },
+    {
       "id": "openview.value-constraint-download-menu",
       "name": "Value Constraint Download Menu",
       "section": "OpenView",
