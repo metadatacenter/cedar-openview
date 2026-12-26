@@ -9,7 +9,7 @@
 
 .download-trigger {
   position: absolute;
-  z-index: 1;
+  z-index: var(--cedar-layer-sticky);
   inset-block-start: calc(-1 * var(--cedar-space-1));
   inset-inline-end: 0;
   display: inline-flex;
