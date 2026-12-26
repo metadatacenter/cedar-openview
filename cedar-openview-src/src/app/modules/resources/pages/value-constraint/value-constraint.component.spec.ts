@@ -56,6 +56,26 @@ describe('ValueConstraintComponent', () => {
     return {component, dataHandler, router};
   };
 
+  it('states caDSR as the source of a CDE\'s answers and no source for another list\'s own answer', () => {
+    const cadsr = 'https://repo.metadatacenter.org/cadsr/value-domains/2015151/codes/Alive';
+    const other = 'https://example.org/values/other';
+    const answer = {type: 'class', sourceAcronym: 'LOCAL', termType: 'value'};
+    const scopes = (rules: object) => {
+      const {component} = makeComponent({'@id': sampleId, _valueConstraints: {datatype: 'iri', ...rules}} as unknown as ValueConstraintArtifact);
+      component.ngOnInit();
+      return component.controlledTermRows.map((row) => row.scope);
+    };
+    expect(scopes({values: [
+      {...answer, termIri: cadsr, termLabel: 'ALIVE'},
+      {...answer, sourceSystem: 'bioportal', termIri: other, termLabel: 'Other'},
+      {...answer, sourceSystem: 'agroportal', termIri: other, termLabel: 'Other'},
+    ]})).toEqual(['caDSR', '', 'LOCAL · agroportal']);
+    expect(scopes({classes: [
+      {uri: cadsr, source: 'LOCAL', prefLabel: 'ALIVE'},
+      {uri: other, source: 'LOCAL', prefLabel: 'Other'},
+    ]})).toEqual(['caDSR', '']);
+  });
+
   it('loads a text value constraint, builds links, summarizes rules, and serializes YAML', async () => {
     const doc = {
       '@id': sampleId,

@@ -28,6 +28,25 @@ const BRANCH_OPERATOR_KEYS: Record<string, string> = {
   'descendant-leaf': 'ValueConstraint.BranchOperators.descendantLeaf',
 };
 
+/** The source of an answer that a list defines itself, such as a caDSR permissible value. */
+const LIST_SOURCE = 'LOCAL';
+
+/** Whether a list defines this answer itself, so that it belongs to no vocabulary and has no release. */
+function definedByTheList(entry: ValueConstraintCodedEntry): boolean {
+  return (
+    entry.type === 'class' &&
+    entry.sourceAcronym === LIST_SOURCE &&
+    (entry.sourceSystem || 'bioportal').toLowerCase() === 'bioportal' &&
+    !entry.sourceIri &&
+    !entry.version
+  );
+}
+
+/** The registry that defines a list's answer, where the answer's IRI names one. */
+function answerRegistry(iri: string): string[] {
+  return iri.includes('/cadsr/value-domains/') ? ['caDSR'] : [];
+}
+
 export interface ControlledTermRow {
   kind: 'ontology' | 'branch' | 'class' | 'valueSet' | 'reference' | 'intersection';
   label: string;
@@ -178,6 +197,7 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
         const label = item.prefLabel || item.label || item.name || item.acronym || item.source || iri;
         const scopeParts: string[] = [];
         if (item.acronym && item.acronym !== label) scopeParts.push(item.acronym);
+        else if (item.source === LIST_SOURCE) scopeParts.push(...answerRegistry(iri));
         else if (item.source && item.source !== label) scopeParts.push(item.source);
         if (item.maxDepth != null) scopeParts.push(`maxDepth: ${item.maxDepth}`);
         if (item.ontologyVersion) scopeParts.push(`v${item.ontologyVersion}`);
@@ -252,10 +272,11 @@ export class ValueConstraintComponent extends CedarPageComponent implements OnIn
       iri = entry.termIri || '';
       label = entry.termDisplayLabel || entry.termLabel || iri;
       const source = entry.sourceAcronym || entry.sourceName;
-      if (source && source !== label) scopeParts.push(source);
+      if (definedByTheList(entry)) scopeParts.push(...answerRegistry(iri));
+      else if (source && source !== label) scopeParts.push(source);
     }
 
-    if (entry.sourceSystem) scopeParts.push(entry.sourceSystem);
+    if (entry.sourceSystem && !definedByTheList(entry)) scopeParts.push(entry.sourceSystem);
     if (versionLabel) scopeParts.push(versionLabel);
 
     const row: ControlledTermRow = {
