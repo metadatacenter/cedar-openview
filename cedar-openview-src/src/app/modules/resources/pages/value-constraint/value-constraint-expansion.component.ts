@@ -16,6 +16,7 @@ import {
   ValueConstraintExpansionParams,
   ValueConstraintExpansionResponse,
 } from '../../../../shared/model/value-constraint.model';
+import {answerRegistry, LIST_SOURCE} from './list-answer';
 
 /** Terms one preview page shows. */
 export const EXPANSION_PAGE_SIZE = 50;
@@ -223,6 +224,10 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
 
   /** The source column: the acronym, then the system where it says something more. */
   sourceOf(member: ExpandedTermMember): {acronym: string; system: string} {
+    // An answer the constraint itself defines is read from no release and belongs to no vocabulary.
+    if (member.sourceAcronym === LIST_SOURCE && !member.version && !member.system) {
+      return {acronym: answerRegistry(member.iri)[0] ?? '', system: ''};
+    }
     const acronym = member.sourceAcronym ?? '';
     const system = member.system && member.system !== acronym ? member.system : '';
     return {acronym, system};

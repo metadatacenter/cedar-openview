@@ -11,6 +11,7 @@ import {
   ValueConstraintCodedEntry,
   ValueConstraintRulesDocument,
 } from '../../../../shared/model/value-constraint.model';
+import {answerRegistry, LIST_SOURCE} from './list-answer';
 import {CedarPageComponent} from '../../../shared/components/base/cedar-page-component.component';
 import {DataHandlerDataId} from '../../../shared/model/data-handler-data-id.model';
 import {DataHandlerDataStatus} from '../../../shared/model/data-handler-data-status.model';
@@ -28,9 +29,6 @@ const BRANCH_OPERATOR_KEYS: Record<string, string> = {
   'descendant-leaf': 'ValueConstraint.BranchOperators.descendantLeaf',
 };
 
-/** The source of an answer that a list defines itself, such as a caDSR permissible value. */
-const LIST_SOURCE = 'LOCAL';
-
 /** Whether a list defines this answer itself, so that it belongs to no vocabulary and has no release. */
 function definedByTheList(entry: ValueConstraintCodedEntry): boolean {
   return (
@@ -40,11 +38,6 @@ function definedByTheList(entry: ValueConstraintCodedEntry): boolean {
     !entry.sourceIri &&
     !entry.version
   );
-}
-
-/** The registry that defines a list's answer, where the answer's IRI names one. */
-function answerRegistry(iri: string): string[] {
-  return iri.includes('/cadsr/value-domains/') ? ['caDSR'] : [];
 }
 
 export interface ControlledTermRow {
