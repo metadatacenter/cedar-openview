@@ -42,16 +42,8 @@ export class ArtifactDownloadComponent {
 
   /** The library that reads and writes CEDAR YAML is large, so it loads when a visitor first asks for it. */
   private async toYaml(compact: boolean): Promise<string> {
-    const {CedarReaders, CedarWriters} = await import('cedar-model-typescript-library');
-    const source = JsonSourcePolicy.clone(this.artifact) as never;
-    const readers = CedarReaders.json().getStrict();
-    const writers = CedarWriters.yaml().getStrict();
-    if (this.kind === 'element') {
-      const {element} = readers.getTemplateElementReader().readFromObject(source);
-      return writers.getTemplateElementWriter().getAsYamlString(element, compact);
-    }
-    const {field} = readers.getTemplateFieldReader().readFromObject(source);
-    return writers.getFieldWriterForField(field).getAsYamlString(field, compact);
+    const {artifactYaml} = await import('./artifact-yaml');
+    return artifactYaml(JsonSourcePolicy.clone(this.artifact), this.kind, compact);
   }
 
   /** The artifact's own name and its kind. Anything a file name should not carry becomes a dash. */
