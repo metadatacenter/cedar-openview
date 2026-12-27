@@ -57,4 +57,29 @@ describe('OpenView bound-field preview', () => {
       preview.dialog.nativeElement.remove();
     }
   });
+
+  it('shows a value constraint without asking for the editor', async () => {
+    const stored = {'@id': 'urn:constraint', 'schema:name': 'Cell types', _valueConstraints: {datatype: 'iri'}};
+    const load = vi.fn();
+    TestBed.configureTestingModule({providers: [
+      {provide: CeeLoader, useValue: {load}},
+      {provide: CeeConfigService, useValue: {value: {}}},
+      {provide: HttpClient, useValue: {get: () => of(stored)}},
+      {provide: RestApiUrlService, useValue: {valueConstraint: () => '/constraint'}},
+    ]});
+    const preview = TestBed.runInInjectionContext(() => new ArtifactPreviewComponent());
+    preview.resource = {'@id': stored['@id'], 'schema:name': 'Cell types', resourceType: 'value-constraint'};
+    preview.dialog = new ElementRef(document.body.appendChild(document.createElement('dialog')));
+    preview.mount = new ElementRef(preview.dialog.nativeElement.appendChild(document.createElement('div')));
+    try {
+      await preview.ngAfterViewInit();
+      expect(preview.valueConstraint()).toEqual(stored);
+      expect(preview.loading()).toBe(false);
+      expect(load).not.toHaveBeenCalled();
+      expect(preview.mount.nativeElement.childElementCount).toBe(0);
+    } finally {
+      preview.ngOnDestroy();
+      preview.dialog.nativeElement.remove();
+    }
+  });
 });

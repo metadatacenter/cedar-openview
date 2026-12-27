@@ -3,6 +3,11 @@
     "NavTitle": "CEDAR OpenView",
     "WindowTitle": "CEDAR OpenView"
   },
+  "Home": {
+    "Shows": "Az OpenView azokat a mappákat, sablonokat, elemeket, mezőket, értékkorlátokat és metaadatokat mutatja meg, amelyeket a tulajdonosuk nyilvánossá tett a CEDAR-ban. Bárki megtekintheti őket, fiók nélkül is.",
+    "Open": "A megtekintéshez nyissa meg a tulajdonostól kapott hivatkozást.",
+    "GoToCedar": "Tovább a CEDAR-ba"
+  },
   "FolderContent": {
     "Path": "Mappa elérési útja",
     "Types": {
@@ -16,11 +21,51 @@
     "Empty": "A mappa üres",
     "EmptyDetail": "A mappa elérhető, de nem tartalmaz sem erőforrást, sem mappát",
     "Total": "Összesen: {{count}}",
+    "Range": "{{from}}–{{to}}, összesen {{total}}",
+    "Pages": "A mappa oldalai",
+    "Previous": "Előző",
+    "Next": "Következő",
     "Unversioned": "Verzió nélkül",
     "Statuses": {
       "draft": "Vázlat",
       "published": "Közzétett"
     }
+  },
+  "Heading": {
+    "Template": "Sablon: {{name}}",
+    "Versions": {
+      "template": "Sablon verziója: {{version}}",
+      "element": "Elem verziója: {{version}}",
+      "field": "Mező verziója: {{version}}",
+      "instance": "Verzió: {{version}}",
+      "value-constraint": "Verzió: {{version}}"
+    }
+  },
+  "ArtifactError": {
+    "This": {
+      "folder": "Ez a mappa",
+      "template": "Ez a sablon",
+      "element": "Ez az elem",
+      "field": "Ez a mező",
+      "instance": "Ez a metaadat",
+      "value-constraint": "Ez az értékkorlát"
+    },
+    "NotPublic": "{{item}} nem nyilvános",
+    "NotFound": "{{item}} nem található",
+    "Unreadable": "{{item}} nem jeleníthető meg",
+    "Failed": "{{item}} nem tölthető be",
+    "NotPublicDetail": "A tulajdonosa nem tette mindenki számára elérhetővé. Ha van hozzáféréssel rendelkező CEDAR-fiókja, jelentkezzen be, és nyissa meg a CEDAR-ban.",
+    "NotFoundDetail": "Lehet, hogy törölték, vagy hibás a hivatkozás. Ellenőrizze a hivatkozást, vagy kérdezze meg azt, akitől kapta.",
+    "UnreadableDetail": "Nyilvános, de olyan formában van, amelyet a CEDAR nem tud megjeleníteni.",
+    "FailedDetail": "A CEDAR nem a várt módon válaszolt. Ellenőrizze a kapcsolatot, és próbálja újra.",
+    "TemplateNotPublicDetail": "Nyilvános, de a sablon, amellyel kitöltötték, nem az. A megjelenítéshez az OpenView-nak mindkettőre szüksége van. Ha CEDAR-fiókjával hozzáfér a sablonhoz, jelentkezzen be, és nyissa meg a CEDAR-ban.",
+    "TemplateNotFoundDetail": "A sablon, amellyel kitöltötték, nem található. Lehet, hogy törölték.",
+    "TemplateFailedDetail": "A sablon, amellyel kitöltötték, nem tölthető be. Ellenőrizze a kapcsolatot, és próbálja újra.",
+    "Code": "Hibakód: {{status}}",
+    "SignIn": "Bejelentkezés a CEDAR-ba",
+    "TryAgain": "Próbálja újra",
+    "PageNotFound": "Az oldal nem található",
+    "PageNotFoundDetail": "Ezen a címen nincs OpenView-oldal. Ellenőrizze a hivatkozást, vagy kérdezze meg azt, akitől kapta."
   },
   "Preview": {
     "Label": "Előnézet",
@@ -37,7 +82,6 @@
     "ReadMoreOpenView": "További információ az OpenView-ról",
     "ReadMoreCedar": "További információ a CEDAR-ról"
   },
-  "LoginTooltip": "Bejelentkezés a CEDAR-ba",
   "Legend": {
     "Title": "Jelmagyarázat",
     "Text": "Szöveg",

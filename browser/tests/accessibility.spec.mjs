@@ -64,7 +64,10 @@ const controls = {
   'wordmark link': [scenarios['folder-page'], (page) => page.locator('.cedar__logo a')],
   'header link': [scenarios['folder-page'], (page) => page.getByRole('link', { name: 'metadatacenter.org', exact: true })],
   'footer link': [scenarios['folder-page'], (page) => page.getByRole('link', { name: 'Visit the CEDAR website', exact: true })],
-  'login button': [scenarios['unauthorized-page'], (page) => page.getByRole('button', { name: /^Login to CEDAR/ })],
+  'sign-in link': [scenarios['unauthorized-page'], (page) => page.getByRole('link', { name: 'Sign in to CEDAR', exact: true })],
+  'try again button': [views['folder that fails'], (page) => page.getByRole('button', { name: 'Try again', exact: true })],
+  'folder path link': [views['folder within folders'], (page) => page.getByRole('link', { name: 'Public study', exact: true })],
+  'folder page link': [views['second page of a long folder'], (page) => page.getByRole('link', { name: 'Next', exact: true })],
   'try out button': [scenarios['artifact-preview'], (page) => preview(page).getByRole('button', { name: 'Try out', exact: true })],
   'close button': [scenarios['artifact-preview'], (page) => preview(page).locator('.dialog-heading').getByRole('button', { name: 'Close preview', exact: true })],
 };
@@ -121,11 +124,6 @@ for (const [kind, [open, find]] of Object.entries(controls)) {
  * what was `measured` on the day it was written, and why that `passes`.
  */
 const SETTLED = [{
-  rule: 'color-contrast', browser: 'webkit', platform: 'darwin',
-  states: ['element-page at 1440', 'element-page at 375', 'field-page at 1440', 'field-page at 375', 'unreadable field', 'artifact-download-menu at 1440', 'artifact-download-menu at 375'],
-  target: '.legend-title', measured: '10.65:1',
-  passes: 'The opaque legend panel is #f4f6f6 beneath #173f3e text. macOS WebKit leaves the legend undecided; the gate measures its painted contrast against the AA threshold on every scan.',
-}, {
   rule: 'aria-valid-attr-value',
   states: [
     'value-constraint-download-menu at 1440', 'value-constraint-download-menu at 375',
@@ -141,6 +139,10 @@ const SETTLED = [{
   ],
   target: '.mat-mdc-menu-item-text > span', measured: '5.30:1',
   passes: 'axe reports Material menu items overlapped by the overlay container and cannot compute their background; the gate measures painted contrast against the AA threshold on every scan.',
+}, {
+  rule: 'color-contrast', states: ['value constraint preview'],
+  target: '.vc-iri', measured: '16.10:1',
+  passes: "The preview scrolls, and axe cannot compute the background of an address that the dialog's edge cuts off. The gate measures the contrast of the part that shows on every scan.",
 }];
 
 /**

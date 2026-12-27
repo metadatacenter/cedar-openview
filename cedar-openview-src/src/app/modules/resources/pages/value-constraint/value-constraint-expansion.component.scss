@@ -45,6 +45,11 @@
   color: var(--cedar-text-muted);
 }
 
+// It takes the focus only so that reading goes on from here; it is not a control.
+.vc-expansion-range:focus {
+  outline: none;
+}
+
 .vc-expansion-controls {
   display: flex;
   flex-direction: column;

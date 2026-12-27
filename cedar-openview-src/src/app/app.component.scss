@@ -2,8 +2,7 @@
   width: 100vw;
   display: grid;
   grid-template-columns: auto;
-  // The header row is 50px where the header takes one line, and grows to the header where it wraps
-  // to 120px on a narrow screen, so the page starts below it.
+  // The header's row, which leaves some clear space below its rule.
   grid-template-rows: minmax(50px, auto) auto;
   position: relative;
   overflow: scroll;

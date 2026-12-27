@@ -1,70 +1,23 @@
 <div class="overlay">
-  <!-- The card has no translations, so it is marked English whatever the interface language. -->
-  <mat-card class="error-card" lang="en">
+  <mat-card class="error-card">
     <mat-card-header>
       <div mat-card-avatar>
         <mat-icon color="warn" cedarIcon="error"></mat-icon>
       </div>
-      <mat-card-title>
-        <!-- A status of 0 means no answer arrived, so there is no code to show. -->
-        @if (status) {
-          Error ({{status}})
-        } @else {
-          Error
-        }
-      </mat-card-title>
-      @if (status == 401) {
-        <mat-card-subtitle>Unauthorized</mat-card-subtitle>
-      }
-      @if (status == 404) {
-        <mat-card-subtitle>Not found</mat-card-subtitle>
-      }
+      <h1 mat-card-title>{{ title }}</h1>
     </mat-card-header>
     <mat-card-content>
-      @if (status == 401 && !instanceTemplateError) {
-        <div>
-          <div>The {{noun}} that you are trying to view is not open.</div>
-          <button type="button" (click)="openInCedar()" class="login-button" [matTooltip]="'LoginTooltip' | translate">
-            Login to CEDAR to view this {{noun}}!
-          </button>
-        </div>
+      <p>{{ 'ArtifactError.' + detail | translate }}</p>
+      <!-- No code when no answer arrived. -->
+      @if (problem === 'Failed' && status) {
+        <p class="error-code">{{ 'ArtifactError.Code' | translate: { status } }}</p>
       }
-      @if (status == 401 && instanceTemplateError) {
-        <div>
-          <div>The metadata that you are trying to view is open for viewing, but the corresponding template is not.</div>
-          <button type="button" (click)="openInCedar()" class="login-button" [matTooltip]="'LoginTooltip' | translate">
-            Login to CEDAR to view this {{noun}}!
-          </button>
-        </div>
+      @if (problem === 'NotPublic') {
+        <a class="error-action sign-in" [href]="cedarLink" target="_blank" rel="noopener">{{ 'ArtifactError.SignIn' | translate }}</a>
       }
-      @if (status == 404 && !instanceTemplateError) {
-        <div>
-          <div>The {{noun}} that you are trying to view does not exist in CEDAR.</div>
-        </div>
-      }
-      @if (status == 404 && instanceTemplateError) {
-        <div>
-          <div>The metadata that you are trying to view is open for viewing, but the corresponding template does not exist in CEDAR.</div>
-        </div>
-      }
-      @if (unreadable) {
-        <div>
-          <div>The {{noun}} that you are trying to view cannot be displayed, because CEDAR cannot read it.</div>
-        </div>
-      }
-      <!-- Any other status, or no answer at all, is a failure the viewer can only wait out. -->
-      @if (!unreadable && status != 401 && status != 404 && !instanceTemplateError) {
-        <div>
-          <div>CEDAR could not load the {{noun}} that you are trying to view. Please try again later.</div>
-        </div>
-      }
-      @if (!unreadable && status != 401 && status != 404 && instanceTemplateError) {
-        <div>
-          <div>CEDAR could not load the template of the metadata that you are trying to view. Please try again later.</div>
-        </div>
+      @if (problem === 'Failed') {
+        <button type="button" class="error-action try-again" (click)="retry.emit()">{{ 'ArtifactError.TryAgain' | translate }}</button>
       }
     </mat-card-content>
-    <mat-card-actions>
-    </mat-card-actions>
   </mat-card>
 </div>

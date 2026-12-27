@@ -1,10 +1,6 @@
-@if (template && artifactStatus === null) {
-  <app-legend></app-legend>
-}
-
 @if (template && form && artifactStatus === null) {
   <div class="instance__container " [hidden]="unreadable">
-    <app-artifact-heading [artifact]="template" kind="Element"></app-artifact-heading>
+    <app-artifact-heading [artifact]="template" kind="element" [describe]="true"></app-artifact-heading>
     <app-artifact-download [artifact]="template" kind="element"></app-artifact-download>
     <cedar-embeddable-editor
       #editor
@@ -13,16 +9,15 @@
       [templateObject]="form"
     ></cedar-embeddable-editor>
   </div>
+  @if (contentReady() && !unreadable) {
+    <app-legend></app-legend>
+  }
 }
 
 @if (unreadable) {
-  <div>
-    <app-artifact-error [status]="0" [unreadable]="true" [cedarLink]="cedarLink"></app-artifact-error>
-  </div>
+  <app-artifact-error kind="element" [unreadable]="true" [cedarLink]="cedarLink"></app-artifact-error>
 }
 
 @if (artifactStatus !== null) {
-  <div>
-    <app-artifact-error [status]="artifactStatus" [cedarLink]="cedarLink"></app-artifact-error>
-  </div>
+  <app-artifact-error kind="element" [status]="artifactStatus" [cedarLink]="cedarLink" (retry)="load()"></app-artifact-error>
 }

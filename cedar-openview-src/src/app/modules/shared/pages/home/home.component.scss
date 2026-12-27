@@ -1,0 +1,36 @@
+@use '@org.metadatacenter/cedar-design-tokens/controls';
+@use '@org.metadatacenter/cedar-design-tokens/patterns';
+@use '../../page-column' as column;
+
+.home {
+  @include column.page-column;
+  margin: var(--cedar-space-6) auto;
+  padding-block: var(--cedar-space-6);
+  color: var(--cedar-text-primary);
+}
+
+h1 {
+  @include patterns.artifact-title;
+  margin: 0 0 var(--cedar-space-4);
+}
+
+p {
+  max-width: 640px;
+  margin: 0 0 var(--cedar-space-3);
+  line-height: var(--cedar-control-line-height-default);
+}
+
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cedar-space-3) var(--cedar-space-6);
+  margin-top: var(--cedar-space-6);
+
+  a {
+    color: var(--cedar-color-primary);
+
+    &:focus-visible {
+      @include controls.focus-ring;
+    }
+  }
+}

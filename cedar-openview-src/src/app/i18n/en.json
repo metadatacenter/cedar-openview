@@ -3,6 +3,11 @@
     "NavTitle": "CEDAR OpenView",
     "WindowTitle": "CEDAR OpenView"
   },
+  "Home": {
+    "Shows": "OpenView shows folders, templates, elements, fields, value constraints and metadata that their owners have made public in CEDAR. Anyone can see them without an account.",
+    "Open": "To see one, open the link that its owner shared with you.",
+    "GoToCedar": "Go to CEDAR"
+  },
   "FolderContent": {
     "Path": "Folder path",
     "Types": {
@@ -16,11 +21,51 @@
     "Empty": "The folder is empty",
     "EmptyDetail": "The folder is accessible, but does not contain any artifacts or folders",
     "Total": "Total count: {{count}}",
+    "Range": "Showing {{from}}–{{to}} of {{total}}",
+    "Pages": "Folder pages",
+    "Previous": "Previous",
+    "Next": "Next",
     "Unversioned": "Unversioned",
     "Statuses": {
       "draft": "Draft",
       "published": "Published"
     }
+  },
+  "Heading": {
+    "Template": "Template: {{name}}",
+    "Versions": {
+      "template": "Template version {{version}}",
+      "element": "Element version {{version}}",
+      "field": "Field version {{version}}",
+      "instance": "Version {{version}}",
+      "value-constraint": "Version {{version}}"
+    }
+  },
+  "ArtifactError": {
+    "This": {
+      "folder": "This folder",
+      "template": "This template",
+      "element": "This element",
+      "field": "This field",
+      "instance": "This metadata",
+      "value-constraint": "This value constraint"
+    },
+    "NotPublic": "{{item}} is not public",
+    "NotFound": "{{item}} was not found",
+    "Unreadable": "{{item}} cannot be shown",
+    "Failed": "{{item}} could not be loaded",
+    "NotPublicDetail": "Its owner has not opened it to everyone. If you have a CEDAR account with access to it, sign in to see it in CEDAR.",
+    "NotFoundDetail": "It may have been deleted, or the link may be mistyped. Check the link, or ask the person who shared it with you.",
+    "UnreadableDetail": "It is public, but it is not in a form that CEDAR can display.",
+    "FailedDetail": "CEDAR did not answer as expected. Check your connection and try again.",
+    "TemplateNotPublicDetail": "It is public, but the template it was filled in with is not. OpenView needs both to show it. If you have a CEDAR account with access to the template, sign in to see it in CEDAR.",
+    "TemplateNotFoundDetail": "The template it was filled in with was not found. It may have been deleted.",
+    "TemplateFailedDetail": "The template it was filled in with could not be loaded. Check your connection and try again.",
+    "Code": "Error code: {{status}}",
+    "SignIn": "Sign in to CEDAR",
+    "TryAgain": "Try again",
+    "PageNotFound": "Page not found",
+    "PageNotFoundDetail": "OpenView has no page at this address. Check the link, or ask the person who shared it with you."
   },
   "Preview": {
     "Label": "Preview",
@@ -37,7 +82,6 @@
     "ReadMoreOpenView": "Read more about OpenView",
     "ReadMoreCedar": "Read more about CEDAR"
   },
-  "LoginTooltip": "Login to CEDAR",
   "Legend": {
     "Title": "Legend",
     "Text": "Text",

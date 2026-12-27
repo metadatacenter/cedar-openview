@@ -7,6 +7,9 @@ import {ValueConstraintExpansionParams} from "../shared/model/value-constraint.m
 export const EXPANSION_MIN_LIMIT = 1;
 export const EXPANSION_MAX_LIMIT = 200;
 
+/** Entries one page of a folder shows, which is the most the server returns at once. */
+export const FOLDER_PAGE_SIZE = 500;
+
 @Injectable({
   providedIn: 'root'
 })
@@ -58,16 +61,15 @@ export class RestApiUrlService {
     return `${this.templateInstances()}/${encodeURIComponent(resourcePathId(id))}`;
   }
 
-  folderContent(id: string) {
-    return `${this.folderContents()}/${encodeURIComponent(resourcePathId(id))}`;
+  /** One page of a folder, its folders first and each kind by name, from the entry at `offset`. */
+  folderContent(id: string, offset = 0) {
+    const query = new URLSearchParams({sort: 'foldersFirst,name', limit: String(FOLDER_PAGE_SIZE)});
+    if (offset > 0) query.set('offset', String(offset));
+    return `${this.folderContents()}/${encodeURIComponent(resourcePathId(id))}?${query}`;
   }
 
   valueConstraint(id: string) {
     return `${this.valueConstraints()}/${encodeURIComponent(resourcePathId(id))}`;
-  }
-
-  valueConstraintDownload(id: string) {
-    return `${this.valueConstraint(id)}/download`;
   }
 
   /**

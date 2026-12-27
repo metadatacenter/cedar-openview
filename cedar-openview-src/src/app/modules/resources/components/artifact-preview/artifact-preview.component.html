@@ -19,9 +19,9 @@
         class="preview-kind"
         aria-hidden="true"
         [matTooltip]="'FolderContent.Types.' + resource.resourceType | translate"
-      ><mat-icon [cedarIcon]="resource.resourceType"></mat-icon></span>{{ name }}
+      ><mat-icon [cedarIcon]="valueConstraint() ? 'field-multi-list' : resource.resourceType"></mat-icon></span>{{ name }}
     </h2>
-    @if (!loading() && !error()) {
+    @if (!loading() && !error() && !valueConstraint()) {
       <button class="try-out" type="button" (click)="toggleTryOut()">
         {{ (trying() ? 'Preview.Back' : 'Preview.TryOut') | translate }}
       </button>
@@ -47,6 +47,9 @@
     }
     @if (trying() && !error()) {
       <p class="try-out-notice" role="status">{{ 'Preview.Unsaved' | translate }}</p>
+    }
+    @if (valueConstraint(); as artifact) {
+      <app-value-constraint-details [valueConstraint]="artifact" [preview]="true"></app-value-constraint-details>
     }
     <div #mount [hidden]="error() !== null"></div>
   </section>

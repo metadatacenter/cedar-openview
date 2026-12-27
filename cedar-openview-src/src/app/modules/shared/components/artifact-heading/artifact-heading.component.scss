@@ -19,6 +19,20 @@
   overflow-wrap: anywhere;
 }
 
+.artifact-template,
+.artifact-description {
+  margin: var(--cedar-space-1) 0 0;
+  color: var(--cedar-text-muted);
+  font-size: var(--cedar-font-size);
+  line-height: var(--cedar-control-line-height-default);
+  overflow-wrap: anywhere;
+}
+
+// The owner's own line breaks.
+.artifact-description {
+  white-space: pre-line;
+}
+
 .artifact-provenance {
   display: flex;
   flex-direction: column;

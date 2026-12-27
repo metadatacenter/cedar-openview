@@ -411,7 +411,7 @@ describe('ValueConstraintExpansionComponent', () => {
     expect(saveFile).toHaveBeenCalledTimes(1);
     const [content, type, name] = saveFile.mock.calls[0];
     expect(type).toBe('text/csv;charset=utf-8');
-    expect(name).toBe('epithelial-cell-types-expanded-terms.csv');
+    expect(name).toBe('Epithelial-cell-types-expanded-terms.csv');
     const lines = (content as string).split('\r\n');
     expect(lines[0]).toBe('iri,code,display,system,version,inactive,sourceAcronym');
     expect(lines.length).toBe(452);
@@ -430,7 +430,7 @@ describe('ValueConstraintExpansionComponent', () => {
 
     const [content, type, name] = saveFile.mock.calls[0];
     expect(type).toBe('application/json;charset=utf-8');
-    expect(name).toBe('epithelial-cell-types-expanded-terms.json');
+    expect(name).toBe('Epithelial-cell-types-expanded-terms.json');
     const json = JSON.parse(content as string);
     expect(json).toMatchObject({status: 'complete', total: 7000, totalCapped: false, truncated: true, diagnostics: []});
     expect(json.members.length).toBe(5000);

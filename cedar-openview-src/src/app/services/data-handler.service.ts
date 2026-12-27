@@ -43,8 +43,10 @@ export class DataHandlerService {
     return this;
   }
 
-  requireId(dataId: DataHandlerDataId, id: string): DataHandlerService {
+  /** Ask for one resource, or for a folder's page that starts at `offset`. */
+  requireId(dataId: DataHandlerDataId, id: string, offset = 0): DataHandlerService {
     const status: DataHandlerDataStatus = DataHandlerDataStatus.forDataIdAndId(dataId, id);
+    status.offset = offset;
     this.dataIdMap.set(status.getKey() ?? '', status);
     return this;
   }
@@ -135,9 +137,9 @@ export class DataHandlerService {
   }
 
   private loadFolderContent(dataStatus: DataHandlerDataStatus) {
-    this.folderContentService.getFolderContent(dataStatus.id)
+    this.folderContentService.getFolderContent(dataStatus.id, dataStatus.offset)
       ?.subscribe(folderContent => {
-          this.dataStore.setFolderContent(dataStatus.id, Object.assign(new FolderContent(), folderContent));
+          this.dataStore.setFolderContent(dataStatus.id, dataStatus.offset, Object.assign(new FolderContent(), folderContent));
           this.dataWasLoaded(dataStatus);
         },
         (error) => {

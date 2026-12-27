@@ -6,6 +6,8 @@ export class DataHandlerDataStatus {
   dataType: DataHandlerDataType = DataHandlerDataType.NONE;
   dataId: DataHandlerDataId = DataHandlerDataId.NONE;
   id: string = '';
+  /** Where the page of a folder starts. */
+  offset: number = 0;
   loaded: boolean = false;
 
   private constructor() {

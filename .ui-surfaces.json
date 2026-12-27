@@ -33,7 +33,7 @@
       "parent": "openview.folder",
       "source": [
         {
-          "file": "cedar-openview-src/src/app/modules/shared/components/artifact-preview/artifact-preview.component.html",
+          "file": "cedar-openview-src/src/app/modules/resources/components/artifact-preview/artifact-preview.component.html",
           "anchor": "class=\"artifact-preview\""
         }
       ],
@@ -181,7 +181,7 @@
       "parent": "openview.value-constraint",
       "source": [
         {
-          "file": "cedar-openview-src/src/app/modules/resources/pages/value-constraint/value-constraint.component.html",
+          "file": "cedar-openview-src/src/app/modules/resources/pages/value-constraint/value-constraint-details.component.html",
           "anchor": "<mat-menu #downloadMenu=\"matMenu\">"
         }
       ],
@@ -234,18 +234,46 @@
       "test": "browser/tests/surfaces.spec.mjs"
     },
     {
-      "id": "openview.root-redirect",
-      "name": "Workspace Redirect",
+      "id": "openview.home",
+      "name": "Home",
       "section": "OpenView",
-      "inventory": false,
+      "contract": "page",
+      "scenario": "home-page",
+      "selector": "app-root",
+      "states": [
+        "open"
+      ],
+      "test": "browser/tests/surfaces.spec.mjs",
       "source": [
         {
           "file": "cedar-openview-src/src/app/app-routing.module.ts",
           "anchor": "path: ''"
         },
         {
-          "file": "cedar-openview-src/src/app/modules/shared/pages/dashboard/dashboard.component.ts",
-          "anchor": "window.location.href = globalAppConfig.cedarUrl"
+          "file": "cedar-openview-src/src/app/modules/shared/pages/home/home.component.ts",
+          "anchor": "export class HomeComponent"
+        }
+      ]
+    },
+    {
+      "id": "openview.page-not-found",
+      "name": "Page Not Found",
+      "section": "OpenView",
+      "contract": "page",
+      "scenario": "unknown-address",
+      "selector": "app-root",
+      "states": [
+        "open"
+      ],
+      "test": "browser/tests/surfaces.spec.mjs",
+      "source": [
+        {
+          "file": "cedar-openview-src/src/app/modules/resources/resources-routing.module.ts",
+          "anchor": "path: '**'"
+        },
+        {
+          "file": "cedar-openview-src/src/app/modules/shared/pages/page-not-found/page-not-found.component.ts",
+          "anchor": "export class PageNotFoundComponent"
         }
       ]
     },
@@ -261,8 +289,8 @@
       "parent": "openview.messages",
       "source": [
         {
-          "file": "cedar-openview-src/src/app/modules/shared/components/artifact-error/artifact-error.component.html",
-          "anchor": "status == 401 && !instanceTemplateError"
+          "file": "cedar-openview-src/src/app/modules/shared/components/artifact-error/artifact-error.component.ts",
+          "anchor": "return 'NotPublic'"
         }
       ],
       "contract": "page",
@@ -280,8 +308,8 @@
       "parent": "openview.messages",
       "source": [
         {
-          "file": "cedar-openview-src/src/app/modules/shared/components/artifact-error/artifact-error.component.html",
-          "anchor": "status == 404"
+          "file": "cedar-openview-src/src/app/modules/shared/components/artifact-error/artifact-error.component.ts",
+          "anchor": "this.status === 404 || this.status === 400"
         }
       ],
       "contract": "page",
@@ -299,8 +327,8 @@
       "parent": "openview.messages",
       "source": [
         {
-          "file": "cedar-openview-src/src/app/modules/shared/components/artifact-error/artifact-error.component.html",
-          "anchor": "status == 401 && instanceTemplateError"
+          "file": "cedar-openview-src/src/app/modules/shared/components/artifact-error/artifact-error.component.ts",
+          "anchor": "this.instanceTemplateError ? 'Template' : ''"
         }
       ],
       "contract": "page",

@@ -1,5 +1,5 @@
 import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {ActivatedRoute, NavigationExtras, Router, UrlTree} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {DataStoreService} from '../../../../services/data-store.service';
 import {DataHandlerService} from '../../../../services/data-handler.service';
 
@@ -28,9 +28,5 @@ export abstract class CedarBase implements OnInit {
   }
 
   abstract ngOnInit(): void;
-
-  protected navigateByUrlThen(url: string | UrlTree, extras?: NavigationExtras): Promise<boolean> {
-    return this.router.navigateByUrl(url, extras);
-  }
 
 }

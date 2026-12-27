@@ -43,7 +43,7 @@ test('header motion follows the shared curve and reduced-motion preference', asy
 test('the header links to metadatacenter.org', async ({ page }) => {
   await scenarios['folder-page'](page);
   const link = page.locator('.button-container').getByRole('link', { name: 'metadatacenter.org', exact: true });
-  await expect(link).toHaveAttribute('href', 'http://metadatacenter.org');
+  await expect(link).toHaveAttribute('href', 'https://metadatacenter.org');
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(page.getByRole('button', { name: 'metadatacenter.org' })).toHaveCount(0);
   for (const state of ['rest', 'hover']) {
@@ -53,8 +53,8 @@ test('the header links to metadatacenter.org', async ({ page }) => {
 });
 
 // The tree in the wordmark and the end of the metadatacenter.org link stand the same distance in
-// from their edges, whether the header holds them on one line or on two.
-for (const width of [1280, 600])
+// from their edges, at every width, on the header's one line.
+for (const width of [1280, 600, 375])
   test(`the header insets the wordmark and the link equally at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await scenarios['folder-page'](page);
@@ -82,6 +82,7 @@ for (const width of [1280, 600])
         link: innerWidth - label.getBoundingClientRect().right,
       };
     });
-    expect(Math.abs(insets.tree - insets.link)).toBeLessThanOrEqual(1);
+    // A phone's header draws the wordmark smaller, and with it the clear space left of the tree.
+    expect(Math.abs(insets.tree - insets.link)).toBeLessThanOrEqual(width < 500 ? 2 : 1);
     expect(insets.link).toBeCloseTo(24, 0);
   });

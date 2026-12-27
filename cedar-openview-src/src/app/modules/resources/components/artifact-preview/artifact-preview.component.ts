@@ -20,10 +20,11 @@ import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {firstValueFrom} from 'rxjs';
 import type {CedarEmbeddableFieldConfig, CeeEventHandler, CeeJsonObject} from 'cedar-embeddable-editor';
 import {FolderResource} from '../../../../shared/model/folder-content.model';
+import {ValueConstraintArtifact} from '../../../../shared/model/value-constraint.model';
 import {RestApiUrlService} from '../../../../services/rest-api-url.service';
 import {CeeConfigService} from '../../../../services/cee-config.service';
 import {TemplateService} from '../../../../services/template.service';
-import {elementAsTemplate} from '../../util/element-as-template';
+import {elementAsTemplate} from '../../../shared/util/element-as-template';
 
 /** The artifact as it was read, and the template the editor draws it with. */
 interface Source {
@@ -38,6 +39,8 @@ const PATIENCE_MS = 30000;
  * A modal preview of one artifact in an open folder, as Workspace previews one: the artifact drawn
  * read-only by the CEDAR Embeddable Editor, with a mode in which a visitor can try filling it in.
  * Nothing a visitor enters is kept, and each mode starts again from the artifact as it was read.
+ *
+ * A value constraint is not a form, so the preview shows what its own page shows.
  */
 @Component({
   selector: 'app-artifact-preview',
@@ -63,6 +66,7 @@ export class ArtifactPreviewComponent implements AfterViewInit, OnDestroy {
   /** The translation key of what went wrong, or null while nothing has. */
   readonly error = signal<string | null>(null);
   readonly trying = signal(false);
+  readonly valueConstraint = signal<ValueConstraintArtifact | null>(null);
 
   private source?: Source;
   private alive = true;
@@ -80,6 +84,13 @@ export class ArtifactPreviewComponent implements AfterViewInit, OnDestroy {
     this.timer = setTimeout(() => this.fail(), PATIENCE_MS);
     try {
       const artifact = await this.read(this.address());
+      if (this.resource.resourceType === 'value-constraint') {
+        if (!this.alive || this.error()) return;
+        clearTimeout(this.timer);
+        this.valueConstraint.set(artifact as unknown as ValueConstraintArtifact);
+        this.reveal();
+        return;
+      }
       let template = artifact;
       if (this.resource.resourceType === 'instance') {
         const id = TemplateService.isBasedOn(artifact);
@@ -144,7 +155,7 @@ export class ArtifactPreviewComponent implements AfterViewInit, OnDestroy {
       case 'folder':
         throw new Error('A folder has no preview');
       case 'value-constraint':
-        throw new Error('A value constraint has no preview');
+        return this.urls.valueConstraint(id);
     }
   }
 

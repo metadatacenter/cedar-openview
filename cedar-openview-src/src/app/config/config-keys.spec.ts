@@ -7,7 +7,7 @@ import type {TemplateInstanceComponent} from '../modules/resources/pages/templat
 import type {TemplateComponent} from '../modules/resources/pages/template/template.component';
 // The preview dialog declares its configurations with CEE's own types, so the compiler rejects an
 // unread key where it is written. Importing the dialog brings it into the test build's type check.
-import type {ArtifactPreviewComponent} from '../modules/shared/components/artifact-preview/artifact-preview.component';
+import type {ArtifactPreviewComponent} from '../modules/resources/components/artifact-preview/artifact-preview.component';
 import ceeConfigFile from './cee-config.json';
 import appConfigFile from './appConfig.json';
 

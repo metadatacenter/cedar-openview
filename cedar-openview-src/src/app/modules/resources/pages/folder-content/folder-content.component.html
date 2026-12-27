@@ -1,14 +1,24 @@
 @if (folderContents) {
   <section class="folder">
-    <!-- From the third crumb on: the root is itself named "/", so it supplies the first separator. -->
-    <nav class="folder-path" [attr.aria-label]="'FolderContent.Path' | translate">
-      @for (folder of folderContents['pathInfo']; track folder; let i = $index; let last = $last) {
-        @if (i > 1) {
-          <span class="folder-path-separator" aria-hidden="true">/</span>
+    <header class="folder-heading">
+      <nav class="folder-path" [attr.aria-label]="'FolderContent.Path' | translate">
+        @for (folder of ancestors; track $index) {
+          @if (folder['@id']; as id) {
+            <a [routerLink]="routeTo('folder', id)">{{ folder['schema:name'] }}</a>
+          } @else {
+            <span>{{ folder['schema:name'] }}</span>
+          }
+          <!-- The root is itself named "/", so it supplies the separator after it. -->
+          @if (folder['schema:name'] !== '/') {
+            <span class="folder-path-separator" aria-hidden="true">/</span>
+          }
         }
-        <span [attr.aria-current]="last ? 'page' : null">{{ folder['schema:name'] }}</span>
+        <h1 class="folder-name" aria-current="page">{{ name }}</h1>
+      </nav>
+      @if (description) {
+        <p class="folder-description">{{ description }}</p>
       }
-    </nav>
+    </header>
     @if (folderContents['resources'].length > 0) {
       <!-- Folders first, then artifacts, in one grid as Workspace shows them. -->
       <ul class="resources">
@@ -24,11 +34,7 @@
               }
             </span>
             <!-- Two lines show of a long name, so the title holds the whole of it. -->
-            @if (openable(resource)) {
-              <a class="resource-name" (click)="open(resource)" href="javascript://" [title]="resource['schema:name']">{{ resource['schema:name'] }}</a>
-            } @else {
-              <span class="resource-name" [title]="resource['schema:name']">{{ resource['schema:name'] }}</span>
-            }
+            <a class="resource-name" [routerLink]="routeTo(resource['resourceType'], resource['@id'])" [title]="resource['schema:name']">{{ resource['schema:name'] }}</a>
             <span class="resource-meta">{{ 'FolderContent.Types.' + resource['resourceType'] | translate }}</span>
             @if (previewable(resource)) {
               <button
@@ -45,13 +51,32 @@
           </li>
         }
       </ul>
-    } @else {
+    } @else if (!paged) {
       <div class="empty">
         <p class="empty-title">{{ 'FolderContent.Empty' | translate }}</p>
         <p>{{ 'FolderContent.EmptyDetail' | translate }}</p>
       </div>
     }
-    <p class="folder-count">{{ 'FolderContent.Total' | translate: { count: folderContents['totalCount'] } }}</p>
+    @if (paged) {
+      @if (resources.length > 0) {
+        <p class="folder-count">
+          {{
+            'FolderContent.Range'
+              | translate: { from: (offset + 1 | number), to: (offset + resources.length | number), total: (folderContents['totalCount'] | number) }
+          }}
+        </p>
+      }
+      <nav class="folder-pager" [attr.aria-label]="'FolderContent.Pages' | translate">
+        @if (previousPage; as page) {
+          <a class="folder-page" [routerLink]="[]" [queryParams]="page">{{ 'FolderContent.Previous' | translate }}</a>
+        }
+        @if (nextPage; as page) {
+          <a class="folder-page" [routerLink]="[]" [queryParams]="page">{{ 'FolderContent.Next' | translate }}</a>
+        }
+      </nav>
+    } @else {
+      <p class="folder-count">{{ 'FolderContent.Total' | translate: { count: folderContents['totalCount'] } }}</p>
+    }
   </section>
 }
 
@@ -61,6 +86,6 @@
 
 @if (folderStatus !== null) {
   <div>
-    <app-artifact-error [status]="folderStatus" [cedarLink]="cedarLink" [noun]="'folder'"></app-artifact-error>
+    <app-artifact-error kind="folder" [status]="folderStatus" [cedarLink]="cedarLink" (retry)="load()"></app-artifact-error>
   </div>
 }

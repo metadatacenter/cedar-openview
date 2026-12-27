@@ -1,5 +1,5 @@
 {
   "apiUrl": "https://open.{{cedarDomain}}/",
-  "cedarUrl": "https://cedar.{{cedarDomain}}/",
+  "workspaceUrl": "https://workspace.{{cedarDomain}}/",
   "designerUrl": "https://designer.{{cedarDomain}}/"
 }

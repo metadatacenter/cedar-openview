@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, Input} from '@angular/core';
 import {JsonSourcePolicy} from 'cedar-model-typescript-library/policy';
 import {CedarArtifact} from '../../../../shared/model/cedar-artifact.model';
+import {fileStem, saveFile} from '../../util/file-download';
 
 /**
  * The download menu of an element or field page.
@@ -26,14 +27,14 @@ export class ArtifactDownloadComponent {
 
   downloadJson(): void {
     this.failed = false;
-    this.save(JsonSourcePolicy.stringify(this.artifact, 2), 'application/json', `${this.stem()}.json`);
+    saveFile(JsonSourcePolicy.stringify(this.artifact, 2), 'application/json', `${this.stem()}.json`);
   }
 
   async downloadYaml(compact = false): Promise<void> {
     this.failed = false;
     try {
       const yaml = await this.toYaml(compact);
-      this.save(yaml, 'application/yaml', `${this.stem()}${compact ? '-compact' : ''}.yaml`);
+      saveFile(yaml, 'application/yaml', `${this.stem()}${compact ? '-compact' : ''}.yaml`);
     } catch {
       this.failed = true;
     }
@@ -46,22 +47,8 @@ export class ArtifactDownloadComponent {
     return artifactYaml(JsonSourcePolicy.clone(this.artifact), this.kind, compact);
   }
 
-  /** The artifact's own name and its kind. Anything a file name should not carry becomes a dash. */
+  /** The artifact's own name and its kind. */
   private stem(): string {
-    const name = (this.artifact['schema:name'] ?? '')
-      .trim()
-      .replace(/[^\p{L}\p{N}_-]+/gu, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 80);
-    return `${name || 'cedar'}-${this.kind}`;
-  }
-
-  private save(content: string, type: string, fileName: string): void {
-    const url = URL.createObjectURL(new Blob([content], {type}));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    link.click();
-    URL.revokeObjectURL(url);
+    return `${fileStem(this.artifact['schema:name'])}-${this.kind}`;
   }
 }

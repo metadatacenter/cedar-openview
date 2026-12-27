@@ -52,6 +52,16 @@ export const scenarios = {
     // The form's own title says the page has drawn.
     await expect(page.locator('cedar-embeddable-editor').getByRole('heading', { level: 1 })).toBeVisible();
   },
+  'home-page': async (page) => {
+    await openApi(page, {});
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: 'CEDAR OpenView' })).toBeVisible();
+  },
+  'unknown-address': async (page) => {
+    await openApi(page, {});
+    await page.goto('/no-such-page');
+    await expect(page.locator('.error-card').getByRole('heading')).toHaveText('Page not found');
+  },
   'unauthorized-page': async (page) => {
     await openApi(page, { [api(folderId)]: 401 });
     await page.goto(`/folders/${encodeURIComponent(folderId)}`);
@@ -91,7 +101,9 @@ export const scenarios = {
   'instance-page': async (page) => {
     await openApi(page, { [api(instanceId)]: fixture('instance'), [api(templateId)]: fixture('template') });
     await page.goto(`/template-instances/${encodeURIComponent(instanceId)}`);
-    await expect(page.locator('cedar-embeddable-editor').getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('app-artifact-heading h1')).toHaveText(fixture('instance')['schema:name']);
+    // The page reveals its footer once the editor has drawn the metadata.
+    await expect(page.locator('app-footer')).toBeVisible();
   },
   // A value-constraint page renders its heading, datatype badge, rules table, and actions.
   'value-constraint-page': async (page) => {
@@ -194,6 +206,40 @@ const expansionPage = {
   diagnostics: ['CL 2026-01 was expanded from the latest ingested snapshot.'],
 };
 
+/** A folder two public folders down, with a description, as the server states where it is. */
+export const nestedFolder = () => ({
+  ...artifactListing(),
+  folder: { '@id': `${OWN}folders/${FOLDER}`, 'schema:name': 'Lung', 'schema:description': 'Cells and tissue of the lung.' },
+  pathInfo: [
+    { '@id': `${OWN}folders/${PUBLIC}`, 'schema:name': 'Public study' },
+    { '@id': `${OWN}folders/${FOLDER}`, 'schema:name': 'Lung' },
+  ],
+});
+export const PUBLIC = '0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d';
+
+/**
+ * A folder of `count` fields, answered a page at a time as the server pages one, with no more than
+ * `drawn` of them on a page. Returns each query it is asked.
+ */
+export async function longFolder(page, count, answers = {}, drawn = Infinity) {
+  await openApi(page, answers);
+  const queries = [];
+  await page.route(`https://open.metadatacenter.org/folders/${FOLDER}**`, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    queries.push(Object.fromEntries(query));
+    const offset = Number(query.get('offset') ?? 0);
+    const length = Math.max(0, Math.min(Number(query.get('limit') ?? 100), count - offset, drawn));
+    const { collection, uuid } = ARTIFACTS.field;
+    const resources = Array.from({ length }, (_, i) => ({
+      resourceType: 'field', 'schema:name': `Field ${offset + i + 1}`, 'pav:version': '1.0.0', 'bibo:status': 'bibo:draft',
+      // Each is a resource of its own, and the last on every page is the one the fixtures answer for.
+      '@id': `${OWN}${collection}/${i === length - 1 ? uuid : `00000000-0000-4000-8000-${String(offset + i).padStart(12, '0')}`}`,
+    }));
+    return route.fulfill({ json: { ...nestedFolder(), resources, totalCount: count } });
+  });
+  return queries;
+}
+
 /** The value-constraint page, its expansion preview opened on the first page of terms. */
 async function expansionPreview(page) {
   // The expansion's address extends the constraint's own, so it is answered first.
@@ -212,6 +258,29 @@ async function expansionPreview(page) {
  * expansion preview.
  */
 export const views = {
+  'folder within folders': async (page) => {
+    await openApi(page, { [`/folders/${FOLDER}`]: nestedFolder() });
+    await page.goto(`/folders/${FOLDER}`);
+    await expect(page.locator('.folder-description')).toBeVisible();
+  },
+  'second page of a long folder': async (page) => {
+    // Twelve cards stand for the page's 500, since the scans of a view visit every control in it.
+    await longFolder(page, 1100, {}, 12);
+    await page.goto(`/folders/${FOLDER}?offset=500`);
+    await expect(page.locator('.folder-pager a')).toHaveCount(2);
+  },
+  'value constraint preview': async (page) => {
+    await openApi(page, {
+      [`/folders/${FOLDER}`]: {
+        ...fixture('folder'), totalCount: 1,
+        resources: [{ resourceType: 'value-constraint', '@id': valueConstraintId, 'schema:name': fixture('value-constraint')['schema:name'] }],
+      },
+      [api(valueConstraintId)]: fixture('value-constraint'),
+    });
+    await page.goto(`/folders/${FOLDER}`);
+    await page.getByRole('button', { name: /^Preview / }).click();
+    await expect(preview(page).locator('.vc-table')).toBeVisible();
+  },
   'value-constraint expansion preview': (page) => expansionPreview(page),
   'artifact folder': (page) => artifactFolder(page),
   'folder in Hungarian': async (page) => {
@@ -222,14 +291,14 @@ export const views = {
   'folder that fails': async (page) => {
     await openApi(page, { [`/folders/${FOLDER}`]: 503 });
     await page.goto(`/folders/${FOLDER}`);
-    await expect(page.locator('.error-card mat-card-title')).toHaveText('Error (503)');
+    await expect(page.locator('.error-card h1')).toHaveText('This folder could not be loaded');
   },
   'unreadable field': async (page) => {
     const field = fixture('field');
     field._ui.inputType = 'no-such-input';
     await openApi(page, { [`/${ARTIFACTS.field.collection}/${ARTIFACTS.field.uuid}`]: field });
     await page.goto(`/${ARTIFACTS.field.collection}/${ARTIFACTS.field.uuid}`);
-    await expect(page.locator('.error-card mat-card-content')).toContainText('cannot be displayed');
+    await expect(page.locator('.error-card').getByRole('heading')).toHaveText('This field cannot be shown');
   },
   // The template is never answered, so the preview stays preparing.
   'preparing preview': async (page) => {

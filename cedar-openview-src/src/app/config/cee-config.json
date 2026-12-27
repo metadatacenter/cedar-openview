@@ -1,5 +1,5 @@
 {
-  "showTemplateDescription": false,
+  "showTemplateDescription": true,
   "terminologyBaseUrl": "https://terminology.{{cedarDomain}}/",
   "bridgeBaseUrl": "https://bridge.{{cedarDomain}}/",
   "defaultLanguage": "en",

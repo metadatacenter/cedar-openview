@@ -3,10 +3,12 @@ import {CedarBase} from './cedar-base.component';
 import {ActivatedRoute, Router} from '@angular/router';
 import {DataStoreService} from '../../../../services/data-store.service';
 import {DataHandlerService} from '../../../../services/data-handler.service';
+import {PageTitleService} from '../../../../services/page-title.service';
 
 export abstract class CedarPageComponent extends CedarBase {
 
   readonly contentReady = signal(false);
+  protected readonly pageTitle = inject(PageTitleService);
   private readonly presentationLifetime = inject(DestroyRef);
   readonly editorHandler = {ready: () => this.contentRendered()};
 
@@ -27,7 +29,10 @@ export abstract class CedarPageComponent extends CedarBase {
     super(router, route, dataStore, dataHandler);
   }
 
+  /** Begin reading what the page shows, for the first time or again after a failure. */
   protected initDataHandler(): DataHandlerService {
+    this.contentReady.set(false);
+    this.pageTitle.show('');
     this.dataHandler.reset();
     return this.dataHandler;
   }
