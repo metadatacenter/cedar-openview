@@ -125,3 +125,57 @@
 .vc-operator {
   font-weight: var(--cedar-font-weight-medium);
 }
+
+.vc-default-value {
+  margin-top: var(--cedar-space-3);
+}
+
+.vc-ref-link {
+  color: var(--cedar-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:focus-visible {
+    @include controls.focus-ring;
+  }
+}
+
+.vc-rules-table {
+  th:nth-child(1) {
+    width: 12%;
+  }
+
+  th:nth-child(2) {
+    width: 22%;
+  }
+
+  th:nth-child(3) {
+    width: 44%;
+  }
+
+  th:nth-child(4) {
+    width: 22%;
+  }
+
+  &.vc-rules-table--with-exclusions {
+    th:nth-child(1) {
+      width: 10%;
+    }
+
+    th:nth-child(2) {
+      width: 20%;
+    }
+
+    th:nth-child(3) {
+      width: 32%;
+    }
+
+    th:nth-child(4) {
+      width: 16%;
+    }
+
+    th:nth-child(5) {
+      width: 22%;
+    }
+  }
+}

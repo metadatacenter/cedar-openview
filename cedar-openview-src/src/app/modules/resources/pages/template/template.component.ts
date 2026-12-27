@@ -1,5 +1,5 @@
 import { CeeLoader } from '../../../../services/cee-loader.service';
-import {inject, Component, OnInit, ChangeDetectionStrategy, ElementRef, ViewChild} from '@angular/core';
+import {inject, Component, OnInit, ChangeDetectionStrategy, DestroyRef, ElementRef, ViewChild} from '@angular/core';
 import {DataStoreService} from '../../../../services/data-store.service';
 import {DataHandlerService} from '../../../../services/data-handler.service';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -20,6 +20,7 @@ import {whenCeeRefuses} from '../../../shared/util/cee-refusal';
 })
 export class TemplateComponent extends CedarPageComponent implements OnInit {
   private readonly ceeLoader = inject(CeeLoader);
+  private readonly destroyRef = inject(DestroyRef);
 
   templateId: string | null = null;
   template?: Template;
@@ -65,10 +66,12 @@ export class TemplateComponent extends CedarPageComponent implements OnInit {
     try {
       await this.ceeLoader.load();
     } catch {
+      if (this.destroyRef.destroyed) return;
       this.artifactStatus = 0;
       this.contentRendered();
       return;
     }
+    if (this.destroyRef.destroyed) return;
     this.template = this.dataStore.getTemplate(this.templateId ?? '');
     if (this.template) this.pageTitle.show(this.template['schema:name']);
   }

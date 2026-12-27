@@ -20,6 +20,8 @@
     },
     "Empty": "A mappa üres",
     "EmptyDetail": "A mappa elérhető, de nem tartalmaz sem erőforrást, sem mappát",
+    "PastEnd": "Ez az oldal a mappa végén túl van.",
+    "Unnamed": "Névtelen",
     "Total": "Összesen: {{count}}",
     "Range": "{{from}}–{{to}}, összesen {{total}}",
     "Pages": "A mappa oldalai",
@@ -60,6 +62,7 @@
     "FailedDetail": "A CEDAR nem a várt módon válaszolt. Ellenőrizze a kapcsolatot, és próbálja újra.",
     "TemplateNotPublicDetail": "Nyilvános, de a sablon, amellyel kitöltötték, nem az. A megjelenítéshez az OpenView-nak mindkettőre szüksége van. Ha CEDAR-fiókjával hozzáfér a sablonhoz, jelentkezzen be, és nyissa meg a CEDAR-ban.",
     "TemplateNotFoundDetail": "A sablon, amellyel kitöltötték, nem található. Lehet, hogy törölték.",
+    "TemplateUnreadableDetail": "A sablon, amellyel kitöltötték, olyan formában van, amelyet a CEDAR nem tud megjeleníteni.",
     "TemplateFailedDetail": "A sablon, amellyel kitöltötték, nem tölthető be. Ellenőrizze a kapcsolatot, és próbálja újra.",
     "Code": "Hibakód: {{status}}",
     "SignIn": "Bejelentkezés a CEDAR-ba",
@@ -88,6 +91,9 @@
     "Controlled": "Szabályozott",
     "Number": "Szám",
     "Date": "Dátum",
+    "Time": "Idő",
+    "Boolean": "Logikai",
+    "Duration": "Időtartam",
     "Email": "E-mail",
     "Telephone": "Telefon",
     "Checkbox": "Jelölőnégyzet",
@@ -96,6 +102,11 @@
     "Link": "Hivatkozás",
     "Paragraph": "Bekezdés",
     "Attribute": "Attribútum",
+    "Orcid": "ORCID",
+    "Ror": "ROR",
+    "Doi": "DOI",
+    "Rrid": "RRID",
+    "NihGrant": "NIH-támogatás",
     "Required": "Kötelező"
   },
   "Footer": {
@@ -169,7 +180,9 @@
       "No": "Nem",
       "IncludeInactive": "Az inaktív (elavult) kifejezéseket is tartalmazza.",
       "ExcludeNote": "Az itt felsorolt bejegyzések kifejezései kimaradnak a fenti kifejezések közül.",
-      "IntersectionOf": "Az összes alábbiban szereplő kifejezések:"
+      "IntersectionOf": "Az összes alábbiban szereplő kifejezések:",
+      "MaxDepth": "Max. mélység: {{depth}}",
+      "ReferenceVersion": "Verzió: {{version}}"
     },
     "TemporalTypes": {
       "date": "Dátum",
@@ -203,7 +216,7 @@
     },
     "Expansion": {
       "Title": "Kibontott kifejezések előnézete",
-      "Intro": "Az értékmegkötés által elfogadott kifejezések, ahogy a terminológiai szerver kibontja őket.",
+      "Intro": "Az értékkorlát által elfogadott kifejezések, ahogy a terminológiai szerver kibontja őket.",
       "FilterLabel": "Kifejezések szűrése",
       "FilterPlaceholder": "Címke vagy kód",
       "Filter": "Szűrés",
@@ -211,7 +224,7 @@
       "Loading": "Kifejezések betöltése…",
       "RequestFailed": "A kibontott kifejezések nem tölthetők be.",
       "HttpStatus": "HTTP {{status}}",
-      "Unavailable": "Ennél az értékmegkötésnél a kifejezések kibontása nem érhető el.",
+      "Unavailable": "Ennél az értékkorlátnál a kifejezések kibontása nem érhető el.",
       "Diagnostics": "A terminológiai szerver jelzése:",
       "Capped": "A megjelenítés legfeljebb a(z) {{cap}} kifejezéses biztonsági korlátig terjed; a további egyező kifejezések nem lettek felsorolva.",
       "Range": "{{from}}–{{to}}. kifejezés, összesen {{total}}",

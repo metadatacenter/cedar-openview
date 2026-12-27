@@ -8,12 +8,12 @@
     </mat-card-header>
     <mat-card-content>
       <p>{{ 'ArtifactError.' + detail | translate }}</p>
-      <!-- No code when no answer arrived. -->
-      @if (problem === 'Failed' && status) {
+      <!-- No code when no answer arrived or when an HTTP 200 payload failed to parse. -->
+      @if (problem === 'Failed' && status >= 400) {
         <p class="error-code">{{ 'ArtifactError.Code' | translate: { status } }}</p>
       }
       @if (problem === 'NotPublic') {
-        <a class="error-action sign-in" [href]="cedarLink" target="_blank" rel="noopener">{{ 'ArtifactError.SignIn' | translate }}</a>
+        <a class="error-action sign-in" [href]="cedarLink" target="_blank" rel="noopener noreferrer">{{ 'ArtifactError.SignIn' | translate }}</a>
       }
       @if (problem === 'Failed') {
         <button type="button" class="error-action try-again" (click)="retry.emit()">{{ 'ArtifactError.TryAgain' | translate }}</button>

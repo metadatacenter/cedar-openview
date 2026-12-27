@@ -118,6 +118,8 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
   @Input() valueConstraintName = '';
   /** Whether the rules admit inactive terms, which is when restricting to active ones means anything. */
   @Input() includeInactive = false;
+  /** Whether rendered inside a folder preview modal, which omits file exports. */
+  @Input() preview = false;
   /** The line that says which terms are on show, above the first of them. */
   @ViewChild('range') range?: ElementRef<HTMLElement>;
 
@@ -182,6 +184,31 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
     this.filter = value.trim();
     this.offset = 0;
     this.load();
+  }
+
+  /** Resets an active filter when the user clears the search box (including via the native `×` button). */
+  onFilterInput(value: string): void {
+    if (value === '' && this.filter !== '') {
+      this.applyFilter('');
+    }
+  }
+
+  /** Handles the native search-input clear event (`×` button or Escape). */
+  onFilterSearch(value: string): void {
+    const trimmed = value.trim();
+    if (trimmed !== this.filter) {
+      this.applyFilter(trimmed);
+    }
+  }
+
+  /** Locale-aware integer formatting (e.g. `5,000` in English, `5 000` in Hungarian). */
+  formatNumber(value: number): string {
+    const lang = (this.translate.getCurrentLang() || this.translate.getFallbackLang() || 'en').trim() || 'en';
+    try {
+      return new Intl.NumberFormat(lang).format(value);
+    } catch {
+      return String(value);
+    }
   }
 
   setActiveOnly(value: boolean): void {

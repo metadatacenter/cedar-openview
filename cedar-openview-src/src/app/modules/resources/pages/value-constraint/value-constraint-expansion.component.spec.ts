@@ -61,12 +61,13 @@ describe('ValueConstraintExpansionComponent', () => {
   const text = (): string => host().textContent?.replace(/\s+/g, ' ') ?? '';
   const query = <T extends Element = HTMLElement>(selector: string) => host().querySelector<T>(selector) as T | null;
 
-  const create = (inputs: {includeInactive?: boolean} = {}) => {
+  const create = (inputs: {includeInactive?: boolean; preview?: boolean} = {}) => {
     fixture = TestBed.createComponent(ValueConstraintExpansionComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('valueConstraintId', sampleId);
     fixture.componentRef.setInput('valueConstraintName', 'Epithelial cell types');
     fixture.componentRef.setInput('includeInactive', inputs.includeInactive ?? false);
+    fixture.componentRef.setInput('preview', inputs.preview ?? false);
     saveFile = vi.fn();
     (component as unknown as {saveFile: typeof saveFile}).saveFile = saveFile;
     fixture.detectChanges();
@@ -474,6 +475,29 @@ describe('ValueConstraintExpansionComponent', () => {
     expect(query('.vc-expansion-error')!.textContent).toContain('Could not download the expanded terms.');
     expect(query('.vc-expansion-table')).not.toBeNull();
     expect(query<HTMLButtonElement>('.vc-expansion-download-csv')!.disabled).toBe(false);
+  });
+
+  it('hides CSV and JSON downloads in folder preview mode', () => {
+    create({preview: true});
+    open(pageOf(0, 50, 120));
+    expect(query('.vc-expansion-table')).not.toBeNull();
+    expect(query('.vc-expansion-downloads')).toBeNull();
+  });
+
+  it('resets the active filter when the search input is cleared', () => {
+    create();
+    open();
+    const input = query<HTMLInputElement>('.vc-expansion-filter')!;
+    input.value = 'cell';
+    query<HTMLButtonElement>('.vc-expansion-submit')!.click();
+    fixture.detectChanges();
+    flush(expectPage({filter: 'cell', limit: '50', offset: '0'}), page());
+
+    input.value = '';
+    input.dispatchEvent(new Event('search'));
+    fixture.detectChanges();
+    flush(expectPage({limit: '50', offset: '0'}), page());
+    expect(component.filter).toBe('');
   });
 
   it('closes and forgets the preview when the page moves to another value constraint', () => {

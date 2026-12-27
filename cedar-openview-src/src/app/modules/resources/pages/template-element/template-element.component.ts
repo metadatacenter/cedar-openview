@@ -1,5 +1,5 @@
 import { CeeLoader } from '../../../../services/cee-loader.service';
-import {inject, Component, OnInit, ChangeDetectionStrategy, ElementRef, ViewChild} from '@angular/core';
+import {inject, Component, OnInit, ChangeDetectionStrategy, DestroyRef, ElementRef, ViewChild} from '@angular/core';
 import {DataStoreService} from '../../../../services/data-store.service';
 import {DataHandlerService} from '../../../../services/data-handler.service';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -22,6 +22,7 @@ import {elementAsTemplate} from '../../../shared/util/element-as-template';
 })
 export class TemplateElementComponent extends CedarPageComponent implements OnInit {
   private readonly ceeLoader = inject(CeeLoader);
+  private readonly destroyRef = inject(DestroyRef);
 
   templateElementId: string | null = null;
   template?: TemplateElement;
@@ -72,10 +73,12 @@ export class TemplateElementComponent extends CedarPageComponent implements OnIn
     try {
       await this.ceeLoader.load();
     } catch {
+      if (this.destroyRef.destroyed) return;
       this.artifactStatus = 0;
       this.contentRendered();
       return;
     }
+    if (this.destroyRef.destroyed) return;
     this.template = this.dataStore.getTemplateElement(this.templateElementId ?? '');
     if (!this.template) return;
     this.form = elementAsTemplate(this.template);

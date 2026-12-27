@@ -103,10 +103,12 @@ export class TemplateFieldComponent extends CedarPageComponent implements OnInit
     try {
       await this.ceeLoader.load();
     } catch {
+      if (this.destroyRef.destroyed) return;
       this.artifactStatus = 0;
       this.contentRendered();
       return;
     }
+    if (this.destroyRef.destroyed) return;
     this.template = this.dataStore.getTemplateField(this.templateFieldId ?? '');
     if (this.template) this.pageTitle.show(artifactLabel(this.template));
   }

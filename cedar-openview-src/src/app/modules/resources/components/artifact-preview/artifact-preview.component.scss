@@ -6,7 +6,7 @@
 // the artifact as the embeddable editor draws it.
 .artifact-preview {
   @include patterns.dialog-surface;
-  width: 60vw;
+  width: min(92vw, max(60vw, 48rem));
   height: fit-content;
   max-width: none;
   max-height: calc(100dvh - 2 * var(--cedar-space-6));

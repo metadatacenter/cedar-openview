@@ -20,6 +20,8 @@
     },
     "Empty": "The folder is empty",
     "EmptyDetail": "The folder is accessible, but does not contain any artifacts or folders",
+    "PastEnd": "This page is past the end of the folder.",
+    "Unnamed": "Untitled",
     "Total": "Total count: {{count}}",
     "Range": "Showing {{from}}–{{to}} of {{total}}",
     "Pages": "Folder pages",
@@ -60,6 +62,7 @@
     "FailedDetail": "CEDAR did not answer as expected. Check your connection and try again.",
     "TemplateNotPublicDetail": "It is public, but the template it was filled in with is not. OpenView needs both to show it. If you have a CEDAR account with access to the template, sign in to see it in CEDAR.",
     "TemplateNotFoundDetail": "The template it was filled in with was not found. It may have been deleted.",
+    "TemplateUnreadableDetail": "The template it was filled in with is not in a form that CEDAR can display.",
     "TemplateFailedDetail": "The template it was filled in with could not be loaded. Check your connection and try again.",
     "Code": "Error code: {{status}}",
     "SignIn": "Sign in to CEDAR",
@@ -88,6 +91,9 @@
     "Controlled": "Controlled",
     "Number": "Number",
     "Date": "Date",
+    "Time": "Time",
+    "Boolean": "Boolean",
+    "Duration": "Duration",
     "Email": "Email",
     "Telephone": "Telephone",
     "Checkbox": "Checkbox",
@@ -96,6 +102,11 @@
     "Link": "Link",
     "Paragraph": "Paragraph",
     "Attribute": "Attribute",
+    "Orcid": "ORCID",
+    "Ror": "ROR",
+    "Doi": "DOI",
+    "Rrid": "RRID",
+    "NihGrant": "NIH Grant",
     "Required": "Required"
   },
   "Footer": {
@@ -169,7 +180,9 @@
       "No": "No",
       "IncludeInactive": "Includes inactive (obsolete) terms.",
       "ExcludeNote": "Terms these entries admit are removed from the terms above.",
-      "IntersectionOf": "Terms in all of:"
+      "IntersectionOf": "Terms in all of:",
+      "MaxDepth": "Max depth: {{depth}}",
+      "ReferenceVersion": "Version: {{version}}"
     },
     "TemporalTypes": {
       "date": "Date",

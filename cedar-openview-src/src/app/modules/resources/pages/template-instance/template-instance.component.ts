@@ -1,5 +1,5 @@
 import { CeeLoader } from '../../../../services/cee-loader.service';
-import {inject, Component, OnInit, ChangeDetectionStrategy, ElementRef, ViewChild} from '@angular/core';
+import {inject, Component, OnInit, ChangeDetectionStrategy, DestroyRef, ElementRef, ViewChild} from '@angular/core';
 import {DataStoreService} from '../../../../services/data-store.service';
 import {DataHandlerService} from '../../../../services/data-handler.service';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -22,9 +22,12 @@ import {whenCeeRefuses} from '../../../shared/util/cee-refusal';
 })
 export class TemplateInstanceComponent extends CedarPageComponent implements OnInit {
   private readonly ceeLoader = inject(CeeLoader);
+  private readonly destroyRef = inject(DestroyRef);
 
   templateInstanceId: string | null = null;
   instance?: TemplateInstance;
+  /** Stable pair passed to CEE so Angular change detection does not re-trigger set-once inputs. */
+  templateAndInstance?: {templateObject: any; instanceObject: TemplateInstance};
   /** The HTTP status of a failed load, 0 when no answer arrived; null while nothing has failed. */
   artifactStatus: number | null = null;
   templateStatus: number | null = null;
@@ -39,7 +42,7 @@ export class TemplateInstanceComponent extends CedarPageComponent implements OnI
   template: any = null;
   templateId: string | null = null;
   // The editor's header would name the template, so the page states what the metadata is itself.
-  cfg = {...this.ceeConfig.value, previewMode: true};
+  cfg = {...this.ceeConfig.value, previewMode: true, showTemplateDescription: false};
 
   constructor(
     router: Router,
@@ -61,6 +64,9 @@ export class TemplateInstanceComponent extends CedarPageComponent implements OnI
     this.artifactStatus = null;
     this.templateStatus = null;
     this.unreadable = false;
+    this.instance = undefined;
+    this.template = null;
+    this.templateAndInstance = undefined;
     this.templateInstanceId = this.route.snapshot.paramMap.get('templateInstanceId');
     this.cedarLink = cedarLink('instance', this.templateInstanceId);
     this.dataHandler
@@ -82,10 +88,12 @@ export class TemplateInstanceComponent extends CedarPageComponent implements OnI
     try {
       await this.ceeLoader.load();
     } catch {
+      if (this.destroyRef.destroyed) return;
       this.artifactStatus = 0;
       this.contentRendered();
       return;
     }
+    if (this.destroyRef.destroyed) return;
     this.template = this.dataStore.getTemplate(templateId);
 
     // if this is a default instance, save the template info
@@ -95,7 +103,10 @@ export class TemplateInstanceComponent extends CedarPageComponent implements OnI
       TemplateService.setName(this.instance, TemplateService.getName(schema));
       TemplateService.setHelp(this.instance, TemplateService.getHelp(schema));
     }
-    if (this.instance) this.pageTitle.show(artifactLabel(this.instance));
+    if (this.instance && this.template) {
+      this.templateAndInstance = {templateObject: this.template, instanceObject: this.instance};
+      this.pageTitle.show(artifactLabel(this.instance));
+    }
   }
 
   private instanceErrorCallback(error: any, dataStatus: DataHandlerDataStatus) {

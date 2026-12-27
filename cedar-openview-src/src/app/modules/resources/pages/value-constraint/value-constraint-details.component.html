@@ -62,8 +62,20 @@
           <ng-container *ngTemplateOutlet="termTable; context: {$implicit: excludedRows}"></ng-container>
         </div>
       }
+      @if (formattedDefaultValue; as defVal) {
+        <dl class="vc-meta-grid vc-default-value">
+          <dt>{{ 'ValueConstraint.Rules.DefaultValue' | translate }}</dt>
+          <dd><code>{{ defVal }}</code></dd>
+        </dl>
+      }
     } @else if (isBoolean) {
       <p class="vc-note">{{ 'ValueConstraint.Rules.BooleanNote' | translate }}</p>
+      @if (formattedDefaultValue; as defVal) {
+        <dl class="vc-meta-grid vc-default-value">
+          <dt>{{ 'ValueConstraint.Rules.DefaultValue' | translate }}</dt>
+          <dd><code>{{ defVal }}</code></dd>
+        </dl>
+      }
     } @else if (ruleEntries.length > 0) {
       <dl class="vc-meta-grid">
         @for (entry of ruleEntries; track entry.labelKey) {
@@ -89,6 +101,7 @@
       [valueConstraintId]="valueConstraint['@id'] ?? ''"
       [valueConstraintName]="valueConstraint['schema:name'] ?? ''"
       [includeInactive]="rules.includeInactive === true"
+      [preview]="preview"
     ></app-value-constraint-expansion>
   }
 
@@ -137,7 +150,7 @@
 
 <ng-template #termTable let-rows>
   <div class="vc-table-wrap">
-    <table class="vc-table">
+    <table class="vc-table vc-rules-table" [class.vc-rules-table--with-exclusions]="hasLegacyExclusions(rows)">
       <thead>
         <tr>
           <th scope="col">{{ 'ValueConstraint.Table.Type' | translate }}</th>
@@ -162,38 +175,58 @@
                   @for (operand of row.operands; track operand.kind + ':' + operand.iri + ':' + $index) {
                     <li>
                       <span class="vc-operand-kind">{{ 'ValueConstraint.SourceKinds.' + operand.kind | translate }}</span>
-                      {{ operand.label }}
-                      @if (operand.iri && operand.iri !== operand.label) {
-                        <code class="vc-iri">{{ operand.iri }}</code>
+                      @if (operand.kind === 'reference' && operand.route) {
+                        <a class="vc-ref-link" [routerLink]="operand.route"><code class="vc-iri">{{ operand.iri }}</code></a>
+                      } @else {
+                        {{ operand.label }}
+                        @if (operand.iri && operand.iri !== operand.label) {
+                          <code class="vc-iri">{{ operand.iri }}</code>
+                        }
                       }
-                      @if (operand.operatorKey || operand.scope) {
+                      @if (operand.operatorKey || operand.scope || operand.maxDepth != null || operand.refVersion) {
                         <span class="vc-operand-scope">
                           @if (operand.operatorKey) {
-                            {{ operand.operatorKey | translate }}@if (operand.scope) { · }
+                            {{ operand.operatorKey | translate }}@if (operand.scope || operand.maxDepth != null || operand.refVersion) { · }
                           }
-                          {{ operand.scope }}
+                          {{ operand.scope }}@if (operand.scope && (operand.maxDepth != null || operand.refVersion)) { · }
+                          @if (operand.maxDepth != null) {
+                            {{ 'ValueConstraint.Rules.MaxDepth' | translate: {depth: operand.maxDepth} }}
+                          }
+                          @if (operand.refVersion) {
+                            {{ 'ValueConstraint.Rules.ReferenceVersion' | translate: {version: operand.refVersion} }}
+                          }
                         </span>
                       }
                     </li>
                   }
                 </ul>
+              } @else if (row.kind === 'reference') {
+                {{ row.label && row.label !== row.iri ? row.label : '—' }}
               } @else {
                 {{ row.label }}
               }
             </td>
             <td [attr.data-label]="'ValueConstraint.Table.Iri' | translate">
-              @if (row.iri) {
+              @if (row.iri && row.route) {
+                <a class="vc-ref-link" [routerLink]="row.route"><code class="vc-iri">{{ row.iri }}</code></a>
+              } @else if (row.iri) {
                 <code class="vc-iri">{{ row.iri }}</code>
               } @else {
                 —
               }
             </td>
             <td [attr.data-label]="'ValueConstraint.Table.Scope' | translate">
-              @if (row.operatorKey || row.scope) {
+              @if (row.operatorKey || row.scope || row.maxDepth != null || row.refVersion) {
                 @if (row.operatorKey) {
-                  <span class="vc-operator">{{ row.operatorKey | translate }}</span>@if (row.scope) { · }
+                  <span class="vc-operator">{{ row.operatorKey | translate }}</span>@if (row.scope || row.maxDepth != null || row.refVersion) { · }
                 }
-                {{ row.scope }}
+                {{ row.scope }}@if (row.scope && (row.maxDepth != null || row.refVersion)) { · }
+                @if (row.maxDepth != null) {
+                  {{ 'ValueConstraint.Rules.MaxDepth' | translate: {depth: row.maxDepth} }}
+                }
+                @if (row.refVersion) {
+                  {{ 'ValueConstraint.Rules.ReferenceVersion' | translate: {version: row.refVersion} }}
+                }
               } @else {
                 —
               }

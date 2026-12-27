@@ -17,9 +17,11 @@
     <h2>
       <span
         class="preview-kind"
+        [attr.aria-label]="'FolderContent.Types.' + resource.resourceType | translate"
+      ><mat-icon
         aria-hidden="true"
-        [matTooltip]="'FolderContent.Types.' + resource.resourceType | translate"
-      ><mat-icon [cedarIcon]="valueConstraint() ? 'field-multi-list' : resource.resourceType"></mat-icon></span>{{ name }}
+        [cedarIcon]="resource.resourceType === 'value-constraint' ? 'field-multi-list' : resource.resourceType"
+      ></mat-icon></span>{{ name }}
     </h2>
     @if (!loading() && !error() && !valueConstraint()) {
       <button class="try-out" type="button" (click)="toggleTryOut()">

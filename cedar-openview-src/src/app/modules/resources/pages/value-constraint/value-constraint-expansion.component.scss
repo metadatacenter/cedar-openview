@@ -162,3 +162,21 @@
   align-items: center;
   gap: var(--cedar-space-2);
 }
+
+.vc-expansion-table {
+  th:nth-child(1) {
+    width: 26%;
+  }
+
+  th:nth-child(2) {
+    width: 16%;
+  }
+
+  th:nth-child(3) {
+    width: 22%;
+  }
+
+  th:nth-child(4) {
+    width: 36%;
+  }
+}

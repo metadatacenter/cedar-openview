@@ -34,14 +34,14 @@
               }
             </span>
             <!-- Two lines show of a long name, so the title holds the whole of it. -->
-            <a class="resource-name" [routerLink]="routeTo(resource['resourceType'], resource['@id'])" [title]="resource['schema:name']">{{ resource['schema:name'] }}</a>
+            <a class="resource-name" [routerLink]="routeTo(resource['resourceType'], resource['@id'])" [title]="resourceLabel(resource)">{{ resourceLabel(resource) }}</a>
             <span class="resource-meta">{{ 'FolderContent.Types.' + resource['resourceType'] | translate }}</span>
             @if (previewable(resource)) {
               <button
                 class="resource-preview"
                 type="button"
                 [matTooltip]="'Preview.Label' | translate"
-                [attr.aria-label]="'Preview.For' | translate: { name: resource['schema:name'] }"
+                [attr.aria-label]="'Preview.For' | translate: { name: resourceLabel(resource) }"
                 [attr.data-preview-id]="resource['@id']"
                 (click)="preview = resource"
               >
@@ -51,7 +51,11 @@
           </li>
         }
       </ul>
-    } @else if (!paged) {
+    } @else if (paged) {
+      <div class="empty">
+        <p class="empty-title">{{ 'FolderContent.PastEnd' | translate }}</p>
+      </div>
+    } @else {
       <div class="empty">
         <p class="empty-title">{{ 'FolderContent.Empty' | translate }}</p>
         <p>{{ 'FolderContent.EmptyDetail' | translate }}</p>
@@ -62,7 +66,7 @@
         <p class="folder-count">
           {{
             'FolderContent.Range'
-              | translate: { from: (offset + 1 | number), to: (offset + resources.length | number), total: (folderContents['totalCount'] | number) }
+              | translate: { from: formatNumber(offset + 1), to: formatNumber(offset + resources.length), total: formatNumber(safeTotalCount) }
           }}
         </p>
       }
@@ -75,7 +79,7 @@
         }
       </nav>
     } @else {
-      <p class="folder-count">{{ 'FolderContent.Total' | translate: { count: folderContents['totalCount'] } }}</p>
+      <p class="folder-count">{{ 'FolderContent.Total' | translate: { count: formatNumber(safeTotalCount) } }}</p>
     }
   </section>
 }

@@ -44,3 +44,14 @@
   line-height: var(--cedar-control-line-height-authoring);
   white-space: nowrap;
 }
+
+@media (max-width: 600px) {
+  .artifact-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .artifact-provenance {
+    align-items: flex-start;
+    white-space: normal;
+  }
+}

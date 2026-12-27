@@ -1,4 +1,5 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {Component, inject, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {TranslateService} from '@ngx-translate/core';
 import {distinctUntilChanged, map, merge} from 'rxjs';
 import {cedarLink, openViewRoute} from '../../../../services/cedar-link';
 import {DataStoreService} from '../../../../services/data-store.service';
@@ -30,6 +31,7 @@ export class FolderContentComponent extends CedarPageComponent implements OnInit
   cedarLink = '';
 
   readonly routeTo = openViewRoute;
+  private readonly translate = inject(TranslateService);
 
   constructor(
     router: Router,
@@ -113,24 +115,47 @@ export class FolderContentComponent extends CedarPageComponent implements OnInit
     ];
   }
 
+  /** Non-negative total entry count reported for the folder. */
+  get safeTotalCount(): number {
+    return Math.max(0, this.folderContents?.totalCount ?? 0);
+  }
+
+  /** Accessible label for a folder entry, falling back when `schema:name` is missing. */
+  resourceLabel(resource: FolderResource): string {
+    const raw = resource['schema:name']?.trim();
+    if (raw) return raw;
+    const translated = this.translate.instant('FolderContent.Unnamed');
+    return translated && translated !== 'FolderContent.Unnamed' ? translated : 'Untitled';
+  }
+
+  /** Locale-aware integer formatting for counts and ranges. */
+  formatNumber(value: number): string {
+    const lang = (this.translate.getCurrentLang() || this.translate.getFallbackLang() || 'en').trim() || 'en';
+    try {
+      return new Intl.NumberFormat(lang).format(value);
+    } catch {
+      return String(value);
+    }
+  }
+
   /** Whether the folder holds more than one page shows. */
   get paged(): boolean {
-    const {totalCount, resources} = this.folderContents ?? {totalCount: 0, resources: []};
-    return totalCount > resources.length;
+    const {resources} = this.folderContents ?? {resources: []};
+    return this.safeTotalCount > resources.length;
   }
 
   /** The address of the page before this one, or null on the first. */
   get previousPage(): {offset: number | null} | null {
     if (this.offset === 0) return null;
     // An address past the end leads back to the last page rather than to another empty one.
-    const last = Math.floor(((this.folderContents?.totalCount ?? 1) - 1) / FOLDER_PAGE_SIZE) * FOLDER_PAGE_SIZE;
+    const last = Math.floor((Math.max(1, this.safeTotalCount) - 1) / FOLDER_PAGE_SIZE) * FOLDER_PAGE_SIZE;
     return {offset: Math.max(0, Math.min(this.offset - FOLDER_PAGE_SIZE, last)) || null};
   }
 
   /** The address of the page after this one, or null on the last. */
   get nextPage(): {offset: number} | null {
     const end = this.offset + (this.folderContents?.resources.length ?? 0);
-    return end > this.offset && end < (this.folderContents?.totalCount ?? 0) ? {offset: end} : null;
+    return end > this.offset && end < this.safeTotalCount ? {offset: end} : null;
   }
 
   icon(resource: FolderResource): string {

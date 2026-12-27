@@ -1,9 +1,8 @@
 .root__container {
-  width: 100vw;
+  min-height: 100dvh;
   display: grid;
-  grid-template-columns: auto;
-  // The header's row, which leaves some clear space below its rule.
-  grid-template-rows: minmax(50px, auto) auto;
+  grid-template-columns: minmax(0, 1fr);
+  // Header, growing main content, and footer pinned at the bottom on short pages.
+  grid-template-rows: minmax(50px, auto) 1fr auto;
   position: relative;
-  overflow: scroll;
 }

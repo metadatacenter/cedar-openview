@@ -94,4 +94,10 @@ describe('FolderContentComponent', () => {
     expect(component.offset).toBe(0);
     expect(dataHandler.load).toHaveBeenCalledTimes(2);
   });
+
+  it('clamps negative totalCount and falls back for unnamed resources', () => {
+    const {component} = open({resources: [], totalCount: -1});
+    expect(component.safeTotalCount).toBe(0);
+    expect(component.resourceLabel({'@id': 'urn:1', resourceType: 'field', 'schema:name': null as unknown as string})).toBe('Untitled');
+  });
 });

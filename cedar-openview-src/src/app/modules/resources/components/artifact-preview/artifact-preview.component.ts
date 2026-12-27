@@ -74,6 +74,7 @@ export class ArtifactPreviewComponent implements AfterViewInit, OnDestroy {
   private generation = 0;
   private timer?: ReturnType<typeof setTimeout>;
   private readonly originalFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  private revealFocusTarget: 'close' | 'tryOut' = 'close';
 
   get name(): string {
     return this.resource['schema:name'] ?? '';
@@ -99,7 +100,9 @@ export class ArtifactPreviewComponent implements AfterViewInit, OnDestroy {
           template = await this.read(this.urls.template(id));
         } catch (e) {
           // An open instance can be based on a template that is not open, and asking again will not help.
-          if (e instanceof HttpErrorResponse && e.status === 401) return this.fail('Preview.TemplateClosed');
+          if (e instanceof HttpErrorResponse && (e.status === 401 || e.status === 403)) {
+            return this.fail('Preview.TemplateClosed');
+          }
           throw e;
         }
       } else if (this.resource.resourceType === 'element') {
@@ -116,6 +119,7 @@ export class ArtifactPreviewComponent implements AfterViewInit, OnDestroy {
 
   toggleTryOut() {
     if (!this.alive || !this.source || this.loading() || this.error()) return;
+    this.revealFocusTarget = 'tryOut';
     this.trying.update((value) => !value);
     this.loading.set(true);
     this.timer = setTimeout(() => this.fail(), PATIENCE_MS);
@@ -228,12 +232,16 @@ export class ArtifactPreviewComponent implements AfterViewInit, OnDestroy {
     this.reveal();
   }
 
-  /** Shows the finished dialog once, then puts focus on its close button. */
+  /** Shows the finished dialog once, then puts focus on its close or mode-toggle button. */
   private reveal() {
     if (!this.loading()) return;
+    const focusTarget = this.revealFocusTarget;
+    this.revealFocusTarget = 'close';
     this.loading.set(false);
     afterNextRender(() => {
-      if (this.alive) this.dialog.nativeElement.querySelector<HTMLButtonElement>('header .dialog-close')?.focus();
+      if (!this.alive) return;
+      const selector = focusTarget === 'tryOut' ? 'header .try-out, header .dialog-close' : 'header .dialog-close';
+      this.dialog.nativeElement.querySelector<HTMLButtonElement>(selector)?.focus();
     }, {injector: this.injector});
   }
 

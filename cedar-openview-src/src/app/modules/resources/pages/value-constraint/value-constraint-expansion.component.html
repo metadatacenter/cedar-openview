@@ -31,6 +31,8 @@
             spellcheck="false"
             [id]="filterId"
             [value]="filter"
+            (input)="onFilterInput(filterInput.value)"
+            (search)="onFilterSearch(filterInput.value)"
             [placeholder]="'ValueConstraint.Expansion.FilterPlaceholder' | translate"
           />
           <button type="submit" class="vc-expansion-action vc-expansion-submit">
@@ -88,7 +90,7 @@
         @if (!unavailable) {
           @if (response.totalCapped) {
             <p class="vc-expansion-notice vc-expansion-capped" role="status">
-              {{ 'ValueConstraint.Expansion.Capped' | translate: {cap: (response.total | number)} }}
+              {{ 'ValueConstraint.Expansion.Capped' | translate: {cap: formatNumber(response.total)} }}
             </p>
           }
 
@@ -96,7 +98,7 @@
             <p #range class="vc-expansion-range" tabindex="-1" aria-live="polite">
               {{
                 'ValueConstraint.Expansion.Range'
-                  | translate: {from: (rangeFrom | number), to: (rangeTo | number), total: (response.total | number)}
+                  | translate: {from: formatNumber(rangeFrom), to: formatNumber(rangeTo), total: formatNumber(response.total)}
               }}
             </p>
             <div class="vc-table-wrap">
@@ -171,7 +173,7 @@
             </nav>
           }
 
-          @if (response.total > 0) {
+          @if (!preview && response.total > 0) {
             <div class="vc-expansion-downloads">
               <button
                 type="button"
@@ -192,7 +194,7 @@
                 <span>{{ 'ValueConstraint.Expansion.DownloadJson' | translate }}</span>
               </button>
               <span class="vc-expansion-download-hint">
-                {{ 'ValueConstraint.Expansion.DownloadLimit' | translate: {limit: (downloadRowLimit | number)} }}
+                {{ 'ValueConstraint.Expansion.DownloadLimit' | translate: {limit: formatNumber(downloadRowLimit)} }}
               </span>
             </div>
           }
@@ -212,16 +214,16 @@
           @if (downloadNotice.rowLimitReached) {
             {{
               'ValueConstraint.Expansion.DownloadTruncated'
-                | translate: {count: (downloadNotice.count | number), total: (downloadNotice.total | number)}
+                | translate: {count: formatNumber(downloadNotice.count), total: formatNumber(downloadNotice.total)}
             }}
           }
           @if (downloadNotice.totalCapped) {
-            {{ 'ValueConstraint.Expansion.DownloadCapped' | translate: {cap: (downloadNotice.total | number)} }}
+            {{ 'ValueConstraint.Expansion.DownloadCapped' | translate: {cap: formatNumber(downloadNotice.total)} }}
           }
           @if (!downloadNotice.rowLimitReached && !downloadNotice.totalCapped) {
             {{
               'ValueConstraint.Expansion.DownloadIncomplete'
-                | translate: {count: (downloadNotice.count | number), total: (downloadNotice.total | number)}
+                | translate: {count: formatNumber(downloadNotice.count), total: formatNumber(downloadNotice.total)}
             }}
           }
         </p>

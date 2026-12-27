@@ -3,6 +3,7 @@ import {CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {provideHttpClient} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
+import {provideRouter, RouterLink} from '@angular/router';
 import {provideTranslateLoader, provideTranslateService, TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {vi} from 'vitest';
 import {ValueConstraintArtifact} from '../../../../shared/model/value-constraint.model';
@@ -125,7 +126,8 @@ describe('ValueConstraintDetailsComponent', () => {
         kind: 'branch',
         label: 'epithelial cell',
         iri: 'http://purl.obolibrary.org/obo/CL_0000066',
-        scope: 'CL · maxDepth: 2',
+        scope: 'CL',
+        maxDepth: 2,
         exclusions: [],
       },
     ]);
@@ -253,7 +255,8 @@ describe('ValueConstraintDetailsComponent', () => {
         kind: 'branch',
         label: 'epithelial cell',
         iri: 'http://purl.obolibrary.org/obo/CL_0000066',
-        scope: 'CL · maxDepth: 2',
+        scope: 'CL',
+        maxDepth: 2,
         exclusions: [],
       },
       {
@@ -346,15 +349,18 @@ describe('ValueConstraintDetailsComponent', () => {
         kind: 'branch',
         label: 'epithelial cell',
         iri: 'http://purl.obolibrary.org/obo/CL_0000066',
-        scope: 'CL · maxDepth: 3',
+        scope: 'CL',
+        maxDepth: 3,
         exclusions: [],
         operatorKey: 'ValueConstraint.BranchOperators.descendantLeaf',
       },
       {
         kind: 'reference',
-        label: 'https://repo.metadatacenter.org/value-constraints/20000000-0000-4000-8000-000000000002',
+        label: '',
         iri: 'https://repo.metadatacenter.org/value-constraints/20000000-0000-4000-8000-000000000002',
-        scope: 'version: 1.2.0',
+        route: ['/', 'value-constraints', 'https://repo.metadatacenter.org/value-constraints/20000000-0000-4000-8000-000000000002'],
+        scope: '',
+        refVersion: '1.2.0',
         exclusions: [],
       },
       {
@@ -388,7 +394,7 @@ describe('ValueConstraintDetailsComponent', () => {
     expect(excluded[0]).toMatchObject({label: 'CD4 T cell', iri: 'http://purl.obolibrary.org/obo/CL_0000624'});
     expect(excluded[1].operatorKey).toBe('ValueConstraint.BranchOperators.descendantOf');
     expect(excluded[2]).toMatchObject({label: 'PR', iri: ''});
-    expect(excluded[3]).toMatchObject({scope: 'version: 2.0.0'});
+    expect(excluded[3]).toMatchObject({refVersion: '2.0.0'});
     expect(excluded[4].operands?.map((operand) => operand.kind)).toEqual(['class', 'reference']);
 
     const yaml = component.toYaml();
@@ -444,13 +450,43 @@ describe('ValueConstraintDetailsComponent', () => {
     }
   });
 
+  it('includes multipleChoice, defaultValue, and quoted version in YAML and formats boolean/IRI defaults', () => {
+    const boolComponent = details({
+      '@id': sampleId,
+      'schema:name': 'Consent flag',
+      'pav:version': '1.0',
+      'schema:schemaVersion': '1.7.0',
+      _valueConstraints: {datatype: 'xsd:boolean', defaultValue: true},
+    } as unknown as ValueConstraintArtifact);
+    expect(boolComponent.formattedDefaultValue).toBe('true');
+    const boolYaml = boolComponent.toYaml();
+    expect(boolYaml).toContain('version: "1.0"');
+    expect(boolYaml).toContain('defaultValue: true');
+
+    const iriComponent = details({
+      '@id': sampleId,
+      'schema:name': 'Cell types',
+      'pav:version': '0.0.1',
+      _valueConstraints: {
+        datatype: 'iri',
+        multipleChoice: true,
+        defaultValue: {'@id': 'http://purl.obolibrary.org/obo/CL_0000066', 'rdfs:label': 'epithelial cell'},
+      },
+    } as unknown as ValueConstraintArtifact);
+    expect(iriComponent.formattedDefaultValue).toBe('epithelial cell (http://purl.obolibrary.org/obo/CL_0000066)');
+    const iriYaml = iriComponent.toYaml();
+    expect(iriYaml).toContain('multipleChoice: true');
+    expect(iriYaml).toContain('defaultValue: {"@id":"http://purl.obolibrary.org/obo/CL_0000066","rdfs:label":"epithelial cell"}');
+  });
+
   describe('rendered', () => {
     const render = async (doc: ValueConstraintArtifact, preview = false) => {
       await TestBed.configureTestingModule({
-        imports: [CommonModule, TranslatePipe, MaterialModule, CedarIconDirective],
+        imports: [CommonModule, RouterLink, TranslatePipe, MaterialModule, CedarIconDirective],
         declarations: [ValueConstraintDetailsComponent, ValueConstraintExpansionComponent],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
         providers: [
+          provideRouter([]),
           provideHttpClient(),
           provideHttpClientTesting(),
           provideTranslateService({loader: provideTranslateLoader(BundledTranslateLoader)}),
@@ -468,9 +504,10 @@ describe('ValueConstraintDetailsComponent', () => {
       const {host, backend} = await render(composedDoc());
       const text = host.textContent?.replace(/\s+/g, ' ') ?? '';
       expect(host.querySelector('.vc-include-inactive')?.textContent).toContain('Includes inactive (obsolete) terms.');
-      expect(text).toContain('Leaf descendant: only descendants without children · CL · maxDepth: 3');
+      expect(text).toContain('Leaf descendant: only descendants without children · CL · Max depth: 3');
       expect(text).toContain('Reference');
-      expect(text).toContain('version: 1.2.0');
+      expect(text).toContain('Version: 1.2.0');
+      expect(host.querySelector('a.vc-ref-link')).not.toBeNull();
       expect(text).toContain('Terms in all of:');
       expect(host.querySelectorAll('.vc-operands li').length).toBe(4);
       expect(host.querySelector('.vc-subsection-title')?.textContent).toContain('Excluded terms');

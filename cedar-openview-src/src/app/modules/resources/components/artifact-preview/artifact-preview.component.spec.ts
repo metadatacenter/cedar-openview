@@ -1,8 +1,12 @@
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {ElementRef} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
-import {of} from 'rxjs';
+import {of, throwError} from 'rxjs';
 import {vi} from 'vitest';
+import {provideTranslateLoader, provideTranslateService, TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {BundledTranslateLoader} from '../../../../i18n/bundled-translate-loader';
+import {MaterialModule} from '../../../material-module';
+import {CedarIconDirective} from '../../../shared/directives/cedar-icon.directive';
 import {CeeConfigService} from '../../../../services/cee-config.service';
 import {CeeLoader} from '../../../../services/cee-loader.service';
 import {RestApiUrlService} from '../../../../services/rest-api-url.service';
@@ -77,6 +81,50 @@ describe('OpenView bound-field preview', () => {
       expect(preview.loading()).toBe(false);
       expect(load).not.toHaveBeenCalled();
       expect(preview.mount.nativeElement.childElementCount).toBe(0);
+    } finally {
+      preview.ngOnDestroy();
+      preview.dialog.nativeElement.remove();
+    }
+  });
+
+  it('renders a value-constraint preview header icon while loading without throwing', async () => {
+    const get = vi.fn(() => throwError(() => new HttpErrorResponse({status: 500})));
+    await TestBed.configureTestingModule({
+      imports: [MaterialModule, TranslatePipe, CedarIconDirective],
+      declarations: [ArtifactPreviewComponent],
+      providers: [
+        provideTranslateService({loader: provideTranslateLoader(BundledTranslateLoader)}),
+        {provide: CeeLoader, useValue: {load: async () => {}}},
+        {provide: CeeConfigService, useValue: {value: {}}},
+        {provide: HttpClient, useValue: {get}},
+        {provide: RestApiUrlService, useValue: {valueConstraint: () => '/constraint'}},
+      ],
+    }).compileComponents();
+    TestBed.inject(TranslateService).use('en');
+    const fixture = TestBed.createComponent(ArtifactPreviewComponent);
+    fixture.componentRef.setInput('resource', {'@id': 'urn:vc', 'schema:name': 'Broken VC', resourceType: 'value-constraint'});
+    expect(() => fixture.detectChanges()).not.toThrow();
+    fixture.destroy();
+  });
+
+  it('reports Preview.TemplateClosed when an instance template returns 403', async () => {
+    const instance = {'@id': 'urn:i', 'schema:isBasedOn': 'urn:t'};
+    const get = vi.fn((url: string) =>
+      url === '/instance' ? of(instance) : throwError(() => new HttpErrorResponse({status: 403})),
+    );
+    TestBed.configureTestingModule({providers: [
+      {provide: CeeLoader, useValue: {load: async () => {}}},
+      {provide: CeeConfigService, useValue: {value: {}}},
+      {provide: HttpClient, useValue: {get}},
+      {provide: RestApiUrlService, useValue: {templateInstance: () => '/instance', template: () => '/template'}},
+    ]});
+    const preview = TestBed.runInInjectionContext(() => new ArtifactPreviewComponent());
+    preview.resource = {'@id': 'urn:i', 'schema:name': 'Meta', resourceType: 'instance'};
+    preview.dialog = new ElementRef(document.body.appendChild(document.createElement('dialog')));
+    preview.mount = new ElementRef(preview.dialog.nativeElement.appendChild(document.createElement('div')));
+    try {
+      await preview.ngAfterViewInit();
+      expect(preview.error()).toBe('Preview.TemplateClosed');
     } finally {
       preview.ngOnDestroy();
       preview.dialog.nativeElement.remove();

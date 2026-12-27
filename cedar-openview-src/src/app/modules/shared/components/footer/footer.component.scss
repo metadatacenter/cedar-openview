@@ -17,6 +17,7 @@
   font-family: inherit;
   font-size: var(--cedar-font-size-large);
   width: 100%;
+  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   margin: var(--cedar-space-3) 0 0;
@@ -71,10 +72,15 @@ img.computational-medicine-logo {
 }
 
 a {
-  color: var(--cedar-text-title);
-  text-decoration: none;
+  color: var(--cedar-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 
   &:hover {
-    text-decoration: underline;
+    text-decoration-thickness: 2px;
   }
+}
+
+a.footer-logo {
+  text-decoration: none;
 }

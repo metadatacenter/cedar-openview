@@ -9,6 +9,7 @@ import {
 } from '../../../../shared/model/value-constraint.model';
 import {displayDate} from '../../../shared/util/display-date';
 import {fileStem, saveFile} from '../../../shared/util/file-download';
+import {openViewRoute} from '../../../../services/cedar-link';
 import {answerRegistry, LIST_SOURCE} from './list-answer';
 
 const KNOWN_GRANULARITIES = new Set(['year', 'month', 'day', 'hour', 'minute', 'second', 'decimalSecond']);
@@ -54,6 +55,12 @@ export interface ControlledTermRow {
   iri: string;
   scope: string;
   exclusions: string[];
+  /** Maximum branch traversal depth when configured. */
+  maxDepth?: number;
+  /** Pinned reference version when not `latest`. */
+  refVersion?: string;
+  /** OpenView router link for a referenced value constraint. */
+  route?: string[];
   /** The translation key describing a branch's stated operator. */
   operatorKey?: string;
   /** The rows of an intersection's operands. */
@@ -165,18 +172,19 @@ export class ValueConstraintDetailsComponent {
         if (item.acronym && item.acronym !== label) scopeParts.push(item.acronym);
         else if (item.source === LIST_SOURCE) scopeParts.push(...answerRegistry(iri));
         else if (item.source && item.source !== label) scopeParts.push(item.source);
-        if (item.maxDepth != null) scopeParts.push(`maxDepth: ${item.maxDepth}`);
         if (item.ontologyVersion) scopeParts.push(`v${item.ontologyVersion}`);
         const exclusions = Array.isArray(item.exclusions)
           ? item.exclusions.filter((ex): ex is string => typeof ex === 'string' && ex.length > 0)
           : [];
-        rows.push({
+        const row: ControlledTermRow = {
           kind,
           label,
           iri,
           scope: scopeParts.join(' · '),
           exclusions,
-        });
+        };
+        if (item.maxDepth != null) row.maxDepth = item.maxDepth;
+        rows.push(row);
       }
     };
     pushRows('ontology', this.rules.ontologies);
@@ -200,7 +208,10 @@ export class ValueConstraintDetailsComponent {
     if (kind === 'reference') {
       const id = typeof entry.id === 'string' ? entry.id : '';
       const version = typeof entry.version === 'string' && entry.version !== 'latest' ? entry.version : '';
-      return {kind, label: id, iri: id, scope: version ? `version: ${version}` : '', exclusions: []};
+      const row: ControlledTermRow = {kind, label: '', iri: id, scope: '', exclusions: []};
+      if (id) row.route = openViewRoute('value-constraint', id);
+      if (version) row.refVersion = version;
+      return row;
     }
     if (kind === 'intersection') {
       // Operands are atomic: an intersection nested in another is not a valid operand.
@@ -231,9 +242,6 @@ export class ValueConstraintDetailsComponent {
       label = entry.termBaseLabel || iri || entry.sourceName || entry.sourceAcronym || '';
       const source = entry.sourceAcronym || entry.sourceName;
       if (source && source !== label) scopeParts.push(source);
-      if (entry.termMaxDepth != null && entry.termMaxDepth > 0) {
-        scopeParts.push(`maxDepth: ${entry.termMaxDepth}`);
-      }
     } else {
       iri = entry.termIri || '';
       label = entry.termDisplayLabel || entry.termLabel || iri;
@@ -252,9 +260,27 @@ export class ValueConstraintDetailsComponent {
       scope: scopeParts.join(' · '),
       exclusions,
     };
+    if (kind === 'branch' && entry.termMaxDepth != null && entry.termMaxDepth > 0) {
+      row.maxDepth = entry.termMaxDepth;
+    }
     const operatorKey = kind === 'branch' && entry.operator ? BRANCH_OPERATOR_KEYS[entry.operator] : undefined;
     if (operatorKey) row.operatorKey = operatorKey;
     return row;
+  }
+
+  /** Human-readable default value across all constraint datatypes, or null when unset. */
+  get formattedDefaultValue(): string | null {
+    const val = this.rules.defaultValue;
+    if (val == null || val === '') return null;
+    if (typeof val === 'object') {
+      const record = val as Record<string, unknown>;
+      const label = typeof record['rdfs:label'] === 'string' ? record['rdfs:label'] : '';
+      const id = typeof record['@id'] === 'string' ? record['@id'] : '';
+      if (label && id) return `${label} (${id})`;
+      if (label || id) return label || id;
+      return JSON.stringify(val);
+    }
+    return String(val);
   }
 
   private granularityEntry(labelKey: string, value: string): RuleEntry {
@@ -354,8 +380,8 @@ export class ValueConstraintDetailsComponent {
     if (doc['schema:identifier']) lines.push(`identifier: ${quote(doc['schema:identifier'])}`);
     if (doc['@id']) lines.push(`id: ${quote(doc['@id'])}`);
     if (doc['bibo:status']) lines.push(`status: ${doc['bibo:status'].replace(/^bibo:/, '')}`);
-    if (doc['pav:version']) lines.push(`version: ${doc['pav:version']}`);
-    if (doc['schema:schemaVersion']) lines.push(`modelVersion: ${doc['schema:schemaVersion']}`);
+    if (doc['pav:version']) lines.push(`version: ${quote(doc['pav:version'])}`);
+    if (doc['schema:schemaVersion']) lines.push(`modelVersion: ${quote(doc['schema:schemaVersion'])}`);
     if (doc['skos:prefLabel']) lines.push(`prefLabel: ${quote(doc['skos:prefLabel'])}`);
     if (Array.isArray(doc['skos:altLabel']) && doc['skos:altLabel'].length > 0) {
       lines.push('altLabels:');
@@ -392,6 +418,7 @@ export class ValueConstraintDetailsComponent {
       if (r.minValue != null) lines.push(`minValue: ${quote(String(r.minValue))}`);
       if (r.maxValue != null) lines.push(`maxValue: ${quote(String(r.maxValue))}`);
     } else if (r.datatype === 'iri') {
+      if (r.multipleChoice) lines.push('multipleChoice: true');
       if (r.includeInactive) lines.push('includeInactive: true');
       if (Array.isArray(r.values) && r.values.length > 0) {
         lines.push('values:');
@@ -426,6 +453,15 @@ export class ValueConstraintDetailsComponent {
           writeSources('class', r.classes);
           writeSources('valueSet', r.valueSets);
         }
+      }
+    }
+    if (r.defaultValue != null && r.defaultValue !== '') {
+      if (typeof r.defaultValue === 'boolean' || typeof r.defaultValue === 'number') {
+        lines.push(`defaultValue: ${r.defaultValue}`);
+      } else if (typeof r.defaultValue === 'string') {
+        lines.push(`defaultValue: ${quote(r.defaultValue)}`);
+      } else {
+        lines.push(`defaultValue: ${JSON.stringify(r.defaultValue)}`);
       }
     }
     if (this.annotationEntries.length > 0) {

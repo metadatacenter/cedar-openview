@@ -7,6 +7,9 @@
       [templateObject]="template"
     ></cedar-embeddable-editor>
   </div>
+  @if (contentReady() && !unreadable) {
+    <app-legend></app-legend>
+  }
 }
 
 @if (unreadable) {

@@ -13,11 +13,19 @@ const TRANSLATIONS: ReadonlyMap<string, TranslationObject> = new Map([
   ['hu', hu],
 ]);
 
+export const SUPPORTED_LANGUAGES = ['en', 'hu'] as const;
+
+export function normalizeLanguage(lang: string | null | undefined): string {
+  const base = (lang ?? '').trim().toLowerCase().split(/[-_]/)[0];
+  return TRANSLATIONS.has(base) ? base : 'en';
+}
+
 @Injectable()
 export class BundledTranslateLoader extends TranslateLoader {
 
   getTranslation(lang: string): Observable<TranslationObject> {
-    const translations = TRANSLATIONS.get(lang);
+    const base = (lang ?? '').trim().toLowerCase().split(/[-_]/)[0];
+    const translations = TRANSLATIONS.get(lang) ?? TRANSLATIONS.get(base);
     return translations ? of(translations) : throwError(() => new Error(`OpenView has no ${lang} translations`));
   }
 }

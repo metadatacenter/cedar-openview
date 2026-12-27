@@ -1,4 +1,5 @@
 import {Injectable} from '@angular/core';
+import {Subscription} from 'rxjs';
 import {DataHandlerDataStatus} from '../modules/shared/model/data-handler-data-status.model';
 import {DataStoreService} from './data-store.service';
 import {DataHandlerDataId} from '../modules/shared/model/data-handler-data-id.model';
@@ -17,6 +18,7 @@ import {ValueConstraintService} from './load-data/value-constraint.service';
 export class DataHandlerService {
 
   private dataIdMap: Map<string, DataHandlerDataStatus>;
+  private subscriptions = new Subscription();
   private successCallback?: Function;
   private errorCallback?: Function;
 
@@ -36,6 +38,8 @@ export class DataHandlerService {
   }
 
   reset(): DataHandlerService {
+    this.subscriptions.unsubscribe();
+    this.subscriptions = new Subscription();
     this.spinner.hide();
     this.dataIdMap.clear();
     this.successCallback = undefined;
@@ -93,7 +97,7 @@ export class DataHandlerService {
   // Transport artifacts remain plain JSON. Adding a class prototype makes CEE ownership checks
   // reject otherwise readable data; exact numeric atoms are preserved as scalar values.
   private loadTemplateField(dataStatus: DataHandlerDataStatus) {
-    this.templateFieldService.getTemplateField(dataStatus.id)
+    const sub = this.templateFieldService.getTemplateField(dataStatus.id)
       ?.subscribe(templateField => {
           this.dataStore.setTemplateField(dataStatus.id, Object.assign({}, templateField));
           this.dataWasLoaded(dataStatus);
@@ -101,10 +105,11 @@ export class DataHandlerService {
         (error) => {
           this.handleLoadError(error, dataStatus);
         });
+    if (sub) this.subscriptions.add(sub);
   }
 
   private loadTemplateElement(dataStatus: DataHandlerDataStatus) {
-    this.templateElementService.getTemplateElement(dataStatus.id)
+    const sub = this.templateElementService.getTemplateElement(dataStatus.id)
       ?.subscribe(templateElement => {
           this.dataStore.setTemplateElement(dataStatus.id, Object.assign({}, templateElement));
           this.dataWasLoaded(dataStatus);
@@ -112,10 +117,11 @@ export class DataHandlerService {
         (error) => {
           this.handleLoadError(error, dataStatus);
         });
+    if (sub) this.subscriptions.add(sub);
   }
 
   private loadTemplate(dataStatus: DataHandlerDataStatus) {
-    this.templateService.getTemplate(dataStatus.id)
+    const sub = this.templateService.getTemplate(dataStatus.id)
       ?.subscribe(template => {
           this.dataStore.setTemplate(dataStatus.id, Object.assign({}, template));
           this.dataWasLoaded(dataStatus);
@@ -123,10 +129,11 @@ export class DataHandlerService {
         (error) => {
           this.handleLoadError(error, dataStatus);
         });
+    if (sub) this.subscriptions.add(sub);
   }
 
   private loadTemplateInstance(dataStatus: DataHandlerDataStatus) {
-    this.templateInstanceService.getTemplateInstance(dataStatus.id)
+    const sub = this.templateInstanceService.getTemplateInstance(dataStatus.id)
       ?.subscribe(templateInstance => {
           this.dataStore.setTemplateInstance(dataStatus.id, Object.assign({}, templateInstance));
           this.dataWasLoaded(dataStatus);
@@ -134,10 +141,11 @@ export class DataHandlerService {
         error => {
           this.handleLoadError(error, dataStatus);
         });
+    if (sub) this.subscriptions.add(sub);
   }
 
   private loadFolderContent(dataStatus: DataHandlerDataStatus) {
-    this.folderContentService.getFolderContent(dataStatus.id, dataStatus.offset)
+    const sub = this.folderContentService.getFolderContent(dataStatus.id, dataStatus.offset)
       ?.subscribe(folderContent => {
           this.dataStore.setFolderContent(dataStatus.id, dataStatus.offset, Object.assign(new FolderContent(), folderContent));
           this.dataWasLoaded(dataStatus);
@@ -145,10 +153,11 @@ export class DataHandlerService {
         (error) => {
           this.handleLoadError(error, dataStatus);
         });
+    if (sub) this.subscriptions.add(sub);
   }
 
   private loadValueConstraint(dataStatus: DataHandlerDataStatus) {
-    this.valueConstraintService.getValueConstraint(dataStatus.id)
+    const sub = this.valueConstraintService.getValueConstraint(dataStatus.id)
       ?.subscribe(valueConstraint => {
           this.dataStore.setValueConstraint(dataStatus.id, Object.assign({}, valueConstraint));
           this.dataWasLoaded(dataStatus);
@@ -156,6 +165,7 @@ export class DataHandlerService {
         (error) => {
           this.handleLoadError(error, dataStatus);
         });
+    if (sub) this.subscriptions.add(sub);
   }
 
   private dataWasLoaded(dataStatus: DataHandlerDataStatus) {

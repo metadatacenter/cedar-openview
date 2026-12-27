@@ -1,4 +1,4 @@
-@if (instance && template && artifactStatus === null) {
+@if (instance && template && templateAndInstance && artifactStatus === null) {
   <div class="instance__container " [hidden]="unreadable">
     <app-artifact-heading [artifact]="instance" kind="instance" [template]="template" [describe]="true"></app-artifact-heading>
     <!-- Both at once, so a refusal of either leaves the editor holding nothing, which is what says it refused. -->
@@ -6,7 +6,7 @@
       #editor
       [eventHandler]="editorHandler"
       [config]="cfg"
-      [templateAndInstanceObject]="{ templateObject: template, instanceObject: instance }"
+      [templateAndInstanceObject]="templateAndInstance"
     ></cedar-embeddable-editor>
   </div>
 }

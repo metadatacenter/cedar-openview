@@ -11,7 +11,7 @@
   position: absolute;
   z-index: var(--cedar-layer-sticky);
   inset-block-start: calc(-1 * var(--cedar-space-1));
-  inset-inline-end: 0;
+  inset-inline-end: var(--cedar-space-1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -27,12 +27,12 @@
   // Leave room for the editor's two expansion buttons, which are as wide as this one.
   &.beside-editor-actions {
     inset-block-start: 0;
-    inset-inline-end: calc(2 * var(--cedar-control-height-authoring));
+    inset-inline-end: calc(2 * var(--cedar-control-height-authoring) + var(--cedar-space-1));
   }
 }
 
 .download-error {
-  margin: 0;
+  margin: 0 calc(var(--cedar-control-height-authoring) + var(--cedar-space-2)) var(--cedar-space-2) 0;
   padding: var(--cedar-space-2) var(--cedar-space-3);
   border-radius: var(--cedar-radius);
   background: var(--cedar-status-error-surface);

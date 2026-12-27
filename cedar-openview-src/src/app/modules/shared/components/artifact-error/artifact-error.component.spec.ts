@@ -54,8 +54,8 @@ describe('ArtifactErrorComponent', () => {
     expect(retry).toHaveBeenCalledOnce();
   });
 
-  it('gives no code when no answer arrived', () => {
-    const {text, tryAgain} = show({kind: 'template', status: 0});
+  it.each([0, 200])('gives no error code for status %i', (status) => {
+    const {text, tryAgain} = show({kind: 'template', status});
     expect(text).not.toContain('Error code');
     expect(tryAgain).not.toBeNull();
   });
