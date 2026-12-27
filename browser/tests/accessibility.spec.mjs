@@ -141,9 +141,13 @@ const SETTLED = [{
   passes: 'axe reports Material menu items overlapped by the overlay container and cannot compute their background; the gate measures painted contrast against the AA threshold on every scan.',
 }, {
   rule: 'color-contrast', states: ['value constraint preview'],
-  target: '.vc-iri', measured: '16.10:1',
-  passes: "The preview scrolls, and axe cannot compute the background of an address that the dialog's edge cuts off. The gate measures the contrast of the part that shows on every scan.",
-}];
+  target: 'td[data-label="Scope"]', measured: '16.10:1',
+  passes: "The preview scrolls, and axe cannot compute the background of the scope cell where the dialog's edge cuts it off. The gate measures the contrast of the part that shows on every scan.",
+}, ...['chromium', 'webkit'].map((browser) => ({
+  rule: 'color-contrast', browser, states: ['value-constraint-page at 375', 'value-constraint-download-menu at 375'],
+  target: '.footer-text > p:nth-child(2)', measured: '15.05:1',
+  passes: 'At 375×1000, omitting the empty Exclusions cell places this footer paragraph across the viewport bottom edge so axe cannot sample below the fold; the gate measures its painted contrast against the AA threshold on every scan.',
+}))];
 
 /**
  * Findings that only a visible change can fix, whether axe reports them as violations or they are

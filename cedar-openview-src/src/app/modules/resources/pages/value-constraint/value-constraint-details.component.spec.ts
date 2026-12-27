@@ -34,7 +34,7 @@ describe('ValueConstraintDetailsComponent', () => {
       {...answer, termIri: cadsr, termLabel: 'ALIVE'},
       {...answer, sourceSystem: 'bioportal', termIri: other, termLabel: 'Other'},
       {...answer, sourceSystem: 'agroportal', termIri: other, termLabel: 'Other'},
-    ]})).toEqual(['caDSR', '', 'LOCAL · agroportal']);
+    ]})).toEqual(['caDSR', '', 'LOCAL · AgroPortal']);
     expect(scopes({classes: [
       {uri: cadsr, source: 'LOCAL', prefLabel: 'ALIVE'},
       {uri: other, source: 'LOCAL', prefLabel: 'Other'},
@@ -514,6 +514,20 @@ describe('ValueConstraintDetailsComponent', () => {
       const {host} = await render(composedDoc(), true);
       expect(host.querySelector('.vc-download-trigger')).toBeNull();
       expect(host.querySelector('.vc-table')).not.toBeNull();
+    });
+
+    it('omits the Exclusions column when no row carries legacy per-source exclusions', async () => {
+      const {host} = await render({
+        '@id': sampleId,
+        'schema:name': 'Plain term',
+        _valueConstraints: {
+          datatype: 'iri',
+          values: [{type: 'class', sourceSystem: 'bioportal', sourceAcronym: 'CL', termIri: 'http://purl.obolibrary.org/obo/CL_0000084', termLabel: 'T cell'}],
+        },
+      } as unknown as ValueConstraintArtifact);
+      const headers = Array.from(host.querySelectorAll('.vc-table thead th')).map((th) => th.textContent?.trim());
+      expect(headers).toEqual(['Type', 'Source', 'IRI', 'Scope']);
+      expect(host.textContent).toContain('CL · BioPortal');
     });
   });
 });

@@ -46,6 +46,18 @@
     background: var(--cedar-surface-subtle);
   }
 
+  th:nth-child(1) {
+    width: 12%;
+  }
+
+  th:nth-child(2) {
+    width: 22%;
+  }
+
+  th:nth-child(3) {
+    width: 44%;
+  }
+
   @media (max-width: 600px) {
     display: block;
 

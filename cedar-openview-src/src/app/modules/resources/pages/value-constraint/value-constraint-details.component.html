@@ -144,7 +144,9 @@
           <th scope="col">{{ 'ValueConstraint.Table.Source' | translate }}</th>
           <th scope="col">{{ 'ValueConstraint.Table.Iri' | translate }}</th>
           <th scope="col">{{ 'ValueConstraint.Table.Scope' | translate }}</th>
-          <th scope="col">{{ 'ValueConstraint.Table.Exclusions' | translate }}</th>
+          @if (hasLegacyExclusions(rows)) {
+            <th scope="col">{{ 'ValueConstraint.Table.Exclusions' | translate }}</th>
+          }
         </tr>
       </thead>
       <tbody>
@@ -196,17 +198,19 @@
                 —
               }
             </td>
-            <td [attr.data-label]="'ValueConstraint.Table.Exclusions' | translate">
-              @if (row.exclusions.length > 0) {
-                <ul class="vc-exclusions">
-                  @for (ex of row.exclusions; track ex) {
-                    <li><code class="vc-iri">{{ ex }}</code></li>
-                  }
-                </ul>
-              } @else {
-                —
-              }
-            </td>
+            @if (hasLegacyExclusions(rows)) {
+              <td [attr.data-label]="'ValueConstraint.Table.Exclusions' | translate">
+                @if (row.exclusions.length > 0) {
+                  <ul class="vc-exclusions">
+                    @for (ex of row.exclusions; track ex) {
+                      <li><code class="vc-iri">{{ ex }}</code></li>
+                    }
+                  </ul>
+                } @else {
+                  —
+                }
+              </td>
+            }
           </tr>
         }
       </tbody>

@@ -24,6 +24,19 @@ const BRANCH_OPERATOR_KEYS: Record<string, string> = {
   'descendant-leaf': 'ValueConstraint.BranchOperators.descendantLeaf',
 };
 
+const SOURCE_SYSTEM_LABELS: Record<string, string> = {
+  bioportal: 'BioPortal',
+  'bioportal-current': 'BioPortal',
+  agroportal: 'AgroPortal',
+  ecoportal: 'EcoPortal',
+  ols: 'OLS',
+  cadsr: 'caDSR',
+};
+
+function formatSourceSystem(system: string): string {
+  return SOURCE_SYSTEM_LABELS[system.toLowerCase()] ?? system;
+}
+
 /** Whether a list defines this answer itself, so that it belongs to no vocabulary and has no release. */
 function definedByTheList(entry: ValueConstraintCodedEntry): boolean {
   return (
@@ -121,6 +134,11 @@ export class ValueConstraintDetailsComponent {
   /** Whether the expansion preview applies, which it does to a controlled-term constraint. */
   get showExpansionPreview(): boolean {
     return this.isControlledTerm && !!this.valueConstraint['@id'];
+  }
+
+  /** Whether any row carries legacy per-source exclusions so the Exclusions column is meaningful. */
+  hasLegacyExclusions(rows: ControlledTermRow[]): boolean {
+    return rows.some((row) => row.exclusions.length > 0);
   }
 
   /** The rows of the coded `exclude` list, whose terms are removed from those the values admit. */
@@ -224,7 +242,7 @@ export class ValueConstraintDetailsComponent {
       else if (source && source !== label) scopeParts.push(source);
     }
 
-    if (entry.sourceSystem && !definedByTheList(entry)) scopeParts.push(entry.sourceSystem);
+    if (entry.sourceSystem && !definedByTheList(entry)) scopeParts.push(formatSourceSystem(entry.sourceSystem));
     if (versionLabel) scopeParts.push(versionLabel);
 
     const row: ControlledTermRow = {
