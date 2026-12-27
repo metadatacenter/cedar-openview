@@ -2,7 +2,6 @@
   "showTemplateDescription": true,
   "terminologyBaseUrl": "https://terminology.{{cedarDomain}}/",
   "bridgeBaseUrl": "https://bridge.{{cedarDomain}}/",
-  "defaultLanguage": "en",
   "fallbackLanguage": "en",
   "readOnlyMode": true,
   "showDownloadMenu": true

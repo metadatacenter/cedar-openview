@@ -134,3 +134,18 @@ for (const language of Object.keys(TOOLTIPS))
       await page.locator(selector).first().hover();
       await expect(page.locator('.mat-mdc-tooltip')).toHaveText(TOOLTIPS[language][name]);
     });
+
+// The editor draws the form and the field, and takes its language from the page.
+for (const [language, type, menu] of [['en', 'Text', 'Download'], ['hu', 'Szöveg', 'Letöltés']]) {
+  test(`the field an item shows is in the page's language, ${language}`, async ({ page }) => {
+    await page.addInitScript((choice) => localStorage.setItem('language', choice), language);
+    await scenarios['field-page'](page);
+    await expect(page.locator('cedar-embeddable-field .cee-field-type')).toHaveText(type);
+  });
+
+  test(`the form a template shows is in the page's language, ${language}`, async ({ page }) => {
+    await page.addInitScript((choice) => localStorage.setItem('language', choice), language);
+    await scenarios['template-page'](page);
+    await expect(page.locator('cedar-embeddable-editor').getByRole('button', { name: menu }).first()).toBeVisible();
+  });
+}
