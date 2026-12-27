@@ -40,6 +40,34 @@ for (const { kind, file, yaml } of [
   });
 }
 
+for (const kind of ['element', 'field']) {
+  test(`a YAML failure on a narrow ${kind} page leaves the download button clear of the alert`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await scenarios[`${kind}-page`](page);
+    const button = page.locator('.download-trigger');
+    const alert = page.locator('.download-error');
+    await expect(alert).toHaveCount(0);
+    // Restoring focus can scroll the page. Compare the button with its own row.
+    const inset = () => button.evaluate(node =>
+      node.parentElement.getBoundingClientRect().right - node.getBoundingClientRect().right);
+    const original = await inset();
+
+    // The first YAML request loads its writer on demand. Fail that import after the page has drawn.
+    await button.click();
+    await page.route('**/*.js', route => route.abort());
+    await page.getByRole('menuitem', { name: 'Download YAML', exact: true }).click();
+    await expect(alert).toBeVisible();
+    await page.unroute('**/*.js');
+    const message = await alert.boundingBox();
+    expect(message.x + message.width).toBeLessThanOrEqual((await button.boundingBox()).x);
+
+    const json = await save(page, 'Download JSON Schema');
+    expect(JSON.parse(json.text)).toEqual(fixture(kind));
+    await expect(alert).toHaveCount(0);
+    expect(await inset()).toBe(original);
+  });
+}
+
 for (const width of [375, 1000])
   test(`the download button stands clear of the form at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

@@ -2,7 +2,7 @@
   mat-icon-button
   type="button"
   class="download-trigger"
-  [class.beside-editor-actions]="kind === 'element'"
+  [class.beside-editor-actions]="kind === 'element' && !failed"
   [matMenuTriggerFor]="downloadMenu"
   [attr.aria-label]="'ValueConstraint.Actions.Download' | translate"
   [matTooltip]="'ValueConstraint.Actions.Download' | translate"

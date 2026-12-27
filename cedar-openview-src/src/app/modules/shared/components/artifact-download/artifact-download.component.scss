@@ -32,7 +32,10 @@
 }
 
 .download-error {
-  margin: 0 calc(var(--cedar-control-height-authoring) + var(--cedar-space-2)) var(--cedar-space-2) 0;
+  // Keep the alert within the width left by the download control and its gutter.
+  box-sizing: border-box;
+  max-inline-size: calc(100% - var(--cedar-control-height-authoring) - var(--cedar-space-2));
+  margin: 0 0 var(--cedar-space-2);
   padding: var(--cedar-space-2) var(--cedar-space-3);
   border-radius: var(--cedar-radius);
   background: var(--cedar-status-error-surface);
