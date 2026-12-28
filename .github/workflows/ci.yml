@@ -23,7 +23,8 @@ jobs:
 
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # A passing run takes up to 18 minutes. One with failures still runs every case, and each takes longer.
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: cedar-openview-src
