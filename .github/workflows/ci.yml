@@ -53,6 +53,14 @@ jobs:
           ./node_modules/.bin/playwright install --with-deps chromium firefox webkit
           npm test
 
+      - name: Upload visual diagnostics
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: openview-browser-results
+          path: browser/test-results/
+          if-no-files-found: ignore
+
       # Vitest runs the specs in headless Chromium, which the icon layout checks need.
       - name: Test shared icons and application rendering
         run: |
