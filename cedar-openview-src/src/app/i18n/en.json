@@ -1,7 +1,8 @@
 {
   "App": {
     "NavTitle": "CEDAR OpenView",
-    "WindowTitle": "CEDAR OpenView"
+    "WindowTitle": "CEDAR OpenView",
+    "Loading": "Loading…"
   },
   "Home": {
     "Shows": "OpenView shows folders, templates, elements, fields, value constraints and metadata that their owners have made public in CEDAR. Anyone can see them without an account.",
@@ -107,6 +108,8 @@
     "Doi": "DOI",
     "Rrid": "RRID",
     "NihGrant": "NIH Grant",
+    "Pfas": "PFAS",
+    "PubMed": "PubMed",
     "Required": "Required"
   },
   "Footer": {

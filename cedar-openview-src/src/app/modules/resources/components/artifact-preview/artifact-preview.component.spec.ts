@@ -130,4 +130,31 @@ describe('OpenView bound-field preview', () => {
       preview.dialog.nativeElement.remove();
     }
   });
+
+  it('hides the template description when previewing an instance and falls back for unnamed resources', async () => {
+    const instance = {'@id': 'urn:i', 'schema:isBasedOn': 'urn:t'};
+    const template = {'@id': 'urn:t', 'schema:description': 'Template desc'};
+    const get = vi.fn((url: string) => of(url === '/instance' ? instance : template));
+    TestBed.configureTestingModule({providers: [
+      {provide: CeeLoader, useValue: {load: async () => {}}},
+      {provide: CeeConfigService, useValue: {value: {}}},
+      {provide: HttpClient, useValue: {get}},
+      {provide: RestApiUrlService, useValue: {templateInstance: () => '/instance', template: () => '/template'}},
+    ]});
+    const preview = TestBed.runInInjectionContext(() => new ArtifactPreviewComponent());
+    preview.resource = {'@id': 'urn:i', 'schema:name': null, resourceType: 'instance'};
+    preview.dialog = new ElementRef(document.body.appendChild(document.createElement('dialog')));
+    preview.mount = new ElementRef(preview.dialog.nativeElement.appendChild(document.createElement('div')));
+    const registered = vi.spyOn(customElements, 'get').mockReturnValue(HTMLElement);
+    try {
+      expect(preview.name).toBe('Untitled');
+      await preview.ngAfterViewInit();
+      const viewer = preview.mount.nativeElement.querySelector('cedar-embeddable-editor') as any;
+      expect(viewer.config.showTemplateDescription).toBe(false);
+    } finally {
+      registered.mockRestore();
+      preview.ngOnDestroy();
+      preview.dialog.nativeElement.remove();
+    }
+  });
 });

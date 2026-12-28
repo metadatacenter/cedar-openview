@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {normalizeLanguage} from '../i18n/bundled-translate-loader';
+import {normalizeLanguage, SUPPORTED_LANGUAGES} from '../i18n/bundled-translate-loader';
 
 @Injectable({
   providedIn: 'root'
@@ -19,7 +19,13 @@ export class LocalSettingsService {
       stored = null;
     }
     if (stored) return normalizeLanguage(stored);
-    const navLang = typeof navigator !== 'undefined' ? (navigator.languages?.[0] ?? navigator.language) : 'en';
-    return normalizeLanguage(navLang);
+    if (typeof navigator !== 'undefined') {
+      const candidates = navigator.languages?.length ? navigator.languages : [navigator.language];
+      for (const candidate of candidates) {
+        const base = (candidate ?? '').trim().toLowerCase().split(/[-_]/)[0];
+        if ((SUPPORTED_LANGUAGES as readonly string[]).includes(base)) return base;
+      }
+    }
+    return 'en';
   }
 }

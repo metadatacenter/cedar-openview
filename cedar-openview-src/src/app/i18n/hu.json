@@ -1,7 +1,8 @@
 {
   "App": {
     "NavTitle": "CEDAR OpenView",
-    "WindowTitle": "CEDAR OpenView"
+    "WindowTitle": "CEDAR OpenView",
+    "Loading": "Betöltés…"
   },
   "Home": {
     "Shows": "Az OpenView azokat a mappákat, sablonokat, elemeket, mezőket, értékkorlátokat és metaadatokat mutatja meg, amelyeket a tulajdonosuk nyilvánossá tett a CEDAR-ban. Bárki megtekintheti őket, fiók nélkül is.",
@@ -107,6 +108,8 @@
     "Doi": "DOI",
     "Rrid": "RRID",
     "NihGrant": "NIH-támogatás",
+    "Pfas": "PFAS",
+    "PubMed": "PubMed",
     "Required": "Kötelező"
   },
   "Footer": {

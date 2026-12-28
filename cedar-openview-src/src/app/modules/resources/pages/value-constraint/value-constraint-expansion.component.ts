@@ -320,10 +320,13 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
     let total = 0;
     let totalCapped = false;
     let offset = 0;
+    // Snapshot the query inputs once so changing filter/activeOnly/lang mid-download never mixes pages.
+    const snapshot = this.params(0, EXPANSION_DOWNLOAD_PAGE_SIZE);
+    const id = this.valueConstraintId;
     while (members.length < this.downloadRowLimit) {
       const limit = Math.min(EXPANSION_DOWNLOAD_PAGE_SIZE, this.downloadRowLimit - members.length);
       const page = normalizeExpansionResponse(
-        await firstValueFrom(this.expansion.expand(this.valueConstraintId, this.params(offset, limit))),
+        await firstValueFrom(this.expansion.expand(id, {...snapshot, offset, limit})),
       );
       for (const diagnostic of page.diagnostics) {
         if (!diagnostics.includes(diagnostic)) diagnostics.push(diagnostic);

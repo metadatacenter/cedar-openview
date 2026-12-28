@@ -94,7 +94,8 @@ export class FolderContentComponent extends CedarPageComponent implements OnInit
 
   /** The folder's name, which ends its path. */
   get name(): string {
-    return this.folderContents?.folder?.['schema:name'] ?? this.folderContents?.pathInfo.at(-1)?.['schema:name'] ?? '';
+    const raw = this.folderContents?.folder?.['schema:name'] ?? this.folderContents?.pathInfo.at(-1)?.['schema:name'];
+    return raw?.trim() ? raw : this.unnamedLabel();
   }
 
   get description(): string {
@@ -120,10 +121,19 @@ export class FolderContentComponent extends CedarPageComponent implements OnInit
     return Math.max(0, this.folderContents?.totalCount ?? 0);
   }
 
+  /** Accessible label for an ancestor folder breadcrumb segment. */
+  folderLabel(folder: FolderPathSegment): string {
+    const raw = folder['schema:name'];
+    return raw?.trim() ? raw : this.unnamedLabel();
+  }
+
   /** Accessible label for a folder entry, falling back when `schema:name` is missing. */
   resourceLabel(resource: FolderResource): string {
     const raw = resource['schema:name']?.trim();
-    if (raw) return raw;
+    return raw || this.unnamedLabel();
+  }
+
+  private unnamedLabel(): string {
     const translated = this.translate.instant('FolderContent.Unnamed');
     return translated && translated !== 'FolderContent.Unnamed' ? translated : 'Untitled';
   }

@@ -27,6 +27,7 @@ export abstract class CedarPageComponent extends CedarBase {
     dataHandler: DataHandlerService
   ) {
     super(router, route, dataStore, dataHandler);
+    this.presentationLifetime.onDestroy(() => this.dataHandler.reset());
   }
 
   /** Begin reading what the page shows, for the first time or again after a failure. */

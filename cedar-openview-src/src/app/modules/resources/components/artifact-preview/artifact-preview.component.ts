@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {firstValueFrom} from 'rxjs';
+import {TranslateService} from '@ngx-translate/core';
 import type {CedarEmbeddableFieldConfig, CeeEventHandler, CeeJsonObject} from 'cedar-embeddable-editor';
 import {FolderResource} from '../../../../shared/model/folder-content.model';
 import {ValueConstraintArtifact} from '../../../../shared/model/value-constraint.model';
@@ -61,6 +62,7 @@ export class ArtifactPreviewComponent implements AfterViewInit, OnDestroy {
   private readonly ceeConfig = inject(CeeConfigService);
   private readonly zone = inject(NgZone);
   private readonly injector = inject(Injector);
+  private readonly translate = inject(TranslateService, {optional: true});
 
   readonly loading = signal(true);
   /** The translation key of what went wrong, or null while nothing has. */
@@ -77,7 +79,10 @@ export class ArtifactPreviewComponent implements AfterViewInit, OnDestroy {
   private revealFocusTarget: 'close' | 'tryOut' = 'close';
 
   get name(): string {
-    return this.resource['schema:name'] ?? '';
+    const raw = this.resource['schema:name']?.trim();
+    if (raw) return raw;
+    const translated = this.translate?.instant('FolderContent.Unnamed');
+    return translated && translated !== 'FolderContent.Unnamed' ? translated : 'Untitled';
   }
 
   async ngAfterViewInit() {
@@ -214,7 +219,7 @@ export class ArtifactPreviewComponent implements AfterViewInit, OnDestroy {
         ...shared,
         showDownloadMenu: false,
         showExpandCollapseAll: false,
-        showTemplateDescription: true,
+        showTemplateDescription: this.resource.resourceType !== 'instance',
       };
       this.mount.nativeElement.replaceChildren(viewer);
       if (this.resource.resourceType === 'instance') {
