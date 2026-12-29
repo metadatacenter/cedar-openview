@@ -42,7 +42,7 @@
     "@angular/compiler-cli": "~22.3.0",
     "@angular/language-service": "~22.3.0",
     "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261228.200d93fe",
-    "@types/node": "^24.3.0",
+    "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "^5.1.2",
     "chokidar": "^6.0.0",
     "istanbul-lib-instrument": "^6.0.3",
