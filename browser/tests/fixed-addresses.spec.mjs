@@ -25,7 +25,7 @@ const PAGES = {
   },
   instance: {
     answers: { '/template-instances/0b6e4d1a-93f2-4c57-8a1e-6d2f7c9b4e13': fixture('instance'), [TEMPLATE]: fixture('template') },
-    shown: editorHeading,
+    shown: (page) => page.locator('app-artifact-heading h1'),
   },
 };
 

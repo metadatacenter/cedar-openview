@@ -1,12 +1,16 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  ElementRef,
   inject,
+  Injector,
   Input,
   OnChanges,
   OnDestroy,
   SimpleChanges,
+  ViewChild,
 } from '@angular/core';
 import {firstValueFrom, Subscription} from 'rxjs';
 import {TranslateService} from '@ngx-translate/core';
@@ -16,6 +20,8 @@ import {
   ValueConstraintExpansionParams,
   ValueConstraintExpansionResponse,
 } from '../../../../shared/model/value-constraint.model';
+import {fileStem, saveFile} from '../../../shared/util/file-download';
+import {answerRegistry, LIST_SOURCE} from './list-answer';
 
 /** Terms one preview page shows. */
 export const EXPANSION_PAGE_SIZE = 50;
@@ -112,6 +118,10 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
   @Input() valueConstraintName = '';
   /** Whether the rules admit inactive terms, which is when restricting to active ones means anything. */
   @Input() includeInactive = false;
+  /** Whether rendered inside a folder preview modal, which omits file exports. */
+  @Input() preview = false;
+  /** The line that says which terms are on show, above the first of them. */
+  @ViewChild('range') range?: ElementRef<HTMLElement>;
 
   readonly pageSize = EXPANSION_PAGE_SIZE;
   readonly downloadRowLimit = EXPANSION_DOWNLOAD_ROW_LIMIT;
@@ -133,6 +143,7 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
 
   private readonly expansion = inject(ValueConstraintExpansionService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly injector = inject(Injector);
   private readonly translate = inject(TranslateService);
   private pageRequest?: Subscription;
   private readonly langChanges: Subscription;
@@ -175,6 +186,31 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
     this.load();
   }
 
+  /** Resets an active filter when the user clears the search box (including via the native `×` button). */
+  onFilterInput(value: string): void {
+    if (value === '' && this.filter !== '') {
+      this.applyFilter('');
+    }
+  }
+
+  /** Handles the native search-input clear event (`×` button or Escape). */
+  onFilterSearch(value: string): void {
+    const trimmed = value.trim();
+    if (trimmed !== this.filter) {
+      this.applyFilter(trimmed);
+    }
+  }
+
+  /** Locale-aware integer formatting (e.g. `5,000` in English, `5 000` in Hungarian). */
+  formatNumber(value: number): string {
+    const lang = (this.translate.getCurrentLang() || this.translate.getFallbackLang() || 'en').trim() || 'en';
+    try {
+      return new Intl.NumberFormat(lang).format(value);
+    } catch {
+      return String(value);
+    }
+  }
+
   setActiveOnly(value: boolean): void {
     this.activeOnly = value;
     this.offset = 0;
@@ -183,14 +219,22 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
 
   previous(): void {
     if (!this.hasPrevious) return;
-    this.offset = Math.max(0, this.offset - this.pageSize);
-    this.load();
+    this.turnTo(Math.max(0, this.offset - this.pageSize));
   }
 
   next(): void {
     if (!this.hasNext) return;
-    this.offset += this.pageSize;
-    this.load();
+    this.turnTo(this.offset + this.pageSize);
+  }
+
+  /** Show another page of terms and take the reader to its beginning, which is above the pager. */
+  private turnTo(offset: number): void {
+    this.offset = offset;
+    this.load(() => afterNextRender(() => {
+      const range = this.range?.nativeElement;
+      range?.focus({preventScroll: true});
+      range?.scrollIntoView({block: 'start'});
+    }, {injector: this.injector}));
   }
 
   get members(): ExpandedTermMember[] {
@@ -223,6 +267,10 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
 
   /** The source column: the acronym, then the system where it says something more. */
   sourceOf(member: ExpandedTermMember): {acronym: string; system: string} {
+    // An answer the constraint itself defines is read from no release and belongs to no vocabulary.
+    if (member.sourceAcronym === LIST_SOURCE && !member.version && !member.system) {
+      return {acronym: answerRegistry(member.iri)[0] ?? '', system: ''};
+    }
     const acronym = member.sourceAcronym ?? '';
     const system = member.system && member.system !== acronym ? member.system : '';
     return {acronym, system};
@@ -237,7 +285,7 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
     try {
       const result = await this.collect();
       if (generation !== this.generation) return;
-      const stem = this.fileStem();
+      const stem = `${fileStem(this.valueConstraintName)}-expanded-terms`;
       if (format === 'csv') {
         this.saveFile(expansionMembersToCsv(result.members), 'text/csv;charset=utf-8', `${stem}.csv`);
       } else {
@@ -272,10 +320,13 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
     let total = 0;
     let totalCapped = false;
     let offset = 0;
+    // Snapshot the query inputs once so changing filter/activeOnly/lang mid-download never mixes pages.
+    const snapshot = this.params(0, EXPANSION_DOWNLOAD_PAGE_SIZE);
+    const id = this.valueConstraintId;
     while (members.length < this.downloadRowLimit) {
       const limit = Math.min(EXPANSION_DOWNLOAD_PAGE_SIZE, this.downloadRowLimit - members.length);
       const page = normalizeExpansionResponse(
-        await firstValueFrom(this.expansion.expand(this.valueConstraintId, this.params(offset, limit))),
+        await firstValueFrom(this.expansion.expand(id, {...snapshot, offset, limit})),
       );
       for (const diagnostic of page.diagnostics) {
         if (!diagnostics.includes(diagnostic)) diagnostics.push(diagnostic);
@@ -301,22 +352,7 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
   }
 
   /** Hands a finished download to the browser. */
-  protected saveFile(content: string, type: string, fileName: string): void {
-    const url = URL.createObjectURL(new Blob([content], {type}));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
-  private fileStem(): string {
-    const slug = (this.valueConstraintName || 'value-constraint')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '') || 'value-constraint';
-    return `${slug}-expanded-terms`;
-  }
+  protected saveFile = saveFile;
 
   private params(offset: number, limit: number): ValueConstraintExpansionParams {
     const params: ValueConstraintExpansionParams = {limit, offset};
@@ -327,7 +363,7 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
     return params;
   }
 
-  private load(): void {
+  private load(shown?: () => void): void {
     this.pageRequest?.unsubscribe();
     this.loading = true;
     this.errorStatus = null;
@@ -338,6 +374,7 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
           this.response = normalizeExpansionResponse(raw);
           this.loading = false;
           this.changeDetector.markForCheck();
+          shown?.();
         },
         error: (error: {status?: number}) => {
           this.response = null;

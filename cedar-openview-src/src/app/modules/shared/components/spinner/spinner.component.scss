@@ -1,12 +1,17 @@
 @use '@org.metadatacenter/cedar-design-tokens/patterns';
 
 .loading-spinner {
-  position: absolute;
+  position: fixed;
   left: 50%;
   top: 50%;
+  transform: translate(-50%, -50%);
   z-index: var(--cedar-layer-overlay);
 }
 
 .loader {
   @include patterns.spinner;
+}
+
+.sr-only {
+  @include patterns.visually-hidden;
 }

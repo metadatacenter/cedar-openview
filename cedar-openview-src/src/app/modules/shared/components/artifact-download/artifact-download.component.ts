@@ -1,0 +1,54 @@
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, Input} from '@angular/core';
+import {JsonSourcePolicy} from 'cedar-model-typescript-library/policy';
+import {CedarArtifact} from '../../../../shared/model/cedar-artifact.model';
+import {fileStem, saveFile} from '../../util/file-download';
+
+/**
+ * The download menu of an element or field page.
+ *
+ * The file is the stored artifact. An element reaches the CEDAR Embeddable Editor as a transient
+ * template, so the editor's own download menu would save that template instead and stays hidden.
+ */
+@Component({
+  selector: 'app-artifact-download',
+  templateUrl: './artifact-download.component.html',
+  styleUrls: ['./artifact-download.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
+})
+export class ArtifactDownloadComponent {
+  private readonly changeDetector = inject(ChangeDetectorRef);
+
+  @Input({required: true}) artifact!: CedarArtifact;
+  @Input({required: true}) kind!: 'element' | 'field';
+
+  /** Whether the last attempt to write the artifact as YAML failed. */
+  failed = false;
+
+  downloadJson(): void {
+    this.failed = false;
+    saveFile(JsonSourcePolicy.stringify(this.artifact, 2), 'application/json', `${this.stem()}.json`);
+  }
+
+  async downloadYaml(compact = false): Promise<void> {
+    this.failed = false;
+    try {
+      const yaml = await this.toYaml(compact);
+      saveFile(yaml, 'application/yaml', `${this.stem()}${compact ? '-compact' : ''}.yaml`);
+    } catch {
+      this.failed = true;
+    }
+    this.changeDetector.markForCheck();
+  }
+
+  /** The library that reads and writes CEDAR YAML is large, so it loads when a visitor first asks for it. */
+  private async toYaml(compact: boolean): Promise<string> {
+    const {artifactYaml} = await import('./artifact-yaml');
+    return artifactYaml(JsonSourcePolicy.clone(this.artifact), this.kind, compact);
+  }
+
+  /** The artifact's own name and its kind. */
+  private stem(): string {
+    return `${fileStem(this.artifact['schema:name'])}-${this.kind}`;
+  }
+}

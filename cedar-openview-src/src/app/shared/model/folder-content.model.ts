@@ -9,8 +9,17 @@ export interface FolderResource {
   'bibo:status'?: 'bibo:draft' | 'bibo:published';
 }
 
+/** One folder on the way to an open folder. A server older than this page leaves out its identifier. */
+export interface FolderPathSegment {
+  '@id'?: string;
+  'schema:name': string | null;
+}
+
 export class FolderContent {
-  pathInfo: any;
+  /** The folder itself. A server older than this page leaves it out. */
+  folder?: {'@id': string; 'schema:name': string | null; 'schema:description'?: string};
+  /** The folders from the highest public one to this folder, which comes last. */
+  pathInfo: FolderPathSegment[] = [];
   resources: FolderResource[] = [];
   totalCount: number = -1;
 }

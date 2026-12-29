@@ -1,0 +1,9 @@
+/// The width a page's content, its legend and its footer share, so that their left edges line up.
+@mixin page-column {
+  width: min(calc(100% - 2 * var(--cedar-space-4)), 936px);
+  max-width: 936px;
+
+  @media only screen and (max-width: 600px) {
+    width: calc(100% - 2 * var(--cedar-space-3));
+  }
+}

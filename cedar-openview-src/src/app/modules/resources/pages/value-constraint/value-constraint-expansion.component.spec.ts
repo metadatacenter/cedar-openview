@@ -61,12 +61,13 @@ describe('ValueConstraintExpansionComponent', () => {
   const text = (): string => host().textContent?.replace(/\s+/g, ' ') ?? '';
   const query = <T extends Element = HTMLElement>(selector: string) => host().querySelector<T>(selector) as T | null;
 
-  const create = (inputs: {includeInactive?: boolean} = {}) => {
+  const create = (inputs: {includeInactive?: boolean; preview?: boolean} = {}) => {
     fixture = TestBed.createComponent(ValueConstraintExpansionComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('valueConstraintId', sampleId);
     fixture.componentRef.setInput('valueConstraintName', 'Epithelial cell types');
     fixture.componentRef.setInput('includeInactive', inputs.includeInactive ?? false);
+    fixture.componentRef.setInput('preview', inputs.preview ?? false);
     saveFile = vi.fn();
     (component as unknown as {saveFile: typeof saveFile}).saveFile = saveFile;
     fixture.detectChanges();
@@ -184,6 +185,18 @@ describe('ValueConstraintExpansionComponent', () => {
     TestBed.inject(TranslateService).use('hu');
     fixture.detectChanges();
     flush(expectPage({limit: '50', offset: '0', lang: 'hu'}), page());
+  });
+
+  it('names caDSR as the source of a permissible value, and no source for another answer the constraint defines', () => {
+    create();
+    const own = {code: null, system: null, version: null, sourceAcronym: 'LOCAL'} as Partial<ExpandedTermMember>;
+    open(page({members: [
+      member(1, {...own, iri: 'https://repo.metadatacenter.org/cadsr/value-domains/1/codes/Alive'}),
+      member(2, {...own, iri: 'https://example.org/values/other'}),
+    ]}));
+    const sources = [...host().querySelectorAll('.vc-expansion-table tbody tr')]
+      .map((row) => row.querySelectorAll('td')[2].textContent?.trim());
+    expect(sources).toEqual(['caDSR', '—']);
   });
 
   it('renders each member with its label, obsolete badge, code, source and IRI, and the range shown', () => {
@@ -399,7 +412,7 @@ describe('ValueConstraintExpansionComponent', () => {
     expect(saveFile).toHaveBeenCalledTimes(1);
     const [content, type, name] = saveFile.mock.calls[0];
     expect(type).toBe('text/csv;charset=utf-8');
-    expect(name).toBe('epithelial-cell-types-expanded-terms.csv');
+    expect(name).toBe('Epithelial-cell-types-expanded-terms.csv');
     const lines = (content as string).split('\r\n');
     expect(lines[0]).toBe('iri,code,display,system,version,inactive,sourceAcronym');
     expect(lines.length).toBe(452);
@@ -418,7 +431,7 @@ describe('ValueConstraintExpansionComponent', () => {
 
     const [content, type, name] = saveFile.mock.calls[0];
     expect(type).toBe('application/json;charset=utf-8');
-    expect(name).toBe('epithelial-cell-types-expanded-terms.json');
+    expect(name).toBe('Epithelial-cell-types-expanded-terms.json');
     const json = JSON.parse(content as string);
     expect(json).toMatchObject({status: 'complete', total: 7000, totalCapped: false, truncated: true, diagnostics: []});
     expect(json.members.length).toBe(5000);
@@ -462,6 +475,29 @@ describe('ValueConstraintExpansionComponent', () => {
     expect(query('.vc-expansion-error')!.textContent).toContain('Could not download the expanded terms.');
     expect(query('.vc-expansion-table')).not.toBeNull();
     expect(query<HTMLButtonElement>('.vc-expansion-download-csv')!.disabled).toBe(false);
+  });
+
+  it('hides CSV and JSON downloads in folder preview mode', () => {
+    create({preview: true});
+    open(pageOf(0, 50, 120));
+    expect(query('.vc-expansion-table')).not.toBeNull();
+    expect(query('.vc-expansion-downloads')).toBeNull();
+  });
+
+  it('resets the active filter when the search input is cleared', () => {
+    create();
+    open();
+    const input = query<HTMLInputElement>('.vc-expansion-filter')!;
+    input.value = 'cell';
+    query<HTMLButtonElement>('.vc-expansion-submit')!.click();
+    fixture.detectChanges();
+    flush(expectPage({filter: 'cell', limit: '50', offset: '0'}), page());
+
+    input.value = '';
+    input.dispatchEvent(new Event('search'));
+    fixture.detectChanges();
+    flush(expectPage({limit: '50', offset: '0'}), page());
+    expect(component.filter).toBe('');
   });
 
   it('closes and forgets the preview when the page moves to another value constraint', () => {

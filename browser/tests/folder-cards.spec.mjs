@@ -113,7 +113,9 @@ for (const kind of Object.keys(ARTIFACTS))
     await trigger.click();
     const dialog = preview(page);
     await expect(dialog).not.toHaveClass(/is-preparing/);
-    await expect(dialog.getByRole('heading', { level: 2 })).toHaveText(name(kind));
+    const heading = dialog.getByRole('heading', { level: 2 });
+    await expect(heading).toHaveText(name(kind));
+    await expect(heading.getByRole('img', { name: kind[0].toUpperCase() + kind.slice(1), exact: true })).toBeVisible();
     await expect(dialog.getByRole('alert')).toHaveCount(0);
     await expect(dialog.locator(kind === 'field' ? 'cedar-embeddable-field' : 'cedar-embeddable-editor')).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Close preview' })).toBeFocused();

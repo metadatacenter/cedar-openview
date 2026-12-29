@@ -1,4 +1,4 @@
-import {of} from 'rxjs';
+import {of, Subject} from 'rxjs';
 import {JsonSourcePolicy} from 'cedar-model-typescript-library/policy';
 import {DataHandlerService} from './data-handler.service';
 import {DataStoreService} from './data-store.service';
@@ -28,4 +28,18 @@ describe('OpenView artifact ownership', () => {
       expect(JsonSourcePolicy.stringify(artifact)).toBe(source);
     });
   }
+
+  it('unsubscribes in-flight loads on reset so stale responses never invoke callbacks', () => {
+    const pending = new Subject<Record<string, unknown>>();
+    const store = new DataStoreService();
+    const loader = {getTemplate: () => pending.asObservable()};
+    const args = [store, {show() {}, hide() {}}, {}, {}, loader, {}, {}, {}] as unknown as ConstructorParameters<typeof DataHandlerService>;
+    const handler = new DataHandlerService(...args);
+    let called = false;
+    handler.requireId(DataHandlerDataId.TEMPLATE, 'old').load(() => {called = true;});
+    handler.reset();
+    pending.next({'@id': 'urn:old'});
+    expect(called).toBe(false);
+    expect(store.getTemplate('old')).toBeUndefined();
+  });
 });

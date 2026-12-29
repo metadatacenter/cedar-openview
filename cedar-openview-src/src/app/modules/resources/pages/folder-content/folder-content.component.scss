@@ -32,10 +32,39 @@
   }
 }
 
-.folder-path {
-  @include patterns.breadcrumbs($size: heading);
+.folder-heading {
   padding-bottom: var(--cedar-space-3);
   border-bottom: 1px solid var(--cedar-border-rule);
+}
+
+.folder-path {
+  @include patterns.breadcrumbs($size: heading);
+
+  a {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      @include controls.focus-ring;
+    }
+  }
+}
+
+// The page's title is the last step of the path, and is drawn as one.
+.folder-name {
+  margin: 0;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.folder-description {
+  margin: var(--cedar-space-1) 0 0;
+  color: var(--cedar-text-muted);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .folder-path-separator {
@@ -158,4 +187,18 @@
   margin: var(--cedar-space-4) 0 0;
   color: var(--cedar-text-muted);
   text-align: center;
+}
+
+.folder-pager {
+  display: flex;
+  justify-content: center;
+  gap: var(--cedar-space-2);
+  margin-top: var(--cedar-space-3);
+}
+
+.folder-page {
+  @include controls.secondary-action;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }

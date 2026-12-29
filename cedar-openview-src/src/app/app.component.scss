@@ -1,10 +1,8 @@
 .root__container {
-  width: 100vw;
+  min-height: 100dvh;
   display: grid;
-  grid-template-columns: auto;
-  // The header row is 50px where the header takes one line, and grows to the header where it wraps
-  // to 120px on a narrow screen, so the page starts below it.
-  grid-template-rows: minmax(50px, auto) auto;
+  grid-template-columns: minmax(0, 1fr);
+  // Header, growing main content, and footer pinned at the bottom on short pages.
+  grid-template-rows: minmax(50px, auto) 1fr auto;
   position: relative;
-  overflow: scroll;
 }

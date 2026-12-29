@@ -6,6 +6,7 @@ import {TemplateFieldComponent} from './pages/template-field/template-field.comp
 import {TemplateInstanceComponent} from './pages/template-instance/template-instance.component';
 import {FolderContentComponent} from './pages/folder-content/folder-content.component';
 import {ValueConstraintComponent} from './pages/value-constraint/value-constraint.component';
+import {PageNotFoundComponent} from '../shared/pages/page-not-found/page-not-found.component';
 
 export const routes: Routes = [
   {
@@ -31,6 +32,11 @@ export const routes: Routes = [
   {
     path: 'value-constraints/:valueConstraintId',
     component: ValueConstraintComponent
+  },
+  // The application's last route, since it takes every address the ones before it leave.
+  {
+    path: '**',
+    component: PageNotFoundComponent
   }
 ];
 

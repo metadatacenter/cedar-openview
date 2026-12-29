@@ -1,12 +1,12 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import ceeConfig from '../config/cee-config.json';
+import { LocalSettingsService } from './local-settings.service';
 
 export interface CeeConfig {
   showTemplateDescription: boolean;
   showDownloadMenu: boolean;
   terminologyBaseUrl: string;
-  defaultLanguage: string;
   fallbackLanguage: string;
   bridgeBaseUrl: string;
   readOnlyMode: boolean;
@@ -26,5 +26,9 @@ export function resolveCedarDomain(config: CeeConfig, domain: string): CeeConfig
 // no browser can pair a cached copy of it with a different build.
 @Injectable({ providedIn: 'root' })
 export class CeeConfigService {
-  readonly value: CeeConfig = resolveCedarDomain(ceeConfig, environment.cedarDomain);
+  readonly value: CeeConfig & { defaultLanguage: string } = {
+    ...resolveCedarDomain(ceeConfig, environment.cedarDomain),
+    // The page and the form it shows are in one language, the one the reader chose.
+    defaultLanguage: inject(LocalSettingsService).getLanguage()
+  };
 }

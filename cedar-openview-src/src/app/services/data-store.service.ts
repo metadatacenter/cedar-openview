@@ -59,12 +59,13 @@ export class DataStoreService {
     return this.templateInstanceMap.get(templateInstanceId);
   }
 
-  setFolderContent(folderId: string, folderContent: FolderContent) {
-    this.folderContentMap.set(folderId, folderContent);
+  /** Keep one page of a folder, the one that starts at `offset`. */
+  setFolderContent(folderId: string, offset: number, folderContent: FolderContent) {
+    this.folderContentMap.set(`${offset} ${folderId}`, folderContent);
   }
 
-  getFolderContent(folderId: string) {
-    return this.folderContentMap.get(folderId);
+  getFolderContent(folderId: string, offset: number) {
+    return this.folderContentMap.get(`${offset} ${folderId}`);
   }
 
   setValueConstraint(valueConstraintId: string, valueConstraint: ValueConstraintArtifact) {

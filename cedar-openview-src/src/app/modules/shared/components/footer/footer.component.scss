@@ -1,27 +1,8 @@
+@use '../../page-column' as column;
+
 .main__footer {
   margin: 0 auto;
-  max-width: 80%;
-
-  @media only screen and (max-width: 300px) {
-    max-width: 100%;
-    padding: 0 var(--cedar-space-2);
-  }
-
-  @media only screen and (min-width: 301px) and (max-width: 600px) {
-    max-width: calc(100% - 4em);
-  }
-
-  @media only screen and (min-width: 601px) and (max-width: 700px) {
-    max-width: 580px;
-  }
-
-  @media only screen and (min-width: 701px) and (max-width: 1000px) {
-    max-width: calc(80% - 4em);
-  }
-
-  @media only screen and (min-width: 1001px) {
-    max-width: calc(1000px - 4em);
-  }
+  @include column.page-column;
 
   .flex {
     display: flex;
@@ -36,9 +17,10 @@
   font-family: inherit;
   font-size: var(--cedar-font-size-large);
   width: 100%;
+  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  margin-bottom: 0;
+  margin: var(--cedar-space-3) 0 0;
 }
 
 .paragraph__section {
@@ -90,10 +72,15 @@ img.computational-medicine-logo {
 }
 
 a {
-  color: var(--cedar-text-title);
-  text-decoration: none;
+  color: var(--cedar-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 
   &:hover {
-    text-decoration: underline;
+    text-decoration-thickness: 2px;
   }
+}
+
+a.footer-logo {
+  text-decoration: none;
 }

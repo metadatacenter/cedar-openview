@@ -1,5 +1,5 @@
 import { CeeLoader } from '../../../../services/cee-loader.service';
-import {inject, Component, OnInit, ChangeDetectionStrategy, ElementRef, ViewChild} from '@angular/core';
+import {inject, Component, OnInit, ChangeDetectionStrategy, DestroyRef, ElementRef, ViewChild} from '@angular/core';
 import {DataStoreService} from '../../../../services/data-store.service';
 import {DataHandlerService} from '../../../../services/data-handler.service';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -7,9 +7,10 @@ import {CedarPageComponent} from '../../../shared/components/base/cedar-page-com
 import {DataHandlerDataId} from '../../../shared/model/data-handler-data-id.model';
 import {TemplateElement} from '../../../../shared/model/template-element.model';
 import {DataHandlerDataStatus} from '../../../shared/model/data-handler-data-status.model';
-import {globalAppConfig} from "../../../../../environments/global-app-config";
+import {cedarLink} from '../../../../services/cedar-link';
 import {CeeConfigService} from '../../../../services/cee-config.service';
 import {whenCeeRefuses} from '../../../shared/util/cee-refusal';
+import {artifactLabel} from '../../../shared/util/artifact-label';
 import {elementAsTemplate} from '../../../shared/util/element-as-template';
 
 @Component({
@@ -21,6 +22,7 @@ import {elementAsTemplate} from '../../../shared/util/element-as-template';
 })
 export class TemplateElementComponent extends CedarPageComponent implements OnInit {
   private readonly ceeLoader = inject(CeeLoader);
+  private readonly destroyRef = inject(DestroyRef);
 
   templateElementId: string | null = null;
   template?: TemplateElement;
@@ -28,7 +30,7 @@ export class TemplateElementComponent extends CedarPageComponent implements OnIn
   form?: object;
   /** The HTTP status of a failed load, 0 when no answer arrived; null while nothing has failed. */
   artifactStatus: number | null = null;
-  cedarLink?: string;
+  cedarLink = '';
   /** Whether the editor refused the element, which it does when it cannot read it. */
   unreadable = false;
 
@@ -36,9 +38,10 @@ export class TemplateElementComponent extends CedarPageComponent implements OnIn
     if (editor) whenCeeRefuses(editor.nativeElement, () => { this.unreadable = true; this.contentRendered(); });
   }
 
-  // The page states the element's title, since the editor's header would call it a template. A
-  // download would describe the transient template rather than the stored element.
-  cfg = {...this.ceeConfig.value, previewMode: true, showDownloadMenu: false};
+  // The page states the element's title and description, since the editor's header would call it a template. The
+  // editor's download menu would save the transient template, so the page offers its own, which saves
+  // the stored element.
+  cfg = {...this.ceeConfig.value, previewMode: true, showTemplateDescription: false, showDownloadMenu: false};
 
   constructor(
     router: Router,
@@ -51,19 +54,35 @@ export class TemplateElementComponent extends CedarPageComponent implements OnIn
   }
 
   ngOnInit() {
+    this.load();
+  }
+
+  /** Read what the page shows, for the first time or again after a failure. */
+  load() {
     this.initDataHandler();
+    this.artifactStatus = null;
     this.unreadable = false;
     this.templateElementId = this.route.snapshot.paramMap.get('templateElementId');
-    this.cedarLink = globalAppConfig.cedarUrl + 'elements/edit/' + this.templateElementId;
+    this.cedarLink = cedarLink('element', this.templateElementId);
     this.dataHandler
       .requireId(DataHandlerDataId.TEMPLATE_ELEMENT, this.templateElementId ?? '')
       .load(() => this.dataLoadedCallback(), (error: any, dataStatus: DataHandlerDataStatus) => this.dataErrorCallback(error, dataStatus));
   }
 
   private async dataLoadedCallback() {
-    try { await this.ceeLoader.load(); } catch { this.unreadable = true; this.contentRendered(); return; }
+    try {
+      await this.ceeLoader.load();
+    } catch {
+      if (this.destroyRef.destroyed) return;
+      this.artifactStatus = 0;
+      this.contentRendered();
+      return;
+    }
+    if (this.destroyRef.destroyed) return;
     this.template = this.dataStore.getTemplateElement(this.templateElementId ?? '');
-    this.form = this.template && elementAsTemplate(this.template);
+    if (!this.template) return;
+    this.form = elementAsTemplate(this.template);
+    this.pageTitle.show(artifactLabel(this.template));
   }
 
   private dataErrorCallback(error: any, dataStatus: DataHandlerDataStatus) {

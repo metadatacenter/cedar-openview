@@ -10,16 +10,16 @@ const fixture = (name) => JSON.parse(readFileSync(new URL(`../fixtures/${name}.j
 const OWN = 'https://repo.metadatacenter.org/';
 const OTHER = 'https://repo.metadatacenter.orgx/';
 const heading = (page) => page.locator('cedar-embeddable-editor').getByRole('heading', { level: 1 });
-// An element or field page states the artifact's title itself, above what the component draws.
+// An element, field or metadata page states its title itself, above what the component draws.
 const title = (page) => page.locator('app-artifact-heading h1');
 const elementShown = (page) => page.locator('cedar-embeddable-editor').getByRole('paragraph').filter({ hasText: 'The company that manufactures the instrument' });
 const fieldShown = (page) => page.locator('cedar-embeddable-field').getByText(fixture('field')['schema:description']);
 const PAGES = {
-  folder: { collection: 'folders', uuid: '32fc3013-1b73-4a2a-86f7-189f73d3400c', fixture: 'folder', noun: 'folder', shown: (page) => page.locator('.resource').first() },
-  template: { collection: 'templates', uuid: 'a8f75474-ca14-4726-a071-acbfa9f8c466', fixture: 'template', noun: 'artifact', shown: heading },
-  element: { collection: 'template-elements', uuid: '5d8c2f3e-7a41-4b9c-9e62-1f0a3b7c8d24', fixture: 'element', noun: 'artifact', shown: elementShown },
-  field: { collection: 'template-fields', uuid: 'bbc141a6-0e81-4cba-8651-8b61a623bd6c', fixture: 'field', noun: 'artifact', shown: fieldShown },
-  instance: { collection: 'template-instances', uuid: '0b6e4d1a-93f2-4c57-8a1e-6d2f7c9b4e13', fixture: 'instance', noun: 'artifact', shown: heading },
+  folder: { collection: 'folders', uuid: '32fc3013-1b73-4a2a-86f7-189f73d3400c', fixture: 'folder', subject: 'This folder', shown: (page) => page.locator('.resource').first() },
+  template: { collection: 'templates', uuid: 'a8f75474-ca14-4726-a071-acbfa9f8c466', fixture: 'template', subject: 'This template', shown: heading },
+  element: { collection: 'template-elements', uuid: '5d8c2f3e-7a41-4b9c-9e62-1f0a3b7c8d24', fixture: 'element', subject: 'This element', shown: elementShown },
+  field: { collection: 'template-fields', uuid: 'bbc141a6-0e81-4cba-8651-8b61a623bd6c', fixture: 'field', subject: 'This field', shown: fieldShown },
+  instance: { collection: 'template-instances', uuid: '0b6e4d1a-93f2-4c57-8a1e-6d2f7c9b4e13', fixture: 'instance', subject: 'This metadata', shown: title },
 };
 // The instance fixture is based on the template fixture, which the instance page loads second.
 const TEMPLATE_PATH = `/templates/${PAGES.template.uuid}`;
@@ -46,27 +46,33 @@ async function openApi(page, answers) {
 }
 
 // What the error card says for each answer, about the page's own resource or about an instance's template.
-function failure(answer, noun, ofTemplate) {
-  const title = typeof answer === 'number' ? `Error (${answer})` : 'Error';
+function failure(answer, subject, ofTemplate) {
   if (answer === 401)
-    return [title, ofTemplate
-      ? 'The metadata that you are trying to view is open for viewing, but the corresponding template is not.'
-      : `The ${noun} that you are trying to view is not open.`];
+    return ofTemplate
+      ? { title: `${subject} cannot be shown`, message: 'the template it was filled in with is not', offers: 'Sign in to CEDAR' }
+      : { title: `${subject} is not public`, message: 'Its owner has not opened it to everyone.', offers: 'Sign in to CEDAR' };
   if (answer === 404)
-    return [title, ofTemplate
-      ? 'The metadata that you are trying to view is open for viewing, but the corresponding template does not exist in CEDAR.'
-      : `The ${noun} that you are trying to view does not exist in CEDAR.`];
-  return [title, ofTemplate
-    ? 'CEDAR could not load the template of the metadata that you are trying to view. Please try again later.'
-    : `CEDAR could not load the ${noun} that you are trying to view. Please try again later.`];
+    return ofTemplate
+      ? { title: `${subject} cannot be shown`, message: 'The template it was filled in with was not found.' }
+      : { title: `${subject} was not found`, message: 'It may have been deleted, or the link may be mistyped.' };
+  return {
+    title: `${subject} could not be loaded`,
+    message: ofTemplate ? 'The template it was filled in with could not be loaded.' : 'CEDAR did not answer as expected.',
+    offers: 'Try again',
+    code: typeof answer === 'number' ? `Error code: ${answer}` : null,
+  };
 }
 
-async function expectFailure(page, [title, message]) {
+async function expectFailure(page, { title, message, offers, code }) {
   const card = page.locator('.error-card');
   await expect(page.locator('app-footer')).toBeVisible();
   await expect(card).toHaveCount(1);
-  await expect(card.locator('mat-card-title')).toHaveText(title);
+  await expect(card.getByRole('heading', { level: 1 })).toHaveText(title);
   await expect(card.locator('mat-card-content')).toContainText(message);
+  // It offers what helps, and a code only where the server gave one worth passing on.
+  await expect(card.locator('a, button')).toHaveText(offers ? [offers] : []);
+  await expect(card.locator('.error-code')).toHaveText(code ? [code] : []);
+  await expect(page).toHaveTitle(`${title} – CEDAR OpenView`);
 }
 
 const direct = [];
@@ -78,7 +84,7 @@ for (const kind of Object.keys(PAGES))
 
 for (const { kind, form, answer, templateAnswer } of direct)
   test(`${kind} page by ${form}, answered ${answer}${templateAnswer ? `, its template answered ${templateAnswer}` : ''}`, async ({ page }) => {
-    const { collection, uuid, noun, shown } = PAGES[kind];
+    const { collection, uuid, subject, shown } = PAGES[kind];
     const { route, requested: id } = FORMS[form](collection, uuid);
     const path = `/${collection}/${id}`;
     const answers = { [path]: answer === 200 ? fixture(PAGES[kind].fixture) : answer };
@@ -90,7 +96,7 @@ for (const { kind, form, answer, templateAnswer } of direct)
     if (outcome === 200) {
       await expect(shown(page)).toBeVisible();
       await expect(page.locator('.error-card')).toHaveCount(0);
-    } else await expectFailure(page, failure(outcome, noun, !!templateAnswer));
+    } else await expectFailure(page, failure(outcome, subject, !!templateAnswer));
     // The page asks for its own resource once, and an instance's page then for its template.
     expect(requested).toEqual(templateAnswer ? [path, TEMPLATE_PATH] : [path]);
   });
@@ -122,7 +128,7 @@ for (const kind of Object.keys(PAGES)) for (const answer of [200, 401, 500]) arr
 
 for (const { kind, answer } of arrivals)
   test(`${kind} reached from a folder, answered ${answer}, then Back and Forward`, async ({ page }) => {
-    const { collection, uuid, noun, shown } = PAGES[kind];
+    const { collection, uuid, subject, shown } = PAGES[kind];
     const target = kind === 'folder' ? SUB.uuid : uuid;
     const answers = {
       [`/folders/${HOME.uuid}`]: home,
@@ -135,7 +141,7 @@ for (const { kind, answer } of arrivals)
 
     const arrive = async () => {
       await expect(page).toHaveURL(new RegExp(`/${collection}/${target}$`));
-      if (answer !== 200) await expectFailure(page, failure(answer, noun, false));
+      if (answer !== 200) await expectFailure(page, failure(answer, subject, false));
       else if (kind === 'folder') await expectFolder(page, SUB.name, 1);
       else await expect(shown(page)).toBeVisible();
     };
@@ -159,20 +165,20 @@ function withChildKey(template, to) {
   doc._ui.order = doc._ui.order.map((key) => (key === from ? to : key));
   return doc;
 }
-const UNREADABLE = 'cannot be displayed, because CEDAR cannot read it.';
+const unreadable = (subject) => ({ title: `${subject} cannot be shown`, message: 'It is public, but it is not in a form that CEDAR can display.' });
 
 for (const key of ['@foo', '__proto__'])
   test(`template page whose child is stored under ${key}`, async ({ page }) => {
     await openApi(page, { [`/templates/${PAGES.template.uuid}`]: withChildKey(fixture('template'), key) });
     await page.goto(`/templates/${PAGES.template.uuid}`);
-    await expectFailure(page, ['Error', `The artifact that you are trying to view ${UNREADABLE}`]);
+    await expectFailure(page, unreadable('This template'));
     await expect(heading(page)).toHaveCount(0);
   });
 
 test('element page whose child is stored under a reserved key', async ({ page }) => {
   await openApi(page, { [`/template-elements/${PAGES.element.uuid}`]: withChildKey(fixture('element'), '@foo') });
   await page.goto(`/template-elements/${PAGES.element.uuid}`);
-  await expectFailure(page, ['Error', `The artifact that you are trying to view ${UNREADABLE}`]);
+  await expectFailure(page, unreadable('This element'));
   await expect(title(page)).toBeHidden();
 });
 
@@ -182,7 +188,7 @@ test('field page whose input type the editor does not know', async ({ page }) =>
   field._ui.inputType = 'no-such-input';
   await openApi(page, { [`/template-fields/${PAGES.field.uuid}`]: field });
   await page.goto(`/template-fields/${PAGES.field.uuid}`);
-  await expectFailure(page, ['Error', `The artifact that you are trying to view ${UNREADABLE}`]);
+  await expectFailure(page, unreadable('This field'));
   await expect(title(page)).toBeHidden();
 });
 
@@ -207,7 +213,7 @@ test('instance page whose template has a child stored under a reserved key', asy
     [TEMPLATE_PATH]: withChildKey(fixture('template'), '@foo'),
   });
   await page.goto(`/template-instances/${PAGES.instance.uuid}`);
-  await expectFailure(page, ['Error', `The artifact that you are trying to view ${UNREADABLE}`]);
+  await expectFailure(page, unreadable('This metadata'));
 });
 
 /**

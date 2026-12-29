@@ -1,11 +1,11 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-import {DashboardComponent} from './modules/shared/pages/dashboard/dashboard.component';
+import {HomeComponent} from './modules/shared/pages/home/home.component';
 
 const routes: Routes = [
   {
     path: '',
-    component: DashboardComponent,
+    component: HomeComponent,
     pathMatch: 'full'
   }
 ];

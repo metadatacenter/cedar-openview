@@ -1,33 +1,30 @@
-@if (artifactStatus !== null) {
-  <div>
-    <app-artifact-error [status]="artifactStatus" [cedarLink]="cedarLink"></app-artifact-error>
-  </div>
-}
-
-@if (templateStatus !== null) {
-  <div>
-    <app-artifact-error [status]="templateStatus" [instanceTemplateError]="true"
-    [cedarLink]="cedarLink"></app-artifact-error>
-  </div>
-}
-
-@if (instance && template) {
-  <div [hidden]="unreadable">
-    <div class="instance__container ">
-      <!-- Both at once, so a refusal of either leaves the editor holding nothing, which is what says it refused. -->
-      <cedar-embeddable-editor
-        #editor
+@if (instance && template && templateAndInstance && artifactStatus === null) {
+  <div class="instance__container " [hidden]="unreadable">
+    <app-artifact-heading [artifact]="instance" kind="instance" [template]="template" [describe]="true"></app-artifact-heading>
+    <!-- Both at once, so a refusal of either leaves the editor holding nothing, which is what says it refused. -->
+    <cedar-embeddable-editor
+      #editor
       [eventHandler]="editorHandler"
-        [config]="cfg"
-        [templateAndInstanceObject]="{ templateObject: template, instanceObject: instance }"
-      ></cedar-embeddable-editor>
-    </div>
+      [config]="cfg"
+      [templateAndInstanceObject]="templateAndInstance"
+    ></cedar-embeddable-editor>
   </div>
 }
 
 @if (unreadable) {
-  <div>
-    <app-artifact-error [status]="0" [unreadable]="true" [cedarLink]="cedarLink"></app-artifact-error>
-  </div>
+  <app-artifact-error kind="instance" [unreadable]="true" [cedarLink]="cedarLink"></app-artifact-error>
 }
 
+@if (artifactStatus !== null) {
+  <app-artifact-error kind="instance" [status]="artifactStatus" [cedarLink]="cedarLink" (retry)="load()"></app-artifact-error>
+}
+
+@if (templateStatus !== null) {
+  <app-artifact-error
+    kind="instance"
+    [status]="templateStatus"
+    [instanceTemplateError]="true"
+    [cedarLink]="cedarLink"
+    (retry)="load()"
+  ></app-artifact-error>
+}

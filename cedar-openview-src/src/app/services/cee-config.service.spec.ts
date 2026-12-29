@@ -1,3 +1,4 @@
+import {TestBed} from '@angular/core/testing';
 import {CeeConfig, CeeConfigService, resolveCedarDomain} from './cee-config.service';
 import {environment} from '../../environments/environment';
 
@@ -7,7 +8,6 @@ describe('resolveCedarDomain', () => {
       showTemplateDescription: false,
       showDownloadMenu: true,
       terminologyBaseUrl: 'https://terminology.{{cedarDomain}}/',
-      defaultLanguage: 'en',
       fallbackLanguage: 'en',
       bridgeBaseUrl: 'https://bridge.{{cedarDomain}}/',
       readOnlyMode: true
@@ -23,10 +23,24 @@ describe('resolveCedarDomain', () => {
 });
 
 describe('CeeConfigService', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it("gives the editor service URLs on the build's own domain", () => {
-    const {value} = new CeeConfigService();
+    const {value} = TestBed.inject(CeeConfigService);
 
     expect(value.terminologyBaseUrl).toBe(`https://terminology.${environment.cedarDomain}/`);
     expect(value.bridgeBaseUrl).toBe(`https://bridge.${environment.cedarDomain}/`);
+  });
+
+  it("gives the editor the page's language", () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => key === 'language' ? 'hu' : null);
+
+    expect(TestBed.inject(CeeConfigService).value.defaultLanguage).toBe('hu');
+  });
+
+  it('gives the editor English when the reader has chosen no language', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
+
+    expect(TestBed.inject(CeeConfigService).value.defaultLanguage).toBe('en');
   });
 });

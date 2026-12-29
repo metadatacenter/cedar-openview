@@ -1,26 +1,22 @@
 @if (template && artifactStatus === null) {
-  <app-legend></app-legend>
-}
-
-@if (template && artifactStatus === null) {
   <div class="instance__container " [hidden]="unreadable">
-    <app-artifact-heading [artifact]="template" kind="Field"></app-artifact-heading>
+    <app-artifact-heading [artifact]="template" kind="field"></app-artifact-heading>
+    <app-artifact-download [artifact]="template" kind="field"></app-artifact-download>
     <cedar-embeddable-field
       [eventHandler]="handler"
       [config]="cfg"
       [fieldObject]="template"
     ></cedar-embeddable-field>
   </div>
+  @if (contentReady() && !unreadable) {
+    <app-legend></app-legend>
+  }
 }
 
 @if (unreadable) {
-  <div>
-    <app-artifact-error [status]="0" [unreadable]="true" [cedarLink]="cedarLink"></app-artifact-error>
-  </div>
+  <app-artifact-error kind="field" [unreadable]="true" [cedarLink]="cedarLink"></app-artifact-error>
 }
 
 @if (artifactStatus !== null) {
-  <div>
-    <app-artifact-error [status]="artifactStatus" [cedarLink]="cedarLink"></app-artifact-error>
-  </div>
+  <app-artifact-error kind="field" [status]="artifactStatus" [cedarLink]="cedarLink" (retry)="load()"></app-artifact-error>
 }

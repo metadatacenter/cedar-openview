@@ -1,5 +1,6 @@
 @if (spinnerService.active) {
-  <div class="loading-spinner">
-    <div class="loader"></div>
+  <div class="loading-spinner" role="status">
+    <div class="loader" aria-hidden="true"></div>
+    <span class="sr-only">{{ 'App.Loading' | translate }}</span>
   </div>
 }

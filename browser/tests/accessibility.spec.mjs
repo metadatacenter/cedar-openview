@@ -6,7 +6,12 @@ function tabKey(page, key = 'Tab') {
 }
 
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import AxeBuilder from '@axe-core/playwright';
+
+const require = createRequire(import.meta.url);
+const AXE_INJECT_SCRIPT = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
+  + ";window.axe.configure({allowedOrigins:['<same_origin>'],branding:{application:'playwright'}});";
 import { test, expect } from '@playwright/test';
 import { surfaceCases } from './surface-contracts.generated.mjs';
 import { EMBEDDED, artifactFolder, fixture, preview, scenarios, views } from './scenarios.mjs';
@@ -64,7 +69,10 @@ const controls = {
   'wordmark link': [scenarios['folder-page'], (page) => page.locator('.cedar__logo a')],
   'header link': [scenarios['folder-page'], (page) => page.getByRole('link', { name: 'metadatacenter.org', exact: true })],
   'footer link': [scenarios['folder-page'], (page) => page.getByRole('link', { name: 'Visit the CEDAR website', exact: true })],
-  'login button': [scenarios['unauthorized-page'], (page) => page.getByRole('button', { name: /^Login to CEDAR/ })],
+  'sign-in link': [scenarios['unauthorized-page'], (page) => page.getByRole('link', { name: 'Sign in to CEDAR', exact: true })],
+  'try again button': [views['folder that fails'], (page) => page.getByRole('button', { name: 'Try again', exact: true })],
+  'folder path link': [views['folder within folders'], (page) => page.getByRole('link', { name: 'Public study', exact: true })],
+  'folder page link': [views['second page of a long folder'], (page) => page.getByRole('link', { name: 'Next', exact: true })],
   'try out button': [scenarios['artifact-preview'], (page) => preview(page).getByRole('button', { name: 'Try out', exact: true })],
   'close button': [scenarios['artifact-preview'], (page) => preview(page).locator('.dialog-heading').getByRole('button', { name: 'Close preview', exact: true })],
 };
@@ -121,18 +129,19 @@ for (const [kind, [open, find]] of Object.entries(controls)) {
  * what was `measured` on the day it was written, and why that `passes`.
  */
 const SETTLED = [{
-  rule: 'color-contrast', browser: 'webkit', platform: 'darwin',
-  states: ['element-page at 1440', 'element-page at 375', 'field-page at 1440', 'field-page at 375', 'unreadable field'],
-  target: '.legend-title', measured: '10.65:1',
-  passes: 'The opaque legend panel is #f4f6f6 beneath #173f3e text. macOS WebKit leaves the legend undecided; the gate measures its painted contrast against the AA threshold on every scan.',
-}, {
   rule: 'aria-valid-attr-value',
-  states: ['value-constraint-download-menu at 1440', 'value-constraint-download-menu at 375'],
-  target: '.vc-download-trigger', measured: 'menu #mat-menu-panel-0',
+  states: [
+    'value-constraint-download-menu at 1440', 'value-constraint-download-menu at 375',
+    'artifact-download-menu at 1440', 'artifact-download-menu at 375',
+  ],
+  target: '.vc-download-trigger, .download-trigger', measured: 'menu #mat-menu-panel-0',
   passes: "axe cannot tell whether a popup trigger's aria-controls names its open menu. The measure verifies each referenced ID exists in the document on every scan.",
 }, {
   rule: 'color-contrast',
-  states: ['value-constraint-download-menu at 1440', 'value-constraint-download-menu at 375'],
+  states: [
+    'value-constraint-download-menu at 1440', 'value-constraint-download-menu at 375',
+    'artifact-download-menu at 1440', 'artifact-download-menu at 375',
+  ],
   target: '.mat-mdc-menu-item-text > span', measured: '5.30:1',
   passes: 'axe reports Material menu items overlapped by the overlay container and cannot compute their background; the gate measures painted contrast against the AA threshold on every scan.',
 }];
@@ -179,12 +188,27 @@ async function still(page) {
 /** axe's verdict on the page outside the embedded editor: the rules that fail, and the results it could not decide. */
 async function audit(page) {
   await still(page);
-  // A rule enabled by name overrides the tag selection, so one scan covers both. The builder's
-  // `options` replaces every option set before it, so it comes ahead of `withTags`.
-  const builder = new AxeBuilder({ page }).options({ rules: { [LABEL_IN_NAME]: { enabled: true } } }).withTags(WCAG);
-  // CEE's own gate scans the embedded hosts, shadow trees included.
-  for (const host of EMBEDDED) builder.exclude(host);
-  const scan = await builder.analyze();
+  // Inject axe.min.js once per document and run in-page when no non-excluded child frames exist.
+  const context = EMBEDDED.length ? { exclude: [...EMBEDDED] } : null;
+  const runOptions = {
+    runOnly: { type: 'tag', values: WCAG },
+    rules: { [LABEL_IN_NAME]: { enabled: true } },
+    resultTypes: ['violations', 'incomplete'],
+  };
+  if (!(await page.evaluate(() => typeof window.axe?.run === 'function'))) {
+    await page.evaluate(AXE_INJECT_SCRIPT);
+  }
+  const hasFrames = (await page.evaluate((ctx) => window.axe.utils.getFrameContexts(ctx ?? document).length, context)) > 0;
+  let scan;
+  if (!hasFrames) {
+    scan = await page.evaluate(({ ctx, opts }) => window.axe.run(ctx ?? document, opts), { ctx: context, opts: runOptions });
+  } else {
+    const builder = new AxeBuilder({ page })
+      .options({ rules: { [LABEL_IN_NAME]: { enabled: true } }, resultTypes: ['violations', 'incomplete'] })
+      .withTags(WCAG);
+    for (const host of EMBEDDED) builder.exclude(host);
+    scan = await builder.analyze();
+  }
   // A builder that dropped the rule option would stop checking Label in Name and fail nothing.
   const evaluated = [scan.passes, scan.violations, scan.incomplete, scan.inapplicable].flat();
   expect(evaluated.some((result) => result.id === LABEL_IN_NAME), `${LABEL_IN_NAME} did not run`).toBe(true);

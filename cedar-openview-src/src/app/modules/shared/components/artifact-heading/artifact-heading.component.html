@@ -1,10 +1,19 @@
 <header class="artifact-heading">
-  <h1 class="artifact-label">{{ label }}</h1>
-  <!-- The kind and status are worded in English only. The label is the artifact's own. -->
-  <div class="artifact-provenance" lang="en">
-    <span>{{ kindAndVersion }}</span>
-    @if (status) {
-      <span>{{ status }}</span>
+  <div class="artifact-identity">
+    <h1 class="artifact-label">{{ label }}</h1>
+    @if (template) {
+      <p class="artifact-template">{{ 'Heading.Template' | translate: { name: labelOf(template) } }}</p>
+    }
+    @if (description) {
+      <p class="artifact-description">{{ description }}</p>
     }
   </div>
+  @if (version || status) {
+    <div class="artifact-provenance">
+      <span>{{ version }}</span>
+      @if (status) {
+        <span>{{ status | translate }}</span>
+      }
+    </div>
+  }
 </header>

@@ -7,8 +7,9 @@ import {CedarPageComponent} from '../../../shared/components/base/cedar-page-com
 import {DataHandlerDataId} from '../../../shared/model/data-handler-data-id.model';
 import {TemplateField} from '../../../../shared/model/template-field.model';
 import {DataHandlerDataStatus} from '../../../shared/model/data-handler-data-status.model';
-import {globalAppConfig} from "../../../../../environments/global-app-config";
+import {cedarLink} from '../../../../services/cedar-link';
 import {CeeConfigService} from '../../../../services/cee-config.service';
+import {artifactLabel} from '../../../shared/util/artifact-label';
 
 @Component({
   selector: 'app-template-field',
@@ -26,7 +27,7 @@ export class TemplateFieldComponent extends CedarPageComponent implements OnInit
   template?: TemplateField;
   /** The HTTP status of a failed load, 0 when no answer arrived; null while nothing has failed. */
   artifactStatus: number | null = null;
-  cedarLink?: string;
+  cedarLink = '';
   /** Whether the field element refused the field, which it does when it cannot read it. */
   unreadable = false;
   private rendered = false;
@@ -82,19 +83,34 @@ export class TemplateFieldComponent extends CedarPageComponent implements OnInit
   }
 
   ngOnInit() {
+    this.load();
+  }
+
+  /** Read what the page shows, for the first time or again after a failure. */
+  load() {
     this.initDataHandler();
+    this.artifactStatus = null;
     this.unreadable = false;
     this.rendered = false;
     this.templateFieldId = this.route.snapshot.paramMap.get('templateFieldId');
-    this.cedarLink = globalAppConfig.cedarUrl + 'fields/edit/' + this.templateFieldId;
+    this.cedarLink = cedarLink('field', this.templateFieldId);
     this.dataHandler
       .requireId(DataHandlerDataId.TEMPLATE_FIELD, this.templateFieldId ?? '')
       .load(() => this.dataLoadedCallback(), (error: any, dataStatus: DataHandlerDataStatus) => this.dataErrorCallback(error, dataStatus));
   }
 
   private async dataLoadedCallback() {
-    try { await this.ceeLoader.load(); } catch { this.unreadable = true; this.contentRendered(); return; }
+    try {
+      await this.ceeLoader.load();
+    } catch {
+      if (this.destroyRef.destroyed) return;
+      this.artifactStatus = 0;
+      this.contentRendered();
+      return;
+    }
+    if (this.destroyRef.destroyed) return;
     this.template = this.dataStore.getTemplateField(this.templateFieldId ?? '');
+    if (this.template) this.pageTitle.show(artifactLabel(this.template));
   }
 
   private dataErrorCallback(error: any, dataStatus: DataHandlerDataStatus) {

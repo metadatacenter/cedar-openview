@@ -1,7 +1,13 @@
 {
   "App": {
     "NavTitle": "CEDAR OpenView",
-    "WindowTitle": "CEDAR OpenView"
+    "WindowTitle": "CEDAR OpenView",
+    "Loading": "Betöltés…"
+  },
+  "Home": {
+    "Shows": "Az OpenView azokat a mappákat, sablonokat, elemeket, mezőket, értékkorlátokat és metaadatokat mutatja meg, amelyeket a tulajdonosuk nyilvánossá tett a CEDAR-ban. Bárki megtekintheti őket, fiók nélkül is.",
+    "Open": "A megtekintéshez nyissa meg a tulajdonostól kapott hivatkozást.",
+    "GoToCedar": "Tovább a CEDAR-ba"
   },
   "FolderContent": {
     "Path": "Mappa elérési útja",
@@ -15,12 +21,55 @@
     },
     "Empty": "A mappa üres",
     "EmptyDetail": "A mappa elérhető, de nem tartalmaz sem erőforrást, sem mappát",
+    "PastEnd": "Ez az oldal a mappa végén túl van.",
+    "Unnamed": "Névtelen",
     "Total": "Összesen: {{count}}",
+    "Range": "{{from}}–{{to}}, összesen {{total}}",
+    "Pages": "A mappa oldalai",
+    "Previous": "Előző",
+    "Next": "Következő",
     "Unversioned": "Verzió nélkül",
     "Statuses": {
       "draft": "Vázlat",
       "published": "Közzétett"
     }
+  },
+  "Heading": {
+    "Template": "Sablon: {{name}}",
+    "Versions": {
+      "template": "Sablon verziója: {{version}}",
+      "element": "Elem verziója: {{version}}",
+      "field": "Mező verziója: {{version}}",
+      "instance": "Verzió: {{version}}",
+      "value-constraint": "Verzió: {{version}}"
+    }
+  },
+  "ArtifactError": {
+    "This": {
+      "folder": "Ez a mappa",
+      "template": "Ez a sablon",
+      "element": "Ez az elem",
+      "field": "Ez a mező",
+      "instance": "Ez a metaadat",
+      "value-constraint": "Ez az értékkorlát"
+    },
+    "NotPublic": "{{item}} nem nyilvános",
+    "NotFound": "{{item}} nem található",
+    "Unreadable": "{{item}} nem jeleníthető meg",
+    "Failed": "{{item}} nem tölthető be",
+    "NotPublicDetail": "A tulajdonosa nem tette mindenki számára elérhetővé. Ha van hozzáféréssel rendelkező CEDAR-fiókja, jelentkezzen be, és nyissa meg a CEDAR-ban.",
+    "NotFoundDetail": "Lehet, hogy törölték, vagy hibás a hivatkozás. Ellenőrizze a hivatkozást, vagy kérdezze meg azt, akitől kapta.",
+    "UnreadableDetail": "Nyilvános, de olyan formában van, amelyet a CEDAR nem tud megjeleníteni.",
+    "FailedDetail": "A CEDAR nem a várt módon válaszolt. Ellenőrizze a kapcsolatot, és próbálja újra.",
+    "TemplateNotPublicDetail": "Nyilvános, de a sablon, amellyel kitöltötték, nem az. A megjelenítéshez az OpenView-nak mindkettőre szüksége van. Ha CEDAR-fiókjával hozzáfér a sablonhoz, jelentkezzen be, és nyissa meg a CEDAR-ban.",
+    "TemplateNotFoundDetail": "A sablon, amellyel kitöltötték, nem található. Lehet, hogy törölték.",
+    "TemplateUnreadableDetail": "A sablon, amellyel kitöltötték, olyan formában van, amelyet a CEDAR nem tud megjeleníteni.",
+    "TemplateFailedDetail": "A sablon, amellyel kitöltötték, nem tölthető be. Ellenőrizze a kapcsolatot, és próbálja újra.",
+    "Code": "Hibakód: {{status}}",
+    "SignIn": "Bejelentkezés a CEDAR-ba",
+    "TryAgain": "Próbálja újra",
+    "PageNotFound": "Az oldal nem található",
+    "PageNotFoundDetail": "Ezen a címen nincs OpenView-oldal. Ellenőrizze a hivatkozást, vagy kérdezze meg azt, akitől kapta."
   },
   "Preview": {
     "Label": "Előnézet",
@@ -37,13 +86,15 @@
     "ReadMoreOpenView": "További információ az OpenView-ról",
     "ReadMoreCedar": "További információ a CEDAR-ról"
   },
-  "LoginTooltip": "Bejelentkezés a CEDAR-ba",
   "Legend": {
     "Title": "Jelmagyarázat",
     "Text": "Szöveg",
     "Controlled": "Szabályozott",
     "Number": "Szám",
     "Date": "Dátum",
+    "Time": "Idő",
+    "Boolean": "Logikai",
+    "Duration": "Időtartam",
     "Email": "E-mail",
     "Telephone": "Telefon",
     "Checkbox": "Jelölőnégyzet",
@@ -52,6 +103,13 @@
     "Link": "Hivatkozás",
     "Paragraph": "Bekezdés",
     "Attribute": "Attribútum",
+    "Orcid": "ORCID",
+    "Ror": "ROR",
+    "Doi": "DOI",
+    "Rrid": "RRID",
+    "NihGrant": "NIH-támogatás",
+    "Pfas": "PFAS",
+    "PubMed": "PubMed",
     "Required": "Kötelező"
   },
   "Footer": {
@@ -59,6 +117,11 @@
     "Maintainer": "A CEDAR-t a Stanford Egyetem Számítógépes Orvostudományi Tanszéke tartja fenn.",
     "Visit": "Látogasson el a CEDAR weboldalára",
     "LogoAlt": "Stanford Egyetem, Számítógépes Orvostudományi Tanszék"
+  },
+  "ArtifactDownload": {
+    "CompactYaml": "Tömör YAML letöltése",
+    "JsonSchema": "JSON Séma letöltése",
+    "YamlFailed": "Ezt az artefaktumot nem sikerült YAML formátumba írni."
   },
   "ValueConstraint": {
     "Actions": {
@@ -120,7 +183,9 @@
       "No": "Nem",
       "IncludeInactive": "Az inaktív (elavult) kifejezéseket is tartalmazza.",
       "ExcludeNote": "Az itt felsorolt bejegyzések kifejezései kimaradnak a fenti kifejezések közül.",
-      "IntersectionOf": "Az összes alábbiban szereplő kifejezések:"
+      "IntersectionOf": "Az összes alábbiban szereplő kifejezések:",
+      "MaxDepth": "Max. mélység: {{depth}}",
+      "ReferenceVersion": "Verzió: {{version}}"
     },
     "TemporalTypes": {
       "date": "Dátum",
@@ -154,7 +219,7 @@
     },
     "Expansion": {
       "Title": "Kibontott kifejezések előnézete",
-      "Intro": "Az értékmegkötés által elfogadott kifejezések, ahogy a terminológiai szerver kibontja őket.",
+      "Intro": "Az értékkorlát által elfogadott kifejezések, ahogy a terminológiai szerver kibontja őket.",
       "FilterLabel": "Kifejezések szűrése",
       "FilterPlaceholder": "Címke vagy kód",
       "Filter": "Szűrés",
@@ -162,7 +227,7 @@
       "Loading": "Kifejezések betöltése…",
       "RequestFailed": "A kibontott kifejezések nem tölthetők be.",
       "HttpStatus": "HTTP {{status}}",
-      "Unavailable": "Ennél az értékmegkötésnél a kifejezések kibontása nem érhető el.",
+      "Unavailable": "Ennél az értékkorlátnál a kifejezések kibontása nem érhető el.",
       "Diagnostics": "A terminológiai szerver jelzése:",
       "Capped": "A megjelenítés legfeljebb a(z) {{cap}} kifejezéses biztonsági korlátig terjed; a további egyező kifejezések nem lettek felsorolva.",
       "Range": "{{from}}–{{to}}. kifejezés, összesen {{total}}",

@@ -21,7 +21,7 @@ export class FolderContentService extends GenericMultiLoaderService<FolderConten
     super(http, restApiUrl, router, translateService);
   }
 
-  getFolderContent(folderId: string): Observable<FolderContent | null> | null {
-    return this.getData(folderId, this.restApiUrl.folderContent(folderId));
+  getFolderContent(folderId: string, offset: number): Observable<FolderContent | null> | null {
+    return this.getData(`${offset} ${folderId}`, this.restApiUrl.folderContent(folderId, offset));
   }
 }

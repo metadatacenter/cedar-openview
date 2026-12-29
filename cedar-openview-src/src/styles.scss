@@ -14,8 +14,17 @@ body {
   color: var(--cedar-text-primary);
   margin: 0;
   padding: 0;
-  height: 100vh;
-  width: 100vw;
+  min-height: 100dvh;
+}
+
+@media print {
+  body,
+  .root__container,
+  .instance__container {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
 }
 
 @include base.document;

@@ -1,14 +1,18 @@
-import {Component, ChangeDetectionStrategy, Input} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, Input} from '@angular/core';
+import {TranslateService} from '@ngx-translate/core';
 import {CedarArtifact} from '../../../../shared/model/cedar-artifact.model';
+import {artifactLabel} from '../../util/artifact-label';
+
+type Labelled = Partial<CedarArtifact> & {'skos:prefLabel'?: string};
 
 /**
- * The title of an element or field page.
+ * The title of an element, field, value constraint or metadata page.
  *
- * A template page takes its title from the CEDAR Embeddable Editor's own header. That header calls
- * whatever it draws a template, and an element reaches the editor as a transient template, while the
- * field element's header gives only the field's label. These pages therefore hide the components'
- * headers and state the artifact's label, kind, version and status here, laid out as the editor lays
- * out a template's.
+ * A template page takes its title from the CEDAR Embeddable Editor's own header. That header gives
+ * the name of the template it draws, whatever the page is about: an element reaches the editor as a
+ * transient template, metadata is drawn as its template filled in, and the field element's header
+ * gives only the field's label. These pages therefore hide the components' headers and state here
+ * what they show, laid out as the editor lays out a template's.
  */
 @Component({
   selector: 'app-artifact-heading',
@@ -18,25 +22,38 @@ import {CedarArtifact} from '../../../../shared/model/cedar-artifact.model';
   standalone: false
 })
 export class ArtifactHeadingComponent {
-  @Input({required: true}) artifact!: CedarArtifact & {'skos:prefLabel'?: string};
-  @Input({required: true}) kind!: 'Element' | 'Field' | 'Value constraint';
+  private readonly translate = inject(TranslateService);
 
-  /** The label the components show for the artifact: its preferred label, or else its name. */
+  @Input({required: true}) artifact!: Labelled;
+  @Input({required: true}) kind!: 'element' | 'field' | 'value-constraint' | 'instance';
+  /** The template metadata was filled in with, whose version and status the heading then states. */
+  @Input() template: Labelled | null = null;
+  /** Whether to give the artifact's description, on a page that does not show it anywhere else. */
+  @Input() describe = false;
+
+  readonly labelOf = artifactLabel;
+
   get label(): string {
-    return this.artifact['skos:prefLabel'] || this.artifact['schema:name'];
+    return artifactLabel(this.artifact) || this.translate.instant('FolderContent.Types.' + this.kind);
   }
 
-  /** The kind, and the version when the artifact states one, worded as the editor words a template's. */
-  get kindAndVersion(): string {
-    const version = this.artifact['pav:version'];
-    if (!version) return this.kind;
-    return this.kind === 'Value constraint' ? `Version ${version}` : `${this.kind} version ${version}`;
+  get description(): string {
+    return (this.describe && this.artifact['schema:description']?.trim()) || '';
   }
 
+  /** What has the version, and the version when it states one, worded as the editor words a template's. */
+  get version(): string {
+    const kind = this.template ? 'template' : this.kind;
+    const version = (this.template ?? this.artifact)['pav:version'];
+    if (version) return this.translate.instant('Heading.Versions.' + kind, {version});
+    return this.template ? '' : this.translate.instant('FolderContent.Types.' + kind);
+  }
+
+  /** The translation key of the publication status. */
   get status(): string | null {
-    const status = this.artifact['bibo:status'];
-    if (status === 'bibo:published') return 'Published';
-    if (status === 'bibo:draft') return 'Draft';
+    const status = (this.template ?? this.artifact)['bibo:status'];
+    if (status === 'bibo:published') return 'FolderContent.Statuses.published';
+    if (status === 'bibo:draft') return 'FolderContent.Statuses.draft';
     return null;
   }
 }

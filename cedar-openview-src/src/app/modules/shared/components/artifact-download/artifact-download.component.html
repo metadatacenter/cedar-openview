@@ -1,0 +1,28 @@
+<button
+  mat-icon-button
+  type="button"
+  class="download-trigger"
+  [class.beside-editor-actions]="kind === 'element' && !failed"
+  [matMenuTriggerFor]="downloadMenu"
+  [attr.aria-label]="'ValueConstraint.Actions.Download' | translate"
+  [matTooltip]="'ValueConstraint.Actions.Download' | translate"
+>
+  <mat-icon cedarIcon="download"></mat-icon>
+</button>
+<mat-menu #downloadMenu="matMenu">
+  <button mat-menu-item type="button" (click)="downloadYaml()">
+    <mat-icon cedarIcon="document"></mat-icon>
+    <span>{{ 'ValueConstraint.Actions.DownloadYaml' | translate }}</span>
+  </button>
+  <button mat-menu-item type="button" (click)="downloadYaml(true)">
+    <mat-icon cedarIcon="document"></mat-icon>
+    <span>{{ 'ArtifactDownload.CompactYaml' | translate }}</span>
+  </button>
+  <button mat-menu-item type="button" (click)="downloadJson()">
+    <mat-icon cedarIcon="property"></mat-icon>
+    <span>{{ 'ArtifactDownload.JsonSchema' | translate }}</span>
+  </button>
+</mat-menu>
+@if (failed) {
+  <p class="download-error" role="alert">{{ 'ArtifactDownload.YamlFailed' | translate }}</p>
+}
