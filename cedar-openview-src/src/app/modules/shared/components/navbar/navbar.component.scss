@@ -1,7 +1,8 @@
 @use '@org.metadatacenter/cedar-design-tokens/controls';
+@use '@org.metadatacenter/cedar-design-tokens/spacing';
 
 .main__header {
-  height: 40px;
+  height: spacing.$header-action-slot;
   border-bottom: 1px solid var(--cedar-border-rule);
   margin: 0;
   padding: 0;
@@ -52,7 +53,7 @@
   .button-container {
     flex: none;
     align-items: flex-end;
-    height: 40px;
+    height: spacing.$header-action-slot;
 
     // Material draws the link's focus only as a faint tint, so the keyboard focus takes the shared ring.
     a:focus-visible {

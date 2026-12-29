@@ -1,21 +1,6 @@
 {
   "schema": 1,
-  "findings": {
-    "36a60d20a49a4c19ce1c": {
-      "file": "cedar-openview-src/src/app/modules/shared/components/navbar/navbar.component.scss",
-      "rule": "geometry",
-      "property": "height",
-      "value": "40px",
-      "count": 2
-    },
-    "e2484d03bb5293e6a89f": {
-      "file": "cedar-openview-src/src/app/modules/shared/components/artifact-error/artifact-error.component.scss",
-      "rule": "geometry",
-      "property": "min-height",
-      "value": "500px",
-      "count": 1
-    }
-  },
+  "findings": {},
   "exceptions": {},
   "policy": 4
 }
