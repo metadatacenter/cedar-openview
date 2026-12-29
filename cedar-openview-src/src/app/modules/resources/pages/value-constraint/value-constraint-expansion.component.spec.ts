@@ -236,6 +236,16 @@ describe('ValueConstraintExpansionComponent', () => {
     expect(query('.vc-expansion-pager')).toBeNull();
   });
 
+  it('uses singular term phrasing when the expansion returns one term', () => {
+    create();
+    open(page({
+      total: 1,
+      members: [member(66, {display: 'epithelial cell'})],
+    }));
+
+    expect(query('.vc-expansion-range')!.textContent?.trim()).toBe('Showing 1–1 of 1 term');
+  });
+
   it('states the filter input contract and sends the submitted filter from the first page', () => {
     create();
     open();

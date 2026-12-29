@@ -97,7 +97,7 @@
           @if (members.length > 0) {
             <p #range class="vc-expansion-range" tabindex="-1" aria-live="polite">
               {{
-                'ValueConstraint.Expansion.Range'
+                (response.total === 1 ? 'ValueConstraint.Expansion.RangeOne' : 'ValueConstraint.Expansion.Range')
                   | translate: {from: formatNumber(rangeFrom), to: formatNumber(rangeTo), total: formatNumber(response.total)}
               }}
             </p>

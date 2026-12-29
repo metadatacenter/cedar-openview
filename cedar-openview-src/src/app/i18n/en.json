@@ -230,6 +230,7 @@
       "Unavailable": "Term expansion is not available for this value constraint.",
       "Diagnostics": "The terminology server reported:",
       "Capped": "Showing up to the {{cap}}-term safety limit; additional matching terms were not enumerated.",
+      "RangeOne": "Showing {{from}}–{{to}} of {{total}} term",
       "Range": "Showing {{from}}–{{to}} of {{total}} terms",
       "NoTerms": "No terms match.",
       "Columns": {

@@ -230,6 +230,7 @@
       "Unavailable": "Ennél az értékkorlátnál a kifejezések kibontása nem érhető el.",
       "Diagnostics": "A terminológiai szerver jelzése:",
       "Capped": "A megjelenítés legfeljebb a(z) {{cap}} kifejezéses biztonsági korlátig terjed; a további egyező kifejezések nem lettek felsorolva.",
+      "RangeOne": "{{from}}–{{to}}. kifejezés, összesen {{total}}",
       "Range": "{{from}}–{{to}}. kifejezés, összesen {{total}}",
       "NoTerms": "Nincs egyező kifejezés.",
       "Columns": {
