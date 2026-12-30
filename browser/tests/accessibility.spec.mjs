@@ -129,14 +129,6 @@ for (const [kind, [open, find]] of Object.entries(controls)) {
  * what was `measured` on the day it was written, and why that `passes`.
  */
 const SETTLED = [{
-  rule: 'aria-valid-attr-value',
-  states: [
-    'value-constraint-download-menu at 1440', 'value-constraint-download-menu at 375',
-    'artifact-download-menu at 1440', 'artifact-download-menu at 375',
-  ],
-  target: '.vc-download-trigger, .download-trigger', measured: 'menu #mat-menu-panel-0',
-  passes: "axe cannot tell whether a popup trigger's aria-controls names its open menu. The measure verifies each referenced ID exists in the document on every scan.",
-}, {
   rule: 'color-contrast',
   states: [
     'value-constraint-download-menu at 1440', 'value-constraint-download-menu at 375',
