@@ -50,7 +50,7 @@ function definedByTheList(entry: ValueConstraintCodedEntry): boolean {
 }
 
 export interface ControlledTermRow {
-  kind: 'ontology' | 'branch' | 'class' | 'valueSet' | 'reference' | 'intersection';
+  kind: 'ontology' | 'branch' | 'class' | 'reference' | 'intersection';
   label: string;
   iri: string;
   scope: string;
@@ -190,7 +190,6 @@ export class ValueConstraintDetailsComponent {
     pushRows('ontology', this.rules.ontologies);
     pushRows('branch', this.rules.branches);
     pushRows('class', this.rules.classes);
-    pushRows('valueSet', this.rules.valueSets);
     return rows;
   }
 
@@ -451,7 +450,6 @@ export class ValueConstraintDetailsComponent {
           writeSources('ontology', r.ontologies);
           writeSources('branch', r.branches);
           writeSources('class', r.classes);
-          writeSources('valueSet', r.valueSets);
         }
       }
     }

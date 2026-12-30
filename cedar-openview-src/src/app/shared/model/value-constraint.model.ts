@@ -84,7 +84,6 @@ export interface ValueConstraintRulesDocument {
   ontologies?: ControlledTermSource[];
   branches?: ControlledTermSource[];
   classes?: ControlledTermSource[];
-  valueSets?: ControlledTermSource[];
 }
 
 export class ValueConstraintArtifact extends CedarArtifact {
