@@ -189,7 +189,9 @@ describe('ValueConstraintExpansionComponent', () => {
 
   it('names caDSR as the source of a permissible value, and no source for another answer the constraint defines', () => {
     create();
-    const own = {code: null, system: null, version: null, sourceAcronym: 'LOCAL'} as Partial<ExpandedTermMember>;
+    fixture.componentRef.setInput('entries', ['https://repo.metadatacenter.org/cadsr/value-domains/1/codes/Alive',
+      'https://example.org/values/other'].map(termIri => ({type: 'class', termType: 'value', termIri, sourceAcronym: 'caDSR'})));
+    const own = {code: null, system: null, version: null, sourceAcronym: 'caDSR'} as Partial<ExpandedTermMember>;
     open(page({members: [
       member(1, {...own, iri: 'https://repo.metadatacenter.org/cadsr/value-domains/1/codes/Alive'}),
       member(2, {...own, iri: 'https://example.org/values/other'}),

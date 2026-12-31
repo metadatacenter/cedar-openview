@@ -37,9 +37,22 @@ describe('ValueConstraintDetailsComponent', () => {
       {...answer, sourceSystem: 'agroportal', termIri: other, termLabel: 'Other'},
     ]})).toEqual(['caDSR', '', 'LOCAL · AgroPortal']);
     expect(scopes({classes: [
-      {uri: cadsr, source: 'LOCAL', prefLabel: 'ALIVE'},
-      {uri: other, source: 'LOCAL', prefLabel: 'Other'},
+      {uri: cadsr, source: 'LOCAL', type: 'Value', prefLabel: 'ALIVE'},
+      {uri: other, source: 'LOCAL', type: 'Value', prefLabel: 'Other'},
     ]})).toEqual(['caDSR', '']);
+  });
+
+  it('exports listed answers without a vocabulary and refuses to drop a stored pin', () => {
+    const doc = (extra: object) => details({
+      '@id': sampleId, 'schema:name': 'Study answers',
+      _valueConstraints: {datatype: 'iri', values: [
+        {type: 'class', termType: 'value', termIri: 'urn:test:other', termLabel: 'Other', sourceAcronym: 'Study', ...extra},
+      ]},
+    } as unknown as ValueConstraintArtifact);
+    const yaml = doc({}).toYaml();
+    expect(yaml).toContain('source: "Study"');
+    expect(yaml).not.toContain('vocabulary:');
+    expect(() => doc({version: {id: 'release'}}).toYaml()).toThrow('urn:test:other');
   });
 
   it('summarizes the rules of a text value constraint and serializes YAML', () => {
@@ -268,7 +281,7 @@ describe('ValueConstraintDetailsComponent', () => {
       },
     ]);
     const codedYaml = coded.toYaml();
-    expect(codedYaml).toContain('sourceAcronym: "CL"');
+    expect(codedYaml).toContain('acronym: "CL"');
     expect(codedYaml).toContain('termBaseIri: "http://purl.obolibrary.org/obo/CL_0000066"');
     expect(codedYaml).toContain('termIri: "http://purl.obolibrary.org/obo/CL_0000084"');
   });
@@ -409,10 +422,10 @@ describe('ValueConstraintDetailsComponent', () => {
       '  - type: intersection\n' +
       '    of:\n' +
       '      - type: branch\n' +
-      '        sourceAcronym: "CL"\n',
+      '        vocabulary:\n          acronym: "CL"\n          system: "bioportal"\n',
     );
     expect(yaml).toContain('        exclusions:\n          - "http://purl.obolibrary.org/obo/CL_0000625"\n');
-    expect(yaml).toContain('exclude:\n  - type: class\n');
+    expect(yaml).toContain('exclude:\n  - type: term\n');
     expect(yaml).toContain('    operator: descendant-of\n');
   });
 

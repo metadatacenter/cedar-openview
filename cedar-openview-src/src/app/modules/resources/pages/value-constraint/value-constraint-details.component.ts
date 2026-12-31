@@ -10,7 +10,7 @@ import {
 import {displayDate} from '../../../shared/util/display-date';
 import {fileStem, saveFile} from '../../../shared/util/file-download';
 import {openViewRoute} from '../../../../services/cedar-link';
-import {answerRegistry, LIST_SOURCE} from './list-answer';
+import {answerRegistry} from './list-answer';
 
 const KNOWN_GRANULARITIES = new Set(['year', 'month', 'day', 'hour', 'minute', 'second', 'decimalSecond']);
 const TEMPORAL_TYPE_KEYS: Record<string, string> = {
@@ -42,7 +42,7 @@ function formatSourceSystem(system: string): string {
 function definedByTheList(entry: ValueConstraintCodedEntry): boolean {
   return (
     entry.type === 'class' &&
-    entry.sourceAcronym === LIST_SOURCE &&
+    entry.termType === 'value' &&
     (entry.sourceSystem || 'bioportal').toLowerCase() === 'bioportal' &&
     !entry.sourceIri &&
     !entry.version
@@ -170,7 +170,7 @@ export class ValueConstraintDetailsComponent {
         const label = item.prefLabel || item.label || item.name || item.acronym || item.source || iri;
         const scopeParts: string[] = [];
         if (item.acronym && item.acronym !== label) scopeParts.push(item.acronym);
-        else if (item.source === LIST_SOURCE) scopeParts.push(...answerRegistry(iri));
+        else if (kind === 'class' && item.type === 'Value') scopeParts.push(...answerRegistry(iri));
         else if (item.source && item.source !== label) scopeParts.push(item.source);
         if (item.ontologyVersion) scopeParts.push(`v${item.ontologyVersion}`);
         const exclusions = Array.isArray(item.exclusions)
@@ -430,19 +430,21 @@ export class ValueConstraintDetailsComponent {
         const writeSources = (kind: string, items?: ControlledTermSource[]) => {
           if (!Array.isArray(items)) return;
           for (const item of items) {
-            lines.push(`  - type: ${kind}`);
             const uri = item.uri || item['@id'] || item.sourceUri;
-            if (uri) lines.push(`    iri: ${quote(uri)}`);
-            const label = item.prefLabel || item.label || item.name;
-            if (label) lines.push(`    label: ${quote(label)}`);
-            if (item.acronym) lines.push(`    acronym: ${quote(item.acronym)}`);
-            else if (item.source) lines.push(`    acronym: ${quote(item.source)}`);
-            if (item.maxDepth != null) lines.push(`    maxDepth: ${item.maxDepth}`);
-            if (item.ontologyVersion) lines.push(`    ontologyVersion: ${quote(item.ontologyVersion)}`);
-            if (Array.isArray(item.exclusions) && item.exclusions.length > 0) {
-              lines.push('    exclusions:');
-              for (const ex of item.exclusions) lines.push(`      - ${quote(ex)}`);
-            }
+            const common = {
+              type: kind, sourceSystem: item.sourceSystem, sourceIri: item.iri, links: item.links,
+              version: item.version || (item.ontologyVersion ? {id: item.ontologyVersion} : undefined),
+            };
+            const entry: ValueConstraintCodedEntry = kind === 'class'
+              ? {...common, termType: item.type === 'Value' ? 'value' : 'class', sourceAcronym: item.source,
+                termIri: uri, termLabel: item.prefLabel || item.label,
+                termDisplayLabel: item.label !== item.prefLabel ? item.label : undefined}
+              : kind === 'branch'
+                ? {...common, sourceAcronym: item.acronym, sourceName: item.source, termBaseIri: uri,
+                  termBaseLabel: item.name, termMaxDepth: item.maxDepth, operator: item.operator}
+                : {...common, sourceAcronym: item.acronym, sourceName: item.name, sourceUri: uri,
+                  termCount: item.numTerms, exclusions: item.exclusions};
+            this.writeCodedEntry(lines, entry, '  ');
           }
         };
         if (this.controlledTermRows.length > 0) {
@@ -476,7 +478,7 @@ export class ValueConstraintDetailsComponent {
     if (!entry || typeof entry !== 'object' || !entry.type) return;
     const quote = (value: string) => JSON.stringify(value);
     const pad = indent + '  ';
-    lines.push(`${indent}- type: ${entry.type}`);
+    lines.push(indent + '- type: ' + (entry.type === 'class' ? 'term' : entry.type));
     if (entry.type === 'reference') {
       if (entry.id) lines.push(`${pad}id: ${quote(entry.id)}`);
       if (typeof entry.version === 'string') lines.push(`${pad}version: ${quote(entry.version)}`);
@@ -489,13 +491,30 @@ export class ValueConstraintDetailsComponent {
       }
       return;
     }
-    if (entry.sourceSystem) lines.push(`${pad}sourceSystem: ${quote(entry.sourceSystem)}`);
-    if (entry.sourceAcronym) lines.push(`${pad}sourceAcronym: ${quote(entry.sourceAcronym)}`);
-    if (entry.sourceName) lines.push(`${pad}sourceName: ${quote(entry.sourceName)}`);
-    if (entry.sourceIri) lines.push(`${pad}sourceIri: ${quote(entry.sourceIri)}`);
-    if (entry.sourceUri) lines.push(`${pad}sourceUri: ${quote(entry.sourceUri)}`);
+    if (entry.type === 'class' && entry.termType === 'value') {
+      if (entry.version || entry.sourceIri || entry.sourceSystem) {
+        throw new Error('Cannot export a listed value with vocabulary metadata at ' + entry.termIri);
+      }
+      if (entry.sourceAcronym && entry.sourceAcronym !== 'CEDAR') lines.push(pad + 'source: ' + quote(entry.sourceAcronym));
+    } else {
+      lines.push(pad + 'vocabulary:');
+      const nested = pad + '  ';
+      if (entry.sourceAcronym) lines.push(nested + 'acronym: ' + quote(entry.sourceAcronym));
+      lines.push(nested + 'system: ' + quote(entry.sourceSystem?.trim() ? entry.sourceSystem : 'bioportal'));
+      if (entry.sourceName) lines.push(nested + 'name: ' + quote(entry.sourceName));
+      if (entry.sourceIri) lines.push(nested + 'iri: ' + quote(entry.sourceIri));
+      if (entry.sourceUri) lines.push(nested + 'serviceUri: ' + quote(entry.sourceUri));
+      if (entry.version && typeof entry.version === 'object' && entry.version.id) {
+        lines.push(`${nested}version:`);
+        lines.push(`${nested}  id: ${quote(entry.version.id)}`);
+        if (entry.version.effectiveDate) lines.push(`${nested}  effectiveDate: ${quote(entry.version.effectiveDate)}`);
+        if (entry.version.declaredVersion) {
+          lines.push(`${nested}  declaredVersion: ${quote(entry.version.declaredVersion)}`);
+        }
+      }
+    }
+    if (entry.links) lines.push(pad + 'links: ' + JSON.stringify(entry.links));
     if (entry.termIri) lines.push(`${pad}termIri: ${quote(entry.termIri)}`);
-    if (entry.termType) lines.push(`${pad}termType: ${quote(entry.termType)}`);
     if (entry.termLabel) lines.push(`${pad}termLabel: ${quote(entry.termLabel)}`);
     if (entry.termDisplayLabel) lines.push(`${pad}termDisplayLabel: ${quote(entry.termDisplayLabel)}`);
     if (entry.termBaseIri) lines.push(`${pad}termBaseIri: ${quote(entry.termBaseIri)}`);
@@ -503,14 +522,6 @@ export class ValueConstraintDetailsComponent {
     if (entry.termMaxDepth != null) lines.push(`${pad}termMaxDepth: ${entry.termMaxDepth}`);
     if (entry.termCount != null) lines.push(`${pad}termCount: ${entry.termCount}`);
     if (entry.operator) lines.push(`${pad}operator: ${entry.operator}`);
-    if (entry.version && typeof entry.version === 'object' && entry.version.id) {
-      lines.push(`${pad}version:`);
-      lines.push(`${pad}  id: ${quote(entry.version.id)}`);
-      if (entry.version.effectiveDate) lines.push(`${pad}  effectiveDate: ${quote(entry.version.effectiveDate)}`);
-      if (entry.version.declaredVersion) {
-        lines.push(`${pad}  declaredVersion: ${quote(entry.version.declaredVersion)}`);
-      }
-    }
     if (Array.isArray(entry.exclusions) && entry.exclusions.length > 0) {
       lines.push(`${pad}exclusions:`);
       for (const ex of entry.exclusions) lines.push(`${pad}  - ${quote(ex)}`);

@@ -21,7 +21,7 @@ import {
   ValueConstraintExpansionResponse,
 } from '../../../../shared/model/value-constraint.model';
 import {fileStem, saveFile} from '../../../shared/util/file-download';
-import {answerRegistry, LIST_SOURCE} from './list-answer';
+import {answerRegistry, listedMember} from './list-answer';
 
 /** Terms one preview page shows. */
 export const EXPANSION_PAGE_SIZE = 50;
@@ -118,6 +118,7 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
   @Input() valueConstraintName = '';
   /** Whether the rules admit inactive terms, which is when restricting to active ones means anything. */
   @Input() includeInactive = false;
+  @Input() entries: unknown;
   /** Whether rendered inside a folder preview modal, which omits file exports. */
   @Input() preview = false;
   /** The line that says which terms are on show, above the first of them. */
@@ -268,7 +269,7 @@ export class ValueConstraintExpansionComponent implements OnChanges, OnDestroy {
   /** The source column: the acronym, then the system where it says something more. */
   sourceOf(member: ExpandedTermMember): {acronym: string; system: string} {
     // An answer the constraint itself defines is read from no release and belongs to no vocabulary.
-    if (member.sourceAcronym === LIST_SOURCE && !member.version && !member.system) {
+    if (!member.version && !member.system && listedMember(this.entries, member)) {
       return {acronym: answerRegistry(member.iri)[0] ?? '', system: ''};
     }
     const acronym = member.sourceAcronym ?? '';

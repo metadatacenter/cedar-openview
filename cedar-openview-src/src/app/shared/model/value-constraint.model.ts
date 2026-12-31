@@ -1,6 +1,7 @@
 import {CedarArtifact} from './cedar-artifact.model';
 
 export interface ControlledTermSource {
+  type?: string;
   '@id'?: string;
   uri?: string;
   acronym?: string;
@@ -12,6 +13,11 @@ export interface ControlledTermSource {
   maxDepth?: number;
   numTerms?: number;
   ontologyVersion?: string;
+  iri?: string;
+  sourceSystem?: string;
+  version?: ValueConstraintCodedVersion;
+  links?: Record<string, unknown>;
+  operator?: string;
   exclusions?: string[];
 }
 
