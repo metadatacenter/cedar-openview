@@ -1,6 +1,13 @@
-# Cedar Open Metadata Frontend
+# cedar-openview-src
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 7.1.3.
+Angular application source for [CEDAR OpenView](../README.md). Use the Node version pinned in the
+[CEDAR frontend runbook](https://github.com/metadatacenter/cedar-development/blob/develop/ops/FRONTEND-RUNBOOK.md).
+
+## Install Dependencies
+
+```bash
+npm ci
+```
 
 ## Development Server
 
@@ -20,8 +27,8 @@ Run `ng test` to execute the unit tests with Vitest in headless Chromium.
 
 ## Running Browser Tests
 
-The browser tests in `../browser` drive the built application in Chromium with Playwright. Run
-`ng build` here, then `npm install` and `npm test` in `../browser`.
+The browser tests in `../browser` drive the built application with Playwright. Run
+`ng build` here, then `npm ci` and `npm test` in `../browser`.
 
 `accessibility.spec.mjs` is the accessibility gate. It scans with axe-core every scenario the surface
 registry opens, at 1440 and 375 pixels wide, and the states the other browser tests reach: the
@@ -42,4 +49,4 @@ generated copy, which is never edited by hand.
 
 ## Further Help
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+To get more help on the Angular CLI use `ng help` or see the [Angular CLI documentation](https://angular.dev/tools/cli).
