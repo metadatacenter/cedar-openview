@@ -53,6 +53,5 @@ body {
 }
 
 .mat-mdc-menu-panel .mat-mdc-menu-item:focus-visible {
-  @include controls.focus-ring;
-  outline-offset: calc(-1 * var(--cedar-focus-ring-width));
+  @include controls.focus-ring($inset: true);
 }

@@ -9,7 +9,7 @@
   width: min(92vw, max(60vw, 48rem));
   height: fit-content;
   max-width: none;
-  max-height: calc(100dvh - 2 * var(--cedar-space-6));
+  @include patterns.viewport-fit($axis: block);
   padding: 0;
   overflow: hidden;
 }
@@ -131,8 +131,7 @@ section {
 
 @media (max-width: 600px) {
   .artifact-preview {
-    width: calc(100vw - 2 * var(--cedar-space-2));
-    max-height: calc(100dvh - 2 * var(--cedar-space-2));
+    @include patterns.viewport-fit;
   }
 
   .dialog-heading,

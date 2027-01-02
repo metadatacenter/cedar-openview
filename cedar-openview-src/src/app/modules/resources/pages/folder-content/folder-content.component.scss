@@ -95,8 +95,8 @@
 
 // A versioned card has its version on the icon's line, so its rows sit closer, as in Workspace.
 .resource-versioned {
-  @include spacing.apply(padding-block, resource-card-inset);
-  @include spacing.apply(gap, compact);
+  padding-block: var(--cedar-space-1-5);
+  gap: var(--cedar-space-0-5);
 
   .resource-name {
     line-height: var(--cedar-control-line-height-authoring);
